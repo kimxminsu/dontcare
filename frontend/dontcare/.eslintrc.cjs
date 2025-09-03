@@ -10,13 +10,14 @@ module.exports = {
     '@rushstack/eslint-config/mixins/react',
     'plugin:react-hooks/recommended',
     'plugin:jsx-a11y/recommended',
+    'plugin:@tanstack/eslint-plugin-query/recommended',
   ],
   settings: {
     react: {
       version: 'detect',
     },
   },
-  plugins: ['no-relative-import-paths', 'jsx-a11y'],
+  plugins: ['no-relative-import-paths', 'jsx-a11y', '@tanstack/query'],
   parserOptions: {
     project: true,
     tsconfigRootDir: __dirname,
