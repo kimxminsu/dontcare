@@ -5,6 +5,7 @@ module.exports = {
     browser: true,
     es2020: true,
   },
+  ignorePatterns: ['vite.config.ts'],
   extends: [
     '@rushstack/eslint-config/profile/web-app',
     '@rushstack/eslint-config/mixins/react',
@@ -19,7 +20,7 @@ module.exports = {
   },
   plugins: ['no-relative-import-paths', 'jsx-a11y', '@tanstack/query'],
   parserOptions: {
-    project: true,
+    project: './tsconfig.app.json',
     tsconfigRootDir: __dirname,
   },
   rules: {
