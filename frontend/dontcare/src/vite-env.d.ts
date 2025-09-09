@@ -23,33 +23,11 @@ declare module '*.module.scss' {
   export default classes;
 }
 
-// 기타 정적 자산 타입 선언
+// SVG는 React 컴포넌트로도 사용 가능하므로 별도 선언
 declare module '*.svg' {
   const content: string;
   export default content;
 }
 
-declare module '*.png' {
-  const content: string;
-  export default content;
-}
-
-declare module '*.jpg' {
-  const content: string;
-  export default content;
-}
-
-declare module '*.jpeg' {
-  const content: string;
-  export default content;
-}
-
-declare module '*.gif' {
-  const content: string;
-  export default content;
-}
-
-declare module '*.webp' {
-  const content: string;
-  export default content;
-}
+// 이미지 에셋들은 Vite가 자동으로 처리하므로 제거
+// *.png, *.jpg, *.jpeg, *.gif, *.webp 등은 vite/client에서 자동 처리됨
