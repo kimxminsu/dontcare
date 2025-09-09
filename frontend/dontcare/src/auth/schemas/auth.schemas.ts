@@ -27,9 +27,14 @@ export const passwordSchema = z
     message: AUTH_ERROR_MESSAGES.PASSWORD_MISSING_SPECIAL,
   });
 
+// 로그인용 비밀번호 검증 (최소한의 검증)
+export const passwordLoginSchema = z
+  .string()
+  .min(1, { message: AUTH_ERROR_MESSAGES.PASSWORD_REQUIRED });
+
 export const loginSchema = z.object({
   email: emailSchema,
-  password: passwordSchema,
+  password: passwordLoginSchema,
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;

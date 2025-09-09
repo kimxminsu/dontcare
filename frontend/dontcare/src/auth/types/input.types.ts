@@ -1,6 +1,7 @@
+import type { ComponentPropsWithoutRef } from 'react';
 import type { FieldError } from 'react-hook-form';
 
-export interface BaseInputProps extends Omit<React.ComponentProps<'input'>, 'type'> {
+export interface BaseInputProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type'> {
   error?: FieldError;
   label?: string;
   placeholder?: string;
