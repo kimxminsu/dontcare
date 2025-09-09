@@ -1,6 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { loginSchema, type LoginFormValues } from '@/auth/schemas';
+import { loginSchema, type LoginFormValues } from '@/auth/schemas/auth.schemas';
 import { Button } from '@/shared/components/ui/button';
 import {
   Card,
@@ -9,8 +9,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { EmailInput } from '@/shared/components/form/EmailInput';
-import { PasswordInput } from '@/shared/components/form/PasswordInput';
+import { EmailInput } from '@/auth/components/EmailInput';
+import { PasswordInput } from '@/auth/components/PasswordInput';
 
 export function LoginForm() {
   const form = useForm<LoginFormValues>({
