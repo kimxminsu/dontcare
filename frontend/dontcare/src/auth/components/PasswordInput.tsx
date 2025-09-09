@@ -26,8 +26,8 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     const describedBy = error?.message ? errorId : undefined;
 
     return (
-      <div className={cn('space-y-2', containerClassName, className)}>
-        <Label htmlFor={id} className={cn('', labelClassName)}>
+      <div className={cn('space-y-1.5', containerClassName, className)}>
+        <Label htmlFor={id} className={cn(labelClassName)}>
           {label}
         </Label>
         <Input
@@ -37,19 +37,23 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
           aria-invalid={!!error}
           aria-describedby={describedBy}
           ref={ref}
-          className={cn('', inputClassName)}
+          className={cn(inputClassName)}
           {...props}
         />
-        {error?.message && (
+        <div className="min-h-[1rem] pl-1">
           <p
             id={errorId}
             role="alert"
             aria-live="assertive"
-            className={cn('text-sm font-medium text-destructive', errorClassName)}
+            className={cn(
+              'text-sm font-medium text-destructive transition-opacity duration-200',
+              error?.message ? 'opacity-100' : 'opacity-0',
+              errorClassName,
+            )}
           >
-            {error.message}
+            {error?.message || '\u00A0'}
           </p>
-        )}
+        </div>
       </div>
     );
   },

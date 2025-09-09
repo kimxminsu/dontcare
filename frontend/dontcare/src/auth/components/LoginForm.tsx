@@ -1,5 +1,6 @@
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from 'react-router-dom';
 import { loginSchema, type LoginFormValues } from '@/auth/schemas/auth.schemas';
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -38,21 +39,39 @@ export function LoginForm() {
         <CardDescription>계속하려면 로그인하세요.</CardDescription>
       </CardHeader>
       <CardContent>
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-          <Controller
-            name="email"
-            control={control}
-            render={({ field }) => <EmailInput {...field} error={errors.email} />}
-          />
-          <Controller
-            name="password"
-            control={control}
-            render={({ field }) => <PasswordInput {...field} error={errors.password} />}
-          />
-          <Button type="submit" className="w-full">
-            로그인
-          </Button>
+        <form onSubmit={handleSubmit(onSubmit)}>
+          {/* 입력 필드 섹션 */}
+          <div className="space-y-1">
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => <EmailInput {...field} error={errors.email} />}
+            />
+            <Controller
+              name="password"
+              control={control}
+              render={({ field }) => <PasswordInput {...field} error={errors.password} />}
+            />
+          </div>
+
+          {/* 버튼 섹션 */}
+          <div className="mt-4">
+            <Button type="submit" className="w-full">
+              로그인
+            </Button>
+          </div>
         </form>
+        <div className="mt-6 text-center">
+          <p className="text-sm text-muted-foreground">
+            계정이 없으신가요?{' '}
+            <Link
+              to="/signup"
+              className="font-medium text-primary transition-colors hover:text-primary/80"
+            >
+              회원가입
+            </Link>
+          </p>
+        </div>
       </CardContent>
     </Card>
   );
