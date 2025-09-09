@@ -24,6 +24,13 @@ const router = createBrowserRouter([
         },
       },
       {
+        path: '/signup',
+        async lazy() {
+          const { SignupPage } = await import('@/auth/components/SignupPage');
+          return { Component: SignupPage };
+        },
+      },
+      {
         path: '/home',
         async lazy() {
           const { HomePage } = await import('@/home/components/HomePage');

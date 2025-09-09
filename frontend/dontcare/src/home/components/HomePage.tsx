@@ -1,3 +1,6 @@
+import { Link } from 'react-router-dom';
+import { Button } from '@/shared/components/ui/button';
+
 export function HomePage() {
   return (
     <div className="min-h-dvh bg-background">
@@ -8,6 +11,11 @@ export function HomePage() {
             <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground sm:text-xl">
               온보딩을 완료하고 홈페이지에 도착했습니다!
             </p>
+            <div className="mt-8">
+              <Button asChild size="lg" className="px-8 py-3 text-lg">
+                <Link to="/login">로그인하러 가기</Link>
+              </Button>
+            </div>
           </div>
         </div>
       </div>
