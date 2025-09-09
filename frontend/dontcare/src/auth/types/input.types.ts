@@ -15,3 +15,8 @@ export interface BaseInputProps extends Omit<ComponentPropsWithoutRef<'input'>, 
 // EmailInput과 PasswordInput은 현재 특화된 props가 없으므로 BaseInputProps를 직접 사용
 export type EmailInputProps = BaseInputProps;
 export type PasswordInputProps = BaseInputProps;
+
+// 회원가입용 입력 컴포넌트 타입들
+export type NameInputProps = BaseInputProps;
+export type EmailVerificationInputProps = BaseInputProps;
+export type ConfirmPasswordInputProps = BaseInputProps;

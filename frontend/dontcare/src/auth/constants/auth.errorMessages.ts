@@ -6,4 +6,12 @@ export const AUTH_ERROR_MESSAGES = {
   PASSWORD_MISSING_UPPERCASE: '비밀번호에 대문자를 최소 1자 이상 포함해주세요.',
   PASSWORD_MISSING_DIGIT: '비밀번호에 숫자를 최소 1자 이상 포함해주세요.',
   PASSWORD_MISSING_SPECIAL: '비밀번호에 특수기호를 최소 1자 이상 포함해주세요.',
+  NAME_REQUIRED: '이름을 입력해주세요.',
+  NAME_TOO_SHORT: '이름은 최소 2자 이상이어야 합니다.',
+  NAME_TOO_LONG: '이름은 최대 50자까지 입력 가능합니다.',
+  NAME_INVALID: '이름은 한글, 영문, 공백만 입력 가능합니다.',
+  EMAIL_VERIFICATION_REQUIRED: '이메일 인증번호를 입력해주세요.',
+  EMAIL_VERIFICATION_INVALID: '인증번호는 6자리 숫자입니다.',
+  PASSWORD_CONFIRM_REQUIRED: '비밀번호 확인을 입력해주세요.',
+  PASSWORD_CONFIRM_MISMATCH: '비밀번호가 일치하지 않습니다.',
 } as const;

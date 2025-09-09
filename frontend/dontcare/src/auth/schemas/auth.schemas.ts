@@ -38,3 +38,35 @@ export const loginSchema = z.object({
 });
 
 export type LoginFormValues = z.infer<typeof loginSchema>;
+
+// 회원가입용 스키마들
+export const nameSchema = z
+  .string()
+  .min(1, { message: AUTH_ERROR_MESSAGES.NAME_REQUIRED })
+  .min(2, { message: AUTH_ERROR_MESSAGES.NAME_TOO_SHORT })
+  .max(50, { message: AUTH_ERROR_MESSAGES.NAME_TOO_LONG })
+  .regex(/^[가-힣a-zA-Z\s]+$/, { message: AUTH_ERROR_MESSAGES.NAME_INVALID });
+
+export const emailVerificationSchema = z
+  .string()
+  .min(1, { message: AUTH_ERROR_MESSAGES.EMAIL_VERIFICATION_REQUIRED })
+  .regex(/^\d{6}$/, { message: AUTH_ERROR_MESSAGES.EMAIL_VERIFICATION_INVALID });
+
+export const confirmPasswordSchema = z
+  .string()
+  .min(1, { message: AUTH_ERROR_MESSAGES.PASSWORD_CONFIRM_REQUIRED });
+
+export const signupSchema = z
+  .object({
+    email: emailSchema,
+    emailVerification: emailVerificationSchema,
+    name: nameSchema,
+    password: passwordSchema,
+    confirmPassword: confirmPasswordSchema,
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: AUTH_ERROR_MESSAGES.PASSWORD_CONFIRM_MISMATCH,
+    path: ['confirmPassword'],
+  });
+
+export type SignupFormValues = z.infer<typeof signupSchema>;
