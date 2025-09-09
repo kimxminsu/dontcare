@@ -15,8 +15,20 @@ Including another URLconf
     2. Add a URL to urlpatterns:  path('blog/', include('blog.urls'))
 """
 from django.contrib import admin
-from django.urls import path
+from django.urls import path, include
+from rest_framework_simplejwt.views import (
+    TokenObtainPairView,
+    TokenRefreshView,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    # 커스텀 회원가입 URL
+    path('api/auth/', include('accounts.urls')),
+    # JWT 발급용 (로그인)
+    path('api/auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    # REST-auth 로그아웃/비밀번호 등
+    path('api/auth/', include('dj_rest_auth.urls')),
+    # JWT 토큰 갱신/블랙리스트
+    path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 ]
