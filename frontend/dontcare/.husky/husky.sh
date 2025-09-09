@@ -22,9 +22,10 @@ command -v pnpm >/dev/null 2>&1 || {
 if [ -z "${HUSKY_GIT_PARAMS+x}" ]; then
   HUSKY_GIT_PARAMS="$*"
 fi
+export HUSKY_GIT_PARAMS
 
 # HUSKY_GIT_STDIN을 설정합니다
-if [ -z "${HUSKY_GIT_STDIN+x}" ]; then
+if [ -z "${HUSKY_GIT_STDIN+x}" ] && [ ! -t 0 ]; then
   HUSKY_GIT_STDIN="$(cat)"
 fi
 
@@ -32,6 +33,7 @@ fi
 if [ -z "${HUSKY_HOOK_NAME+x}" ]; then
   HUSKY_HOOK_NAME="$(basename "$0")"
 fi
+export HUSKY_HOOK_NAME
 
 # Husky는 직접 source해서 사용하도록 설계되지 않았습니다.
 # 아래는 사용자가 잘못 사용하고 있음을 알려주기 위한 것입니다.
@@ -46,7 +48,7 @@ fi
 # 'prepare-commit-msg'를 위한 특별 처리
 # 이 훅은 Git이 stdin 없이 실행할 수 있는 유일한 훅입니다.
 if [ "$HUSKY_HOOK_NAME" = "prepare-commit-msg" ] && [ -z "$HUSKY_GIT_STDIN" ]; then
-  if [ -t 1 ]; then
+  if [ -t 0 ]; then
     exec < /dev/tty
   else
     # /dev/null에서 읽어오는 것으로 대체합니다
@@ -60,10 +62,9 @@ export HUSKY_GIT_STDIN
 # 훅 실행
 node -e "
   const { spawn } = require('child_process');
-  const hook = require('path').join(__dirname, '.._/', process.env.HUSKY_HOOK_NAME);
+  const hook = require('path').join(__dirname, '..', process.env.HUSKY_HOOK_NAME);
 
   const child = spawn(hook, process.argv.slice(1), {
-    detached: true,
     stdio: 'inherit'
   });
 
@@ -71,6 +72,4 @@ node -e "
     console.error(err);
     process.exit(1);
   });
-
-  child.unref();
-"
+" "$@"
