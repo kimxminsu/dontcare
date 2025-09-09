@@ -27,8 +27,8 @@ export function LoginForm() {
     formState: { errors },
   } = form;
 
-  const onSubmit = (data: LoginFormValues) => {
-    console.log(data);
+  const onSubmit = () => {
+    // Do not log credentials. Integrate with your auth flow here.
   };
 
   return (

@@ -1,19 +1,40 @@
-import { forwardRef } from 'react';
+import { forwardRef, useId } from 'react';
 import type { FieldError } from 'react-hook-form';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 
-interface PasswordInputProps extends React.ComponentProps<'input'> {
+interface PasswordInputProps extends Omit<React.ComponentProps<'input'>, 'type'> {
   error?: FieldError;
 }
 
 export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
-  ({ error, ...props }, ref) => {
+  ({ error, id, ...props }, ref) => {
+    const generatedId = useId();
+    const inputId = id || generatedId;
+    const errorId = `${inputId}-error`;
+
     return (
       <div className="space-y-2">
-        <Label htmlFor="password">비밀번호</Label>
-        <Input id="password" type="password" placeholder="********" ref={ref} {...props} />
-        {error && <p className="text-sm font-medium text-destructive">{error.message}</p>}
+        <Label htmlFor={inputId}>비밀번호</Label>
+        <Input
+          id={inputId}
+          type="password"
+          placeholder="********"
+          aria-invalid={!!error}
+          aria-describedby={error ? errorId : undefined}
+          ref={ref}
+          {...props}
+        />
+        {error && (
+          <p
+            id={errorId}
+            className="text-sm font-medium text-destructive"
+            role="alert"
+            aria-live="assertive"
+          >
+            {error.message}
+          </p>
+        )}
       </div>
     );
   },
