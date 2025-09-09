@@ -23,12 +23,11 @@ from rest_framework_simplejwt.views import (
 
 urlpatterns = [
     path('admin/', admin.site.urls),
-    # 커스텀 회원가입 URL
-    path('api/auth/', include('accounts.urls')),
-    # JWT 발급용 (로그인)
-    path('api/auth/login/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
-    # REST-auth 로그아웃/비밀번호 등
-    path('api/auth/', include('dj_rest_auth.urls')),
-    # JWT 토큰 갱신/블랙리스트
+    # Simple JWT 토큰
+    path('api/auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
     path('api/auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
+    # REST-auth 회원가입
+    path('api/auth/registration/', include('dj_rest_auth.registration.urls')),
+    # REST-auth 로그인/로그아웃/비밀번호 등
+    path('api/auth/', include('dj_rest_auth.urls')),
 ]
