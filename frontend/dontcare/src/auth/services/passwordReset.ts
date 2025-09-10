@@ -7,9 +7,12 @@ import { authApiClient } from '@/auth/services/apiClient';
 export const sendVerificationCode = async (email: string): Promise<void> => {
   try {
     await authApiClient.sendVerificationCode(email);
-  } catch (error) {
-    if (error instanceof PasswordResetError) {
-      throw error;
+  } catch (err: unknown) {
+    if (err instanceof PasswordResetError) {
+      throw err;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new PasswordResetError(AUTH_API_MESSAGES.NETWORK_ERROR, 'NETWORK_ERROR');
     }
     throw new PasswordResetError(
       AUTH_API_MESSAGES.SEND_VERIFICATION_CODE_FAILED,
@@ -22,9 +25,12 @@ export const sendVerificationCode = async (email: string): Promise<void> => {
 export const resetPassword = async (data: PasswordResetFormValues): Promise<void> => {
   try {
     await authApiClient.resetPassword(data);
-  } catch (error) {
-    if (error instanceof PasswordResetError) {
-      throw error;
+  } catch (err: unknown) {
+    if (err instanceof PasswordResetError) {
+      throw err;
+    }
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+      throw new PasswordResetError(AUTH_API_MESSAGES.NETWORK_ERROR, 'NETWORK_ERROR');
     }
     throw new PasswordResetError(AUTH_API_MESSAGES.RESET_PASSWORD_FAILED, 'RESET_PASSWORD_FAILED');
   }
@@ -41,8 +47,8 @@ export const getErrorMessage = (error: PasswordResetError | Error): string => {
       case 'NETWORK_ERROR':
         return AUTH_API_MESSAGES.NETWORK_ERROR;
       default:
-        return error.message || AUTH_API_MESSAGES.UNKNOWN_ERROR;
+        return AUTH_API_MESSAGES.UNKNOWN_ERROR;
     }
   }
-  return error.message || AUTH_API_MESSAGES.UNKNOWN_ERROR;
+  return AUTH_API_MESSAGES.UNKNOWN_ERROR;
 };
