@@ -16,8 +16,10 @@ export const AUTH_UI_TEXTS = {
   SIGNUP_BUTTON_LOADING: '가입 중...',
   PASSWORD_RESET_BUTTON: '비밀번호 재생성',
   PASSWORD_RESET_BUTTON_LOADING: '비밀번호 재생성 중...',
+  // src/auth/constants/auth.uiTexts.ts
+
   EMAIL_VERIFICATION_BUTTON: '인증번호 확인',
-  EMAIL_VERIFICATION_BUTTON_LOADING: '인증번호 전송 중...',
+  EMAIL_VERIFICATION_BUTTON_LOADING: '인증번호 확인 중...',
   EMAIL_VERIFICATION_RESEND_BUTTON: '인증번호 재전송',
   EMAIL_VERIFICATION_RESEND_BUTTON_LOADING: '재전송 중...',
   BACK_TO_PREVIOUS_STEP_BUTTON: '이전 단계로',
@@ -50,9 +52,8 @@ export const AUTH_UI_TEXTS = {
   // 메시지들
   EMAIL_VERIFICATION_SENT_MESSAGE: '{email}로 인증번호를 전송했습니다.',
 
-  // 접근성 텍스트들
-  LOGIN_PAGE_LINK_ARIA_LABEL: '로그인 페이지로 이동',
   PASSWORD_RESET_PROGRESS_ARIA_LABEL: '비밀번호 재생성 진행 상황: {currentStep}단계 중 2단계',
+  LOGIN_PAGE_LINK_ARIA_LABEL: '로그인 페이지로 이동',
 
   // 개발 환경 메시지들
   SIGNUP_SUCCESS_MESSAGE: '회원가입이 완료되었습니다!',
