@@ -1,61 +1,168 @@
-from rest_framework import status
-from rest_framework.decorators import api_view
+from rest_framework import generics, status, permissions
 from rest_framework.response import Response
+from django.core.mail import send_mail
+from django.conf import settings
+from rest_framework_simplejwt.tokens import RefreshToken
+
+from .serializers import (
+    # 회원가입용
+    EmailValidationSerializer,
+    SignupEmailOTPRequestSerializer,
+    SignupEmailOTPVerifySerializer,
+    RegistrationCompleteWithOTPSerializer,
+    # 비밀번호 재설정용
+    PasswordResetEmailOTPRequestSerializer,
+    PasswordResetEmailOTPVerifySerializer,
+    PasswordResetWithOTPSerializer,
+)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 회원가입: 이메일 중복체크 / OTP 요청 / OTP 검증 / 가입완료
+# ─────────────────────────────────────────────────────────────────────────────
+
+from rest_framework.views import APIView
 from django.contrib.auth import get_user_model
-from django.core.exceptions import ValidationError
-from django.core.validators import validate_email
 
 User = get_user_model()
 
-@api_view(['POST'])
-def signup(request):
-    try:
-        email = request.data.get('email')
-        password1 = request.data.get('password1')
-        password2 = request.data.get('password2')
-        name = request.data.get('name')
+class EmailDuplicateCheckView(generics.CreateAPIView):
+    """
+    POST /auth/signup/email/check/
+    body: { "email": "..." }
+    - 이메일 형식 검증 및 중복 체크
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = EmailValidationSerializer
 
-        if not email or not password1 or not password2:
-            return Response(
-                {'error': 'Email and password are required'}, 
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        try:
-            validate_email(email)
-        except ValidationError:
-            return Response(
-                {'error': 'Invalid email format'}, 
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-
-        if password1 != password2:
-            return Response(
-                {'error': 'Passwords do not match'}, 
-                status=status.HTTP_400_BAD_REQUEST
-            )
-
-        if User.objects.filter(email=email).exists():
-            return Response(
-                {'error': 'Email already exists'}, 
-                status=status.HTTP_400_BAD_REQUEST
-            )
-            
-        user = User.objects.create_user(
-            username=email,  # username을 email로 사용
-            email=email,
-            password=password1,  # 비밀번호 해싱
-            name=name if name else ""
-        )
-        
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
         return Response(
-            {'message': 'User created successfully'}, 
-            status=status.HTTP_201_CREATED
+            {"detail": "사용 가능한 이메일입니다."}, 
+            status=status.HTTP_200_OK
         )
-        
-    except Exception as e:
-        return Response(
-            {'error': str(e)}, 
-            status=status.HTTP_500_INTERNAL_SERVER_ERROR
+
+
+class SignupEmailOTPRequestView(generics.CreateAPIView):
+    """
+    POST /auth/signup/otp/request/
+    body: { "email": "..." }
+    - 가입되지 않은 이메일에 6자리 코드 발송
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = SignupEmailOTPRequestSerializer
+
+    def create(self, request, *args, **kwargs):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        otp_obj, code = s.save()  # 코드 원문은 이 시점에만 확보
+
+        send_mail(
+            subject="회원가입 인증번호",
+            message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+            recipient_list=[otp_obj.email],
         )
+        return Response({"detail": "인증번호가 발송되었습니다."}, status=status.HTTP_201_CREATED)
+
+
+class SignupEmailOTPVerifyView(generics.CreateAPIView):
+    """
+    POST /auth/signup/otp/verify/
+    body: { "email": "...", "code": "123456" }
+    - 코드 일치 시 verified=True 설정
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = SignupEmailOTPVerifySerializer
+
+    def create(self, request, *args, **kwargs):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response({"detail": "이메일 인증이 완료되었습니다."}, status=status.HTTP_200_OK)
+
+
+class SignupEmailOTPCompleteView(generics.CreateAPIView):
+    """
+    POST /auth/signup/otp/complete/
+    body: { "email": "...", "password1": "...", "password2": "..." }
+    - verified=True (signup) 인 경우에만 User 생성
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = RegistrationCompleteWithOTPSerializer
+
+    def create(self, request, *args, **kwargs):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        user = s.save()
+
+        # (선택) 가입 직후 자동 로그인 토큰 발급을 원하면 아래 주석 해제
+        # refresh = RefreshToken.for_user(user)
+        # return Response(
+        #     {"detail": "회원가입이 완료되었습니다.", "access": str(refresh.access_token), "refresh": str(refresh)},
+        #     status=status.HTTP_201_CREATED
+        # )
+
+        return Response({"detail": "회원가입이 완료되었습니다."}, status=status.HTTP_201_CREATED)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 비밀번호 재설정 OTP: 요청 / 검증 / 비밀번호 변경
+# ─────────────────────────────────────────────────────────────────────────────
+
+class PasswordResetEmailOTPRequestView(generics.CreateAPIView):
+    """
+    POST /auth/password/otp/request/
+    body: { "email": "..." }
+    - 가입된 이메일에 6자리 코드 발송
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = PasswordResetEmailOTPRequestSerializer
+
+    def create(self, request, *args, **kwargs):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        otp_obj, code = s.save()
+
+        send_mail(
+            subject="비밀번호 재설정 인증번호",
+            message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
+            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+            recipient_list=[otp_obj.email],
+        )
+        return Response({"detail": "인증번호가 발송되었습니다."}, status=status.HTTP_201_CREATED)
+
+
+class PasswordResetEmailOTPVerifyView(generics.CreateAPIView):
+    """
+    POST /auth/password/otp/verify/
+    body: { "email": "...", "code": "123456" }
+    - 코드 일치 시 verified=True 설정
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = PasswordResetEmailOTPVerifySerializer
+
+    def create(self, request, *args, **kwargs):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response({"detail": "인증번호 검증이 완료되었습니다."}, status=status.HTTP_200_OK)
+
+
+class PasswordResetConfirmWithOTPView(generics.CreateAPIView):
+    """
+    POST /auth/password/otp/reset/
+    body: { "email": "...", "new_password1": "...", "new_password2": "..." }
+    - verified=True (password_reset) 인 경우에만 비밀번호 변경
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = PasswordResetWithOTPSerializer
+
+    def create(self, request, *args, **kwargs):
+        s = self.get_serializer(data=request.data)
+        s.is_valid(raise_exception=True)
+        s.save()
+        return Response({"detail": "비밀번호가 변경되었습니다."}, status=status.HTTP_200_OK)
+
+

@@ -18,6 +18,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 
 from pathlib import Path
 from datetime import timedelta
+from urllib.parse import urlparse
 import environ
 import os
 
@@ -36,7 +37,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env.bool('DEBUG', default=False)
 
 # URL configuration
-APPEND_SLASH = False
+APPEND_SLASH = True
 ALLOWED_HOSTS = []
 
 
@@ -69,8 +70,10 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    'corsheaders.middleware.CorsMiddleware',          # ★ 추가: CORS
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
+    'django.middleware.csrf.CsrfViewMiddleware',      # ★ 추가: CSRF
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
@@ -172,17 +175,19 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # Allauth settings
-# ACCOUNT_EMAIL_REQUIRED = True
+ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_USER_MODEL_USERNAME_FIELD = 'email'
 # ACCOUNT_AUTHENTICATION_METHOD = 'email'
 
-ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_EMAIL_VERIFICATION = 'none'  # OTP 인증으로 대체하므로 mandatory 해제
+ACCOUNT_EMAIL_REQUIRED = True
+
 ACCOUNT_LOGIN_METHODS = {'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*', 'name']
 ACCOUNT_USER_DISPLAY = lambda user: user.email
-ACCOUNT_ADAPTER = 'accounts.serializers.CustomAccountAdapter'
+ACCOUNT_ADAPTER = 'accounts.adapters.CustomAccountAdapter'
 
 # JWT & Authentication Settings
 REST_FRAMEWORK = {
@@ -206,11 +211,14 @@ SIMPLE_JWT = {
     'TOKEN_VERIFY_SERIALIZER': 'rest_framework_simplejwt.serializers.TokenVerifySerializer',
 }
 
+REST_USE_JWT = True
 REST_AUTH = {
     'USE_JWT': True,
-    'JWT_AUTH_COOKIE': None,
-    'JWT_AUTH_REFRESH_COOKIE': None,
+    'JWT_AUTH_COOKIE': "access",
+    'JWT_AUTH_REFRESH_COOKIE': "refresh",
     'JWT_AUTH_HTTPONLY': False,
+    'JWT_AUTH_SAMESITE': 'Lax',
+    'JWT_AUTH_SECURE': not DEBUG,
     'REGISTER_SERIALIZER': 'accounts.serializers.CustomRegisterSerializer',
 
     "SIGNUP_FIELDS" : {
@@ -221,7 +229,6 @@ REST_AUTH = {
     },
 }
 
-REST_USE_JWT = True
 
 
 # Redirect URLs
@@ -237,4 +244,19 @@ EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
-REST_AUTH_PASSWORD_RESET_CONFIRM_URL = 'https://localhost:8000/api/auth/password/reset/confirm/{uid}/{token}/'
+REST_AUTH_PASSWORD_RESET_CONFIRM_URL = env('REST_AUTH_PASSWORD_RESET_CONFIRM_URL') + '{uid}/{token}/'
+FRONT_URL = env('FRONT_URL', default='http://localhost:8000') 
+
+# ───────────── 쿠키 인증용 CORS/CSRF (중요) ─────────────
+_front = urlparse(FRONT_URL)
+CSRF_TRUSTED_ORIGINS = [f"{_front.scheme}://{_front.hostname}"]
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [FRONT_URL]
+
+# CSRF 쿠키: JS가 읽어 헤더에 실어 보낼 수 있게(개발 편의)
+CSRF_COOKIE_NAME = 'csrftoken'
+CSRF_COOKIE_HTTPONLY = False
+CSRF_COOKIE_SECURE = not DEBUG
+
+# 세션 쿠키(로그인 세션은 안 쓰더라도, 일관성 있게 보안 옵션 설정)
+SESSION_COOKIE_SECURE = not DEBUG

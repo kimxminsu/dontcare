@@ -1,10 +1,34 @@
+import re
+from django.utils import timezone
 from dj_rest_auth.registration.serializers import RegisterSerializer
 from rest_framework import serializers
 from allauth.account.adapter import DefaultAccountAdapter
-from allauth.account.utils import setup_user_email
+from allauth.account.utils import user_email, user_field
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
+from .models import EmailOTP
 
 User = get_user_model()
+
+def validate_email_format(email):
+    """이메일 형식 검증 함수"""
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(pattern, email):
+        raise serializers.ValidationError("올바른 이메일 형식이 아닙니다.")
+    return email
+
+class EmailValidationSerializer(serializers.Serializer):
+    """이메일 중복 체크 및 형식 검증을 위한 Serializer"""
+    email = serializers.EmailField(required=True)
+
+    def validate_email(self, value):
+        # 이메일 형식 검증
+        validate_email_format(value)
+        
+        # 이메일 중복 검증
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("이미 사용 중인 이메일입니다.")
+        return value
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def save_user(self, request, user, form, commit=True):
@@ -12,12 +36,13 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         Saves a new `User` instance using information provided in the
         registration form.
         """
-        from allauth.account.utils import user_email, user_field
-
         data = form.cleaned_data
         email = data.get('email')
         name = data.get('name')
 
+        # 이메일 형식 검증
+        validate_email_format(email)
+        
         user_email(user, email)
         user_field(user, 'name', name)
         
@@ -28,8 +53,14 @@ class CustomAccountAdapter(DefaultAccountAdapter):
 
         self.populate_username(request, user)
 
+        # 이메일 인증 상태 설정
         if commit:
             user.save()
+            user.emailaddress_set.create(
+                email=user.email,
+                verified=True,
+                primary=True
+            )
 
         return user
 
@@ -37,6 +68,13 @@ class CustomRegisterSerializer(RegisterSerializer):
     username = None
     email = serializers.EmailField(required=True)
     name = serializers.CharField(max_length=50)
+    
+    def validate_email(self, email):
+        # 이메일 형식 검증
+        validate_email_format(email)
+        # 부모 클래스의 이메일 검증도 수행
+        email = super().validate_email(email)
+        return email
     
     def get_cleaned_data(self):
         return {
@@ -47,3 +85,176 @@ class CustomRegisterSerializer(RegisterSerializer):
 
     def custom_signup(self, request, user):
         user.name = self.get_cleaned_data().get('name')
+        user.save()
+        # 이메일 인증 상태를 True로 설정
+        user.is_active = True
+        user.emailaddress_set.create(
+            email=user.email,
+            verified=True,
+            primary=True
+        )
+        user.save()
+
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 공통 베이스: OTP Request / Verify
+# purpose 값으로 'signup' 또는 'password_reset'을 강제
+# ─────────────────────────────────────────────────────────────────────────────
+
+class _EmailOTPRequestBase(serializers.Serializer):
+    email = serializers.EmailField()
+
+    purpose = None  # 하위 클래스에서 지정
+
+    def validate(self, data):
+        email = data["email"]
+
+        if self.purpose == EmailOTP.PURPOSE_SIGNUP:
+            # 회원가입용: 아직 가입되지 않은 이메일이어야 함
+            if User.objects.filter(email=email).exists():
+                raise serializers.ValidationError("이미 가입된 이메일입니다.")
+        elif self.purpose == EmailOTP.PURPOSE_PASSWORD_RESET:
+            # 비번 재설정용: 반드시 가입된 이메일이어야 함
+            if not User.objects.filter(email=email).exists():
+                raise serializers.ValidationError("가입되지 않은 이메일입니다.")
+        else:
+            raise serializers.ValidationError("유효하지 않은 목적(purpose) 입니다.")
+
+        return data
+
+    def create(self, validated_data):
+        obj, code = EmailOTP.issue(validated_data["email"], self.purpose)
+        return obj, code  # view에서 이메일 발송 시 코드 사용
+
+
+class SignupEmailOTPRequestSerializer(_EmailOTPRequestBase):
+    purpose = EmailOTP.PURPOSE_SIGNUP
+
+
+class PasswordResetEmailOTPRequestSerializer(_EmailOTPRequestBase):
+    purpose = EmailOTP.PURPOSE_PASSWORD_RESET
+
+
+class _EmailOTPVerifyBase(serializers.Serializer):
+    email = serializers.EmailField()
+    code = serializers.RegexField(r"^\d{6}$", max_length=6)
+    purpose = None  # 하위 클래스에서 지정
+
+    def validate(self, data):
+        email = data["email"]
+        code = data["code"]
+        try:
+            otp = EmailOTP.objects.get(email=email, purpose=self.purpose)
+        except EmailOTP.DoesNotExist:
+            raise serializers.ValidationError("인증번호를 먼저 요청해 주세요.")
+
+        if otp.expires_at < timezone.now():
+            raise serializers.ValidationError("인증번호가 만료되었습니다. 다시 요청해 주세요.")
+        if otp.attempts >= 5:
+            raise serializers.ValidationError("시도 횟수를 초과했습니다. 다시 요청해 주세요.")
+        if otp.code_hash != EmailOTP._hash(code):
+            otp.attempts += 1
+            otp.save(update_fields=["attempts"])
+            raise serializers.ValidationError("인증번호가 올바르지 않습니다.")
+        data["otp"] = otp
+        return data
+
+    def save(self, **kwargs):
+        otp = self.validated_data["otp"]
+        otp.verified = True
+        otp.save(update_fields=["verified"])
+        return otp
+
+
+class SignupEmailOTPVerifySerializer(_EmailOTPVerifyBase):
+    purpose = EmailOTP.PURPOSE_SIGNUP
+
+
+class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
+    purpose = EmailOTP.PURPOSE_PASSWORD_RESET
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 회원가입 완료 (OTP: signup)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    password1 = serializers.CharField(write_only=True, min_length=8)
+    password2 = serializers.CharField(write_only=True, min_length=8)
+
+    def validate(self, data):
+        if data["password1"] != data["password2"]:
+            raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
+        try:
+            otp = EmailOTP.objects.get(
+                email=data["email"], purpose=EmailOTP.PURPOSE_SIGNUP
+            )
+        except EmailOTP.DoesNotExist:
+            raise serializers.ValidationError("이메일 인증이 필요합니다.")
+        if not otp.verified:
+            raise serializers.ValidationError("이메일 인증이 완료되지 않았습니다.")
+        if otp.expires_at < timezone.now():
+            raise serializers.ValidationError("인증번호가 만료되었습니다. 다시 요청해 주세요.")
+        return data
+
+    def create(self, validated_data):
+        email = validated_data["email"]
+        password = validated_data["password1"]
+        user = User.objects.create_user(email=email, password=password)
+        
+        # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
+        from allauth.account.models import EmailAddress
+        EmailAddress.objects.create(
+            user=user,
+            email=user.email,
+            verified=True,
+            primary=True
+        )
+        
+        # 가입 완료 후 OTP 정리(삭제)
+        EmailOTP.objects.filter(email=email, purpose=EmailOTP.PURPOSE_SIGNUP).delete()
+        return user
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 비밀번호 재설정 (OTP: password_reset)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class PasswordResetWithOTPSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+    new_password1 = serializers.CharField(write_only=True, min_length=8)
+    new_password2 = serializers.CharField(write_only=True, min_length=8)
+
+    def validate(self, data):
+        if data["new_password1"] != data["new_password2"]:
+            raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
+        try:
+            otp = EmailOTP.objects.get(
+                email=data["email"], purpose=EmailOTP.PURPOSE_PASSWORD_RESET
+            )
+        except EmailOTP.DoesNotExist:
+            raise serializers.ValidationError("인증번호 검증이 필요합니다.")
+        if not otp.verified:
+            raise serializers.ValidationError("인증번호 검증이 완료되지 않았습니다.")
+        if otp.expires_at < timezone.now():
+            raise serializers.ValidationError("인증번호가 만료되었습니다. 다시 요청해 주세요.")
+
+        # 사용자 존재 확인
+        try:
+            self.user = User.objects.get(email=data["email"])
+        except User.DoesNotExist:
+            raise serializers.ValidationError("가입되지 않은 이메일입니다.")
+        return data
+
+    def create(self, validated_data):
+        # 새 비밀번호 설정
+        self.user.set_password(validated_data["new_password1"])
+        self.user.save(update_fields=["password"])
+        # OTP 정리(삭제)
+        EmailOTP.objects.filter(
+            email=validated_data["email"],
+            purpose=EmailOTP.PURPOSE_PASSWORD_RESET
+        ).delete()
+        return self.user
