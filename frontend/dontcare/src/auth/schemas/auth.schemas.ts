@@ -45,7 +45,8 @@ export const nameSchema = z
   .min(1, { message: AUTH_ERROR_MESSAGES.NAME_REQUIRED })
   .min(2, { message: AUTH_ERROR_MESSAGES.NAME_TOO_SHORT })
   .max(50, { message: AUTH_ERROR_MESSAGES.NAME_TOO_LONG })
-  .regex(/^[가-힣a-zA-Z\s]+$/, { message: AUTH_ERROR_MESSAGES.NAME_INVALID });
+  .regex(/^[가-힣\s]+$/, { message: AUTH_ERROR_MESSAGES.NAME_INVALID })
+  .transform((val) => val.trim());
 
 export const emailVerificationSchema = z
   .string()
