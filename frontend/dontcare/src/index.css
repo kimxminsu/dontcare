@@ -67,3 +67,46 @@
     @apply bg-background text-foreground;
   }
 }
+
+:root {
+  --RADIUS-XL: 1.25rem;
+  --RING: rgba(255, 255, 255, .12);
+}
+
+/* +++++++++++++ */
+
+@layer utilities {
+  .gradient-text {
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/70;
+  }
+
+  .gradient-border {
+    position: relative;
+  }
+  .gradient-border::before {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    background: linear-gradient(90deg, rgba(255,255,255,.35), rgba(124,58,237,.4), rgba(34,211,238,.4));
+    border-radius: calc(var(--RADIUS-XL) + 1px);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    padding: 1px;
+    pointer-events: none;
+  }
+
+  .btn-cta {
+    @apply inline-flex items-center gap-2 rounded-xl border px-4 py-2 text-sm font-medium
+           transition-[transform,background-color,border-color,color] duration-150 ease-out
+           focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60 focus-visible:ring-offset-2
+           focus-visible:ring-offset-background;
+  }
+  .btn-cta-primary {
+    @apply btn-cta border-white/40 text-white hover:bg-white/10 active:scale-[.98];
+  }
+
+  .divider-line {
+    @apply h-px w-full bg-white/15;
+  }
+}
