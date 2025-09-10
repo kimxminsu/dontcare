@@ -3,11 +3,14 @@ import typescript from '@typescript-eslint/eslint-plugin';
 import typescriptParser from '@typescript-eslint/parser';
 import react from 'eslint-plugin-react';
 import reactHooks from 'eslint-plugin-react-hooks';
+import query from '@tanstack/eslint-plugin-query';
 import globals from 'globals';
 
 export default [
   // Ignore dist folder and other build outputs
   { ignores: ['dist/**', 'node_modules/**', '*.config.*'] },
+  // TanStack Query ESLint plugin configuration
+  ...query.configs['flat/recommended'],
   // Limit base JS rules to JS/JSX only
   { files: ['**/*.{js,cjs,mjs,jsx}'], ...js.configs.recommended },
   {
