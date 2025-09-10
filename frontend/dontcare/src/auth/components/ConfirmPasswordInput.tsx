@@ -10,7 +10,7 @@ export const ConfirmPasswordInput = forwardRef<HTMLInputElement, ConfirmPassword
       error,
       id: idProp,
       label = '비밀번호 확인',
-      placeholder = '********',
+      placeholder = '비밀번호를 다시 입력하세요',
       className,
       labelClassName,
       inputClassName,

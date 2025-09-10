@@ -10,7 +10,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
       error,
       id: idProp,
       label = '비밀번호',
-      placeholder = '********',
+      placeholder = '비밀번호를 입력하세요',
       className,
       labelClassName,
       inputClassName,
