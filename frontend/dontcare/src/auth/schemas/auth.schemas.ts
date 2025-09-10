@@ -13,18 +13,18 @@ const PASSWORD_PATTERNS = {
 
 export const passwordSchema = z
   .string()
-  .min(15, { message: AUTH_ERROR_MESSAGES.PASSWORD_TOO_SHORT })
+  .min(15, { message: AUTH_ERROR_MESSAGES.PASSWORD_INVALID })
   .refine((val) => PASSWORD_PATTERNS.LOWERCASE.test(val), {
-    message: AUTH_ERROR_MESSAGES.PASSWORD_MISSING_LOWERCASE,
+    message: AUTH_ERROR_MESSAGES.PASSWORD_INVALID,
   })
   .refine((val) => PASSWORD_PATTERNS.UPPERCASE.test(val), {
-    message: AUTH_ERROR_MESSAGES.PASSWORD_MISSING_UPPERCASE,
+    message: AUTH_ERROR_MESSAGES.PASSWORD_INVALID,
   })
   .refine((val) => PASSWORD_PATTERNS.DIGIT.test(val), {
-    message: AUTH_ERROR_MESSAGES.PASSWORD_MISSING_DIGIT,
+    message: AUTH_ERROR_MESSAGES.PASSWORD_INVALID,
   })
   .refine((val) => PASSWORD_PATTERNS.SPECIAL.test(val), {
-    message: AUTH_ERROR_MESSAGES.PASSWORD_MISSING_SPECIAL,
+    message: AUTH_ERROR_MESSAGES.PASSWORD_INVALID,
   });
 
 // 로그인용 비밀번호 검증 (최소한의 검증)
@@ -71,3 +71,35 @@ export const signupSchema = z
   });
 
 export type SignupFormValues = z.infer<typeof signupSchema>;
+
+// 비밀번호 재생성 폼 스키마들
+export const passwordResetStep1Schema = z.object({
+  email: emailSchema,
+  emailVerification: emailVerificationSchema,
+});
+
+export const passwordResetStep2Schema = z
+  .object({
+    password: passwordSchema,
+    confirmPassword: confirmPasswordSchema,
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: AUTH_ERROR_MESSAGES.PASSWORD_CONFIRM_MISMATCH,
+    path: ['confirmPassword'],
+  });
+
+export const passwordResetSchema = z
+  .object({
+    email: emailSchema,
+    emailVerification: emailVerificationSchema,
+    password: passwordSchema,
+    confirmPassword: confirmPasswordSchema,
+  })
+  .refine((data) => data.password === data.confirmPassword, {
+    message: AUTH_ERROR_MESSAGES.PASSWORD_CONFIRM_MISMATCH,
+    path: ['confirmPassword'],
+  });
+
+export type PasswordResetStep1Values = z.infer<typeof passwordResetStep1Schema>;
+export type PasswordResetStep2Values = z.infer<typeof passwordResetStep2Schema>;
+export type PasswordResetFormValues = z.infer<typeof passwordResetSchema>;
