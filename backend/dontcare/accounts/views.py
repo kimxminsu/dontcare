@@ -6,6 +6,7 @@ from rest_framework_simplejwt.tokens import RefreshToken
 
 from .serializers import (
     # 회원가입용
+    EmailValidationSerializer,
     SignupEmailOTPRequestSerializer,
     SignupEmailOTPVerifySerializer,
     RegistrationCompleteWithOTPSerializer,
@@ -17,8 +18,31 @@ from .serializers import (
 
 
 # ─────────────────────────────────────────────────────────────────────────────
-# 회원가입 OTP: 요청 / 검증 / 가입완료
+# 회원가입: 이메일 중복체크 / OTP 요청 / OTP 검증 / 가입완료
 # ─────────────────────────────────────────────────────────────────────────────
+
+from rest_framework.views import APIView
+from django.contrib.auth import get_user_model
+
+User = get_user_model()
+
+class EmailDuplicateCheckView(generics.CreateAPIView):
+    """
+    POST /auth/signup/email/check/
+    body: { "email": "..." }
+    - 이메일 형식 검증 및 중복 체크
+    """
+    permission_classes = [permissions.AllowAny]
+    serializer_class = EmailValidationSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return Response(
+            {"detail": "사용 가능한 이메일입니다."}, 
+            status=status.HTTP_200_OK
+        )
+
 
 class SignupEmailOTPRequestView(generics.CreateAPIView):
     """
@@ -59,9 +83,9 @@ class SignupEmailOTPVerifyView(generics.CreateAPIView):
         return Response({"detail": "이메일 인증이 완료되었습니다."}, status=status.HTTP_200_OK)
 
 
-class RegistrationCompleteView(generics.CreateAPIView):
+class SignupEmailOTPCompleteView(generics.CreateAPIView):
     """
-    POST /auth/registration/complete/
+    POST /auth/signup/otp/complete/
     body: { "email": "...", "password1": "...", "password2": "..." }
     - verified=True (signup) 인 경우에만 User 생성
     """
@@ -74,11 +98,11 @@ class RegistrationCompleteView(generics.CreateAPIView):
         user = s.save()
 
         # (선택) 가입 직후 자동 로그인 토큰 발급을 원하면 아래 주석 해제
-        refresh = RefreshToken.for_user(user)
-        return Response(
-            {"detail": "회원가입이 완료되었습니다.", "access": str(refresh.access_token), "refresh": str(refresh)},
-            status=status.HTTP_201_CREATED
-        )
+        # refresh = RefreshToken.for_user(user)
+        # return Response(
+        #     {"detail": "회원가입이 완료되었습니다.", "access": str(refresh.access_token), "refresh": str(refresh)},
+        #     status=status.HTTP_201_CREATED
+        # )
 
         return Response({"detail": "회원가입이 완료되었습니다."}, status=status.HTTP_201_CREATED)
 
@@ -140,3 +164,5 @@ class PasswordResetConfirmWithOTPView(generics.CreateAPIView):
         s.is_valid(raise_exception=True)
         s.save()
         return Response({"detail": "비밀번호가 변경되었습니다."}, status=status.HTTP_200_OK)
+
+

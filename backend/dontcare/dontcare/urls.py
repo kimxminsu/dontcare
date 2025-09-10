@@ -16,13 +16,14 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
+from rest_framework_simplejwt.views import TokenRefreshView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
 
     # SimpleJWT
-    path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    # path('auth/token/', TokenObtainPairView.as_view(), name='token_obtain_pair'),
+    # 용도: access 만료 시 재발급
     path('auth/token/refresh/', TokenRefreshView.as_view(), name='token_refresh'),
 
     # 인증 관련(로그인/로그아웃/비번/회원가입/OTP) 모두 accounts.urls로 위임
