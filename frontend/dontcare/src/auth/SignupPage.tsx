@@ -1,4 +1,4 @@
-import { SignupForm } from './SignupForm';
+import { SignupForm } from '@/auth/components/SignupForm';
 import type { SignupFormValues } from '@/auth/schemas/auth.schemas';
 
 export const SignupPage = () => {
