@@ -16,7 +16,7 @@ const router = createBrowserRouter(
         {
           index: true,
           async lazy() {
-            const { OnboardingPage } = await import('@/onboarding/components/OnboardingPage');
+            const { OnboardingPage } = await import('@/onboarding/OnboardingPage');
             return { Component: OnboardingPage };
           },
           HydrateFallback: HydrateFallback,

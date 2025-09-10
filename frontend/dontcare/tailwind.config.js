@@ -59,6 +59,42 @@ export default {
         md: 'calc(var(--radius) - 2px)',
         sm: 'calc(var(--radius) - 4px)',
       },
+
+      //  ++++++++++++++++++++++++++++
+      
+      backgroundImage: {
+        grid:
+          'repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 120px), repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 120px)',
+        aurora:
+          'linear-gradient(120deg, rgba(124,58,237,.35), rgba(34,211,238,.35), rgba(16,185,129,.35))',
+      },
+      boxShadow: {
+        'soft-2xl': '0 10px 40px rgba(0,0,0,.25)',
+      },
+      keyframes: {
+        float: {
+          '0%': { transform:'translate3d(0,0,0) rotate(0)' },
+          '50%': { transform:'translate3d(4px,-6px,0) rotate(-6deg)' },
+          '100%': { transform:'translate3d(0,0,0) rotate(0)' },
+        },
+        gridpan: { '0%': { backgroundPosition:'0 0' }, '100%': { backgroundPosition:'200% 0' } },
+        aurora: {
+          '0%': { backgroundPosition:'0% 50%' },
+          '50%': { backgroundPosition:'100% 50%' },
+          '100%': { backgroundPosition:'0% 50%' },
+        },
+        shine: { '0%': { transform:'translateX(-100%)' }, '100%': { transform:'translateX(200%)' } },
+        fadeup: { '0%': { opacity:'0', transform:'translateY(12px)' }, '100%': { opacity:'1', transform:'translateY(0)' } },
+      },
+      animation: {
+        'float-slow': 'float 9s ease-in-out infinite',
+        'float-mid': 'float 6s ease-in-out infinite',
+        'float-fast': 'float 4s ease-in-out infinite',
+        aurora: 'aurora 30s ease-in-out infinite',
+        gridpan: 'gridpan 18s linear infinite',
+        shine: 'shine 1.8s cubic-bezier(.2,.7,.3,1) forwards',
+        fadeup: 'fadeup .6s cubic-bezier(.2,.8,.2,1) both',
+      },
     },
   },
   plugins: [],
