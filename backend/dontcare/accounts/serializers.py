@@ -1,12 +1,34 @@
-from time import timezone
+import re
+from django.utils import timezone
 from dj_rest_auth.registration.serializers import RegisterSerializer
 from rest_framework import serializers
 from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.utils import user_email, user_field
 from django.contrib.auth import get_user_model
+from django.core.exceptions import ValidationError
 from .models import EmailOTP
 
 User = get_user_model()
+
+def validate_email_format(email):
+    """이메일 형식 검증 함수"""
+    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
+    if not re.match(pattern, email):
+        raise serializers.ValidationError("올바른 이메일 형식이 아닙니다.")
+    return email
+
+class EmailValidationSerializer(serializers.Serializer):
+    """이메일 중복 체크 및 형식 검증을 위한 Serializer"""
+    email = serializers.EmailField(required=True)
+
+    def validate_email(self, value):
+        # 이메일 형식 검증
+        validate_email_format(value)
+        
+        # 이메일 중복 검증
+        if User.objects.filter(email=value).exists():
+            raise serializers.ValidationError("이미 사용 중인 이메일입니다.")
+        return value
 
 class CustomAccountAdapter(DefaultAccountAdapter):
     def save_user(self, request, user, form, commit=True):
@@ -14,11 +36,13 @@ class CustomAccountAdapter(DefaultAccountAdapter):
         Saves a new `User` instance using information provided in the
         registration form.
         """
-
         data = form.cleaned_data
         email = data.get('email')
         name = data.get('name')
 
+        # 이메일 형식 검증
+        validate_email_format(email)
+        
         user_email(user, email)
         user_field(user, 'name', name)
         
@@ -29,8 +53,14 @@ class CustomAccountAdapter(DefaultAccountAdapter):
 
         self.populate_username(request, user)
 
+        # 이메일 인증 상태 설정
         if commit:
             user.save()
+            user.emailaddress_set.create(
+                email=user.email,
+                verified=True,
+                primary=True
+            )
 
         return user
 
@@ -38,6 +68,13 @@ class CustomRegisterSerializer(RegisterSerializer):
     username = None
     email = serializers.EmailField(required=True)
     name = serializers.CharField(max_length=50)
+    
+    def validate_email(self, email):
+        # 이메일 형식 검증
+        validate_email_format(email)
+        # 부모 클래스의 이메일 검증도 수행
+        email = super().validate_email(email)
+        return email
     
     def get_cleaned_data(self):
         return {
@@ -48,6 +85,15 @@ class CustomRegisterSerializer(RegisterSerializer):
 
     def custom_signup(self, request, user):
         user.name = self.get_cleaned_data().get('name')
+        user.save()
+        # 이메일 인증 상태를 True로 설정
+        user.is_active = True
+        user.emailaddress_set.create(
+            email=user.email,
+            verified=True,
+            primary=True
+        )
+        user.save()
 
 
 
