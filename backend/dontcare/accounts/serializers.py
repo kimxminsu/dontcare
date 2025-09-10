@@ -203,6 +203,16 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
         email = validated_data["email"]
         password = validated_data["password1"]
         user = User.objects.create_user(email=email, password=password)
+        
+        # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
+        from allauth.account.models import EmailAddress
+        EmailAddress.objects.create(
+            user=user,
+            email=user.email,
+            verified=True,
+            primary=True
+        )
+        
         # 가입 완료 후 OTP 정리(삭제)
         EmailOTP.objects.filter(email=email, purpose=EmailOTP.PURPOSE_SIGNUP).delete()
         return user
