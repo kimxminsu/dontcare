@@ -3,11 +3,13 @@ import { createRoot } from 'react-dom/client';
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import '@/index.css';
 import { App } from '@/App';
+import { HydrateFallback } from '@/shared/components/HydrateFallback';
 
 const router = createBrowserRouter([
   {
     path: '/',
     Component: App,
+    HydrateFallback: HydrateFallback,
     children: [
       {
         index: true,
@@ -15,6 +17,7 @@ const router = createBrowserRouter([
           const { OnboardingPage } = await import('@/onboarding/components/OnboardingPage');
           return { Component: OnboardingPage };
         },
+        HydrateFallback: HydrateFallback,
       },
       {
         path: '/login',
@@ -22,6 +25,7 @@ const router = createBrowserRouter([
           const { LoginPage } = await import('@/auth/components/LoginPage');
           return { Component: LoginPage };
         },
+        HydrateFallback: HydrateFallback,
       },
       {
         path: '/signup',
@@ -29,6 +33,7 @@ const router = createBrowserRouter([
           const { SignupPage } = await import('@/auth/components/SignupPage');
           return { Component: SignupPage };
         },
+        HydrateFallback: HydrateFallback,
       },
       {
         path: '/home',
@@ -36,6 +41,7 @@ const router = createBrowserRouter([
           const { HomePage } = await import('@/home/components/HomePage');
           return { Component: HomePage };
         },
+        HydrateFallback: HydrateFallback,
       },
     ],
   },
