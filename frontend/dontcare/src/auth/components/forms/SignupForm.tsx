@@ -9,17 +9,14 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { EmailInput } from '@/auth/components/EmailInput';
-import { EmailVerificationInput } from '@/auth/components/EmailVerificationInput';
-import { NameInput } from '@/auth/components/NameInput';
-import { PasswordInput } from '@/auth/components/PasswordInput';
-import { ConfirmPasswordInput } from '@/auth/components/ConfirmPasswordInput';
+import { EmailInput } from '@/auth/components/inputs/EmailInput';
+import { EmailVerificationInput } from '@/auth/components/inputs/EmailVerificationInput';
+import { NameInput } from '@/auth/components/inputs/NameInput';
+import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
+import { ConfirmPasswordInput } from '@/auth/components/inputs/ConfirmPasswordInput';
 import { signupSchema, type SignupFormValues } from '@/auth/schemas/auth.schemas';
-
-interface SignupFormProps {
-  onSubmit: (data: SignupFormValues) => void;
-  isLoading?: boolean;
-}
+import { AUTH_UI_TEXTS } from '@/auth/constants/auth.uiTexts';
+import type { SignupFormProps } from '@/auth/types/auth.types';
 
 export const SignupForm = ({ onSubmit, isLoading = false }: SignupFormProps) => {
   const {
@@ -34,9 +31,9 @@ export const SignupForm = ({ onSubmit, isLoading = false }: SignupFormProps) => 
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-center text-2xl">회원가입</CardTitle>
+        <CardTitle className="text-center text-2xl">{AUTH_UI_TEXTS.SIGNUP_TITLE}</CardTitle>
         <CardDescription className="text-center">
-          계정을 생성하여 서비스를 이용해보세요
+          {AUTH_UI_TEXTS.SIGNUP_DESCRIPTION}
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -68,18 +65,18 @@ export const SignupForm = ({ onSubmit, isLoading = false }: SignupFormProps) => 
           {/* 버튼 섹션 */}
           <div className="mt-4">
             <Button type="submit" className="w-full" disabled={isLoading}>
-              {isLoading ? '가입 중...' : '회원가입'}
+              {isLoading ? AUTH_UI_TEXTS.SIGNUP_BUTTON_LOADING : AUTH_UI_TEXTS.SIGNUP_BUTTON}
             </Button>
           </div>
         </form>
         <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
-            이미 계정이 있으신가요?{' '}
+            {AUTH_UI_TEXTS.HAVE_ACCOUNT_TEXT}{' '}
             <Link
               to="/login"
               className="font-medium text-primary transition-colors hover:text-primary/80"
             >
-              로그인
+              {AUTH_UI_TEXTS.LOGIN_LINK}
             </Link>
           </p>
         </div>

@@ -24,7 +24,7 @@ const router = createBrowserRouter(
         {
           path: '/login',
           async lazy() {
-            const { LoginPage } = await import('@/auth/LoginPage');
+            const { LoginPage } = await import('@/auth/pages/LoginPage');
             return { Component: LoginPage };
           },
           HydrateFallback: HydrateFallback,
@@ -32,8 +32,16 @@ const router = createBrowserRouter(
         {
           path: '/signup',
           async lazy() {
-            const { SignupPage } = await import('@/auth/SignupPage');
+            const { SignupPage } = await import('@/auth/pages/SignupPage');
             return { Component: SignupPage };
+          },
+          HydrateFallback: HydrateFallback,
+        },
+        {
+          path: '/password-reset',
+          async lazy() {
+            const { PasswordResetPage } = await import('@/auth/pages/PasswordResetPage');
+            return { Component: PasswordResetPage };
           },
           HydrateFallback: HydrateFallback,
         },
