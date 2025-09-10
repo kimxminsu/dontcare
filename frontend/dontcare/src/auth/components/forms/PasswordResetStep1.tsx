@@ -16,17 +16,15 @@ export const PasswordResetStep1 = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <EmailInput
-        {...form.register('email')}
+        {...form.register('email', { onChange: () => onClearError() })}
         error={form.formState.errors.email}
         disabled={isLoading}
-        onChange={() => onClearError()}
       />
 
       <EmailVerificationInput
-        {...form.register('emailVerification')}
+        {...form.register('emailVerification', { onChange: () => onClearError() })}
         error={form.formState.errors.emailVerification}
         disabled={isLoading}
-        onChange={() => onClearError()}
       />
 
       {error && (

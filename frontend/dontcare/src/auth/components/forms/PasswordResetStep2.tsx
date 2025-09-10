@@ -23,21 +23,25 @@ export const PasswordResetStep2 = ({
         {...form.register('password')}
         error={form.formState.errors.password}
         disabled={isLoading}
-        onChange={() => onClearError()}
+        onChange={(e) => {
+          form.register('password').onChange(e);
+          onClearError();
+        }}
       />
-
       <ConfirmPasswordInput
         {...form.register('confirmPassword')}
         error={form.formState.errors.confirmPassword}
         disabled={isLoading}
-        onChange={() => onClearError()}
+        onChange={(e) => {
+          form.register('confirmPassword').onChange(e);
+          onClearError();
+        }}
       />
 
       {error && (
         <div
           className="rounded-md bg-destructive/15 p-3 text-sm text-destructive forced-colors:border forced-colors:border-[ButtonText] forced-colors:bg-[Canvas] forced-colors:text-[CanvasText]"
           role="alert"
-          aria-live="polite"
           id="error-message"
         >
           {error}
@@ -45,12 +49,7 @@ export const PasswordResetStep2 = ({
       )}
 
       <div className="space-y-2">
-        <Button
-          type="submit"
-          className="w-full"
-          disabled={isLoading || !form.formState.isValid}
-          aria-describedby={error ? 'error-message' : undefined}
-        >
+        <Button type="submit" className="w-full" disabled={isLoading || !form.formState.isValid}>
           {isLoading
             ? AUTH_UI_TEXTS.PASSWORD_RESET_BUTTON_LOADING
             : AUTH_UI_TEXTS.PASSWORD_RESET_BUTTON}
