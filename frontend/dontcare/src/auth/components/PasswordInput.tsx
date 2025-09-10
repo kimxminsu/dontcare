@@ -1,4 +1,4 @@
-import { forwardRef, useId } from 'react';
+import { forwardRef, useId, type InputHTMLAttributes } from 'react';
 import { Input } from '@/shared/components/ui/input';
 import { Label } from '@/shared/components/ui/label';
 import { cn } from '@/shared/lib/utils';
@@ -23,7 +23,14 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     const autoId = useId();
     const id = idProp ?? `password-${autoId}`;
     const errorId = `${id}-error`;
-    const describedBy = error?.message ? errorId : undefined;
+    const userAriaDescribedBy = (props as InputHTMLAttributes<HTMLInputElement>)[
+      'aria-describedby'
+    ];
+    const mergedDescribedBy =
+      [userAriaDescribedBy, error?.message ? errorId : undefined].filter(Boolean).join(' ') ||
+      undefined;
+    const userAriaInvalid = (props as InputHTMLAttributes<HTMLInputElement>)['aria-invalid'];
+    const ariaInvalid = error ? true : userAriaInvalid;
 
     return (
       <div className={cn('space-y-1.5', containerClassName, className)}>
@@ -32,13 +39,13 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         </Label>
         <Input
           id={id}
-          type="password"
           placeholder={placeholder}
-          aria-invalid={!!error}
-          aria-describedby={describedBy}
+          {...props}
+          type="password"
+          aria-invalid={ariaInvalid}
+          aria-describedby={mergedDescribedBy}
           ref={ref}
           className={cn(inputClassName)}
-          {...props}
         />
         <div className="min-h-[1rem] pl-1">
           <p
