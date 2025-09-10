@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { AUTH_ERROR_MESSAGES } from '@/auth/constants/auth.errorMessages';
 
-export const emailSchema = z.email({ error: AUTH_ERROR_MESSAGES.EMAIL_INVALID });
+export const emailSchema = z.email({ message: AUTH_ERROR_MESSAGES.EMAIL_INVALID });
 
 // 비밀번호 복잡성 검증 패턴
 const PASSWORD_PATTERNS = {
