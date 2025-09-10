@@ -36,7 +36,7 @@ SECRET_KEY = env('SECRET_KEY')
 DEBUG = env.bool('DEBUG', default=False)
 
 # URL configuration
-APPEND_SLASH = False
+APPEND_SLASH = True
 ALLOWED_HOSTS = []
 
 
@@ -178,7 +178,9 @@ ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_USER_MODEL_USERNAME_FIELD = 'email'
 # ACCOUNT_AUTHENTICATION_METHOD = 'email'
 
-ACCOUNT_EMAIL_VERIFICATION = 'none'
+ACCOUNT_EMAIL_VERIFICATION = 'mandatory'
+ACCOUNT_EMAIL_REQUIRED = True
+
 ACCOUNT_LOGIN_METHODS = {'email'}
 ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*', 'name']
 ACCOUNT_USER_DISPLAY = lambda user: user.email
@@ -206,11 +208,14 @@ SIMPLE_JWT = {
     'TOKEN_VERIFY_SERIALIZER': 'rest_framework_simplejwt.serializers.TokenVerifySerializer',
 }
 
+REST_USE_JWT = True
 REST_AUTH = {
     'USE_JWT': True,
-    'JWT_AUTH_COOKIE': None,
-    'JWT_AUTH_REFRESH_COOKIE': None,
+    'JWT_AUTH_COOKIE': "access",
+    'JWT_AUTH_REFRESH_COOKIE': "refresh",
     'JWT_AUTH_HTTPONLY': False,
+    'JWT_AUTH_SAME_SITE': 'Lax',
+    'JWT_AUTH_SECURE': not DEBUG,
     'REGISTER_SERIALIZER': 'accounts.serializers.CustomRegisterSerializer',
 
     "SIGNUP_FIELDS" : {
@@ -221,7 +226,6 @@ REST_AUTH = {
     },
 }
 
-REST_USE_JWT = True
 
 
 # Redirect URLs
@@ -230,11 +234,12 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 
 
 # Email backend for development
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_BACKEND = 'django.core.mail.backends.console.EmailBackend'
 EMAIL_HOST = env('EMAIL_HOST')
 EMAIL_PORT = env('EMAIL_PORT')
 EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
 EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
-REST_AUTH_PASSWORD_RESET_CONFIRM_URL = 'https://localhost:8000/api/auth/password/reset/confirm/{uid}/{token}/'
+REST_AUTH_PASSWORD_RESET_CONFIRM_URL = env('REST_AUTH_PASSWORD_RESET_CONFIRM_URL') + '{uid}/{token}/'
+FRONT_URL = env('FRONT_URL', default='http://localhost:8000') 
