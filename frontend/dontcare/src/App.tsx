@@ -1,10 +1,11 @@
 import { Outlet } from 'react-router-dom';
+import { Layout } from '@/shared/components/Layout';
 
 function App() {
   return (
-    <div className="min-h-screen">
+    <Layout>
       <Outlet />
-    </div>
+    </Layout>
   );
 }
 
