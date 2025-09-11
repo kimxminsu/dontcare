@@ -1,5 +1,5 @@
 import type { PasswordResetFormValues } from '@/auth/schemas/auth.schemas';
-import { AUTH_API_MESSAGES } from '@/auth/constants/auth.apiMessages';
+import { AUTH_API_MESSAGES } from '@/auth/constants/auth.messages';
 import { PasswordResetError } from '@/auth/types/auth.types';
 import { authApiClient } from '@/auth/services/apiClient';
 

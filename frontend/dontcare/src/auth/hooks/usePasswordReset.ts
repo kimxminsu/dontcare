@@ -14,7 +14,7 @@ import {
   getErrorMessage,
 } from '@/auth/services/passwordReset';
 import { PasswordResetError } from '@/auth/types/auth.types';
-import { AUTH_API_MESSAGES } from '@/auth/constants/auth.apiMessages';
+import { AUTH_API_MESSAGES } from '@/auth/constants/auth.messages';
 import type { PasswordResetState, UsePasswordResetReturn } from '@/auth/types/auth.types';
 
 export const usePasswordReset = (): UsePasswordResetReturn => {

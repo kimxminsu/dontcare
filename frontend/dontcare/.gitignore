@@ -39,3 +39,4 @@ dist-ssr
 .claude/
 .cursor/
 CLAUDE.md
+API_GUIDE.md

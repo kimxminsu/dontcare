@@ -1,7 +1,7 @@
 import { Button } from '@/shared/components/ui/button';
 import { EmailInput } from '@/auth/components/inputs/EmailInput';
 import { EmailVerificationInput } from '@/auth/components/inputs/EmailVerificationInput';
-import { AUTH_UI_TEXTS } from '@/auth/constants/auth.uiTexts';
+import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import type { PasswordResetStep1Props } from '@/auth/types/auth.types';
 
 export const PasswordResetStep1 = ({

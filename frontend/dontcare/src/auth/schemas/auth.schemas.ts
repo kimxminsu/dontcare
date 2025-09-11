@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { AUTH_ERROR_MESSAGES } from '@/auth/constants/auth.errorMessages';
+import { AUTH_ERROR_MESSAGES } from '@/auth/constants/auth.messages';
 
 export const emailSchema = z.email({ message: AUTH_ERROR_MESSAGES.EMAIL_INVALID });
 

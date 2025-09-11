@@ -9,7 +9,7 @@ import {
 import { usePasswordReset } from '@/auth/hooks/usePasswordReset';
 import { PasswordResetStep1 } from '@/auth/components/forms/PasswordResetStep1';
 import { PasswordResetStep2 } from '@/auth/components/forms/PasswordResetStep2';
-import { AUTH_UI_TEXTS } from '@/auth/constants/auth.uiTexts';
+import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 
 export const PasswordResetForm = () => {
   const {

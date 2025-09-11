@@ -12,7 +12,7 @@ import {
 } from '@/shared/components/ui/card';
 import { EmailInput } from '@/auth/components/inputs/EmailInput';
 import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
-import { AUTH_UI_TEXTS } from '@/auth/constants/auth.uiTexts';
+import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 
 export function LoginForm() {
   const form = useForm<LoginFormValues>({
