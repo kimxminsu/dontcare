@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { SignupFormValues } from '@/auth/schemas/auth.schemas';
 import { emailVerificationSchema } from '@/auth/schemas/auth.schemas';
-import type { UseSignupReturn, SignupState } from '@/auth/types/auth.types';
+import type { UseSignupReturn, SignupState } from '@/auth/types/signup.types';
 import { PasswordResetError } from '@/auth/types/auth.types';
 import { signupMutationOptions } from '@/shared/lib/mutationOptions';
 import { useApiRequestStore, API_REQUEST_TYPES } from '@/shared/stores/apiRequestStore';
