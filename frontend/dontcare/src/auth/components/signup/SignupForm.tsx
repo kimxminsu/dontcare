@@ -1,5 +1,8 @@
-import { useNavigate, Link } from 'react-router-dom';
-import { useEffect } from 'react';
+import { useForm, Controller } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link } from 'react-router-dom';
+import { signupSchema, type SignupFormValues } from '@/auth/schemas/auth.schemas';
+import { Button } from '@/shared/components/ui/button';
 import {
   Card,
   CardContent,
@@ -7,82 +10,101 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { SignupFormFields } from '@/auth/components/signup/SignupFormFields';
-import { SignupFormButtons } from '@/auth/components/signup/SignupFormButtons';
-import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
-import { useSignupForm } from '@/auth/hooks/useSignupForm';
-import { useSignup } from '@/auth/hooks/useSignup';
-import { useSignupButtons } from '@/auth/hooks/useSignupButtons';
+import { EmailInput } from '@/auth/components/inputs/EmailInput';
+import { EmailVerificationInput } from '@/auth/components/inputs/EmailVerificationInput';
+import { NameInput } from '@/auth/components/inputs/NameInput';
+import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
+import { ConfirmPasswordInput } from '@/auth/components/inputs/ConfirmPasswordInput';
+
+const UI_TEXTS = {
+  TITLE: '회원가입',
+  DESCRIPTION: '계정을 생성하여 서비스를 이용해보세요',
+  BUTTON: '회원가입',
+  HAVE_ACCOUNT_TEXT: '이미 계정이 있으신가요?',
+  LOGIN_LINK: '로그인',
+} as const;
 
 export const SignupForm = () => {
-  const navigate = useNavigate();
+  const form = useForm<SignupFormValues>({
+    resolver: zodResolver(signupSchema),
+    defaultValues: {
+      email: '',
+      emailVerification: '',
+      name: '',
+      password: '',
+      confirmPassword: '',
+    },
+  });
 
-  // 커스텀 훅들
-  const form = useSignupForm();
-  const signup = useSignup();
-  const buttons = useSignupButtons({ signup });
+  const {
+    handleSubmit,
+    control,
+    formState: { errors },
+  } = form;
 
-  // 회원가입 완료 시 리다이렉트
-  useEffect(() => {
-    if (signup.currentStep === 'complete') {
-      navigate('/login', {
-        replace: true,
-        state: { message: '회원가입이 완료되었습니다. 로그인해주세요.' },
-      });
-    }
-  }, [signup.currentStep, navigate]);
+  const onSubmit = (data: SignupFormValues) => {
+    // 회원가입 로직을 여기에 구현하세요
+    console.log('Signup form submitted:', data);
+  };
 
   return (
     <Card className="mx-auto w-full max-w-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-center text-2xl">{AUTH_UI_TEXTS.SIGNUP_TITLE}</CardTitle>
-        <CardDescription className="text-center">
-          {AUTH_UI_TEXTS.SIGNUP_DESCRIPTION}
-        </CardDescription>
+        <CardTitle className="text-center text-2xl">{UI_TEXTS.TITLE}</CardTitle>
+        <CardDescription className="text-center">{UI_TEXTS.DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent>
-        <form
-          onSubmit={form.handleSubmit((data) => {
-            if (!form.isEmailValid) {
-              // Optionally surface UI feedback/focus the email section here.
-              return;
-            }
-            return signup.handleCompleteSignup(data, true);
-          })}
-        >
+        <form onSubmit={handleSubmit(onSubmit)}>
           {/* 입력 필드 섹션 */}
-          <SignupFormFields
-            register={form.register}
-            errors={form.errors}
-            emailError={signup.emailError}
-            otpError={signup.otpError}
-            emailValue={form.emailValue}
-            emailVerificationValue={form.emailVerificationValue}
-            isEmailValid={form.isEmailValid}
-            signup={signup}
-            getOtpButtonText={buttons.getOtpButtonText}
-            getVerifyButtonText={buttons.getVerifyButtonText}
-            isAnySignupRequestPending={buttons.isAnySignupRequestPending}
-          />
+          <div className="space-y-1">
+            <Controller
+              name="email"
+              control={control}
+              render={({ field }) => <EmailInput {...field} error={errors.email} />}
+            />
+            <Controller
+              name="emailVerification"
+              control={control}
+              render={({ field }) => (
+                <EmailVerificationInput {...field} error={errors.emailVerification} />
+              )}
+            />
+            <Controller
+              name="name"
+              control={control}
+              render={({ field }) => <NameInput {...field} error={errors.name} />}
+            />
+            <Controller
+              name="password"
+              control={control}
+              render={({ field }) => <PasswordInput {...field} error={errors.password} />}
+            />
+            <Controller
+              name="confirmPassword"
+              control={control}
+              render={({ field }) => (
+                <ConfirmPasswordInput {...field} error={errors.confirmPassword} />
+              )}
+            />
+          </div>
 
           {/* 회원가입 버튼 */}
-          <SignupFormButtons
-            isCompleting={signup.isCompleting}
-            isAnySignupRequestPending={buttons.isAnySignupRequestPending}
-            canCompleteSignup={signup.canCompleteSignup}
-            isEmailValid={form.isEmailValid}
-          />
+          <div className="mt-6">
+            <Button type="submit" className="w-full">
+              {UI_TEXTS.BUTTON}
+            </Button>
+          </div>
         </form>
 
         {/* 로그인 링크 */}
         <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
-            {AUTH_UI_TEXTS.HAVE_ACCOUNT_TEXT}{' '}
+            {UI_TEXTS.HAVE_ACCOUNT_TEXT}{' '}
             <Link
               to="/login"
               className="font-medium text-primary transition-colors hover:text-primary/80"
             >
-              {AUTH_UI_TEXTS.LOGIN_LINK}
+              {UI_TEXTS.LOGIN_LINK}
             </Link>
           </p>
         </div>

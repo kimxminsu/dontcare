@@ -1,23 +1,24 @@
-import { forwardRef, useId, type InputHTMLAttributes } from 'react';
+import { forwardRef, useId, type ComponentPropsWithoutRef, type InputHTMLAttributes } from 'react';
+import type { FieldError } from 'react-hook-form';
 import { Input } from '@/shared/components/ui/input';
-import { Button } from '@/shared/components/ui/button';
 import { Label } from '@/shared/components/ui/label';
 import { cn } from '@/shared/lib/utils';
-import type { BaseInputProps } from '@/auth/types/input.types';
 
-interface BaseInputWithButtonProps extends Omit<BaseInputProps, 'type'> {
-  type?: 'email' | 'text' | 'password';
-  buttonText: string;
-  buttonLoading?: boolean;
-  buttonDisabled?: boolean;
-  onButtonClick: () => void;
-  show?: boolean;
-  inputMode?: InputHTMLAttributes<HTMLInputElement>['inputMode'];
-  autoComplete?: InputHTMLAttributes<HTMLInputElement>['autoComplete'];
-  maxLength?: number;
+interface BaseInputProps extends ComponentPropsWithoutRef<'input'> {
+  error?: FieldError;
+  label?: string;
+  placeholder?: string;
+  description?: string | string[];
+  persistentDescription?: boolean;
+  className?: string;
+  labelClassName?: string;
+  inputClassName?: string;
+  errorClassName?: string;
+  descriptionClassName?: string;
+  containerClassName?: string;
 }
 
-export const BaseInputWithButton = forwardRef<HTMLInputElement, BaseInputWithButtonProps>(
+export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
   (
     {
       error,
@@ -32,21 +33,13 @@ export const BaseInputWithButton = forwardRef<HTMLInputElement, BaseInputWithBut
       errorClassName,
       descriptionClassName,
       containerClassName,
-      buttonText,
-      buttonLoading = false,
-      buttonDisabled = false,
-      onButtonClick,
-      show = true,
       type = 'text',
-      inputMode,
-      autoComplete,
-      maxLength,
       ...props
     },
     ref,
   ) => {
     const autoId = useId();
-    const id = idProp ?? `input-${autoId}`;
+    const id = idProp ?? `${type}-${autoId}`;
     const errorId = `${id}-error`;
     const descriptionId = `${id}-description`;
     const userAriaDescribedBy = (props as InputHTMLAttributes<HTMLInputElement>)[
@@ -64,15 +57,7 @@ export const BaseInputWithButton = forwardRef<HTMLInputElement, BaseInputWithBut
     const ariaInvalid = error ? true : userAriaInvalid;
 
     return (
-      <div
-        className={cn(
-          'space-y-1.5',
-          show ? 'max-h-32 opacity-100' : 'max-h-0 opacity-0',
-          'overflow-hidden transition-all duration-300 ease-in-out',
-          containerClassName,
-          className,
-        )}
-      >
+      <div className={cn('space-y-1.5', containerClassName, className)}>
         {label && (
           <Label
             htmlFor={id}
@@ -81,34 +66,17 @@ export const BaseInputWithButton = forwardRef<HTMLInputElement, BaseInputWithBut
             {label}
           </Label>
         )}
-        <div className="relative">
-          <Input
-            id={id}
-            type={type}
-            placeholder={placeholder}
-            ref={ref}
-            aria-invalid={ariaInvalid}
-            aria-describedby={mergedDescribedBy}
-            aria-errormessage={error?.message ? errorId : undefined}
-            className={cn(
-              'pr-20 placeholder:text-xs placeholder:text-muted-foreground/70',
-              inputClassName,
-            )}
-            autoComplete={autoComplete}
-            inputMode={inputMode}
-            maxLength={maxLength}
-            {...props}
-          />
-          <Button
-            type="button"
-            size="sm"
-            disabled={buttonDisabled || buttonLoading}
-            onClick={onButtonClick}
-            className="absolute right-1 top-1/2 h-7 -translate-y-1/2 px-3 text-xs"
-          >
-            {buttonText}
-          </Button>
-        </div>
+        <Input
+          id={id}
+          type={type}
+          placeholder={placeholder}
+          ref={ref}
+          aria-invalid={ariaInvalid}
+          aria-describedby={mergedDescribedBy}
+          aria-errormessage={error?.message ? errorId : undefined}
+          className={cn('placeholder:text-xs placeholder:text-muted-foreground/70', inputClassName)}
+          {...props}
+        />
         <div className="min-h-[1rem] space-y-1 pl-1">
           {description && (persistentDescription || !error?.message) && (
             <div id={descriptionId} className={cn('space-y-1', descriptionClassName)}>
@@ -149,4 +117,4 @@ export const BaseInputWithButton = forwardRef<HTMLInputElement, BaseInputWithBut
   },
 );
 
-BaseInputWithButton.displayName = 'BaseInputWithButton';
+BaseInput.displayName = 'BaseInput';

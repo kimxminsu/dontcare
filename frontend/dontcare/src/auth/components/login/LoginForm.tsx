@@ -10,9 +10,18 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { EmailInput } from '@/auth/components/shared/EmailInput';
-import { PasswordInput } from '@/auth/components/shared/PasswordInput';
-import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
+import { EmailInput } from '@/auth/components/inputs/EmailInput';
+import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
+
+const UI_TEXTS = {
+  TITLE: '로그인',
+  DESCRIPTION: '계속하려면 로그인하세요.',
+  BUTTON: '로그인',
+  NO_ACCOUNT_TEXT: '계정이 없으신가요?',
+  SIGNUP_LINK: '회원가입',
+  FORGOT_PASSWORD_TEXT: '비밀번호를 잊으셨나요?',
+  PASSWORD_RESET_LINK: '비밀번호 초기화',
+} as const;
 
 export function LoginForm() {
   const form = useForm<LoginFormValues>({
@@ -36,8 +45,8 @@ export function LoginForm() {
   return (
     <Card className="w-full max-w-sm">
       <CardHeader>
-        <CardTitle>{AUTH_UI_TEXTS.LOGIN_TITLE}</CardTitle>
-        <CardDescription>{AUTH_UI_TEXTS.LOGIN_DESCRIPTION}</CardDescription>
+        <CardTitle>{UI_TEXTS.TITLE}</CardTitle>
+        <CardDescription>{UI_TEXTS.DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -60,27 +69,27 @@ export function LoginForm() {
           {/* 버튼 섹션 */}
           <div className="mt-4">
             <Button type="submit" className="w-full">
-              {AUTH_UI_TEXTS.LOGIN_BUTTON}
+              {UI_TEXTS.BUTTON}
             </Button>
           </div>
         </form>
         <div className="mt-6 space-y-2 text-center">
           <p className="text-sm text-muted-foreground">
-            {AUTH_UI_TEXTS.NO_ACCOUNT_TEXT}{' '}
+            {UI_TEXTS.NO_ACCOUNT_TEXT}{' '}
             <Link
               to="/signup"
               className="font-medium text-primary transition-colors hover:text-primary/80"
             >
-              {AUTH_UI_TEXTS.SIGNUP_LINK}
+              {UI_TEXTS.SIGNUP_LINK}
             </Link>
           </p>
           <p className="text-sm text-muted-foreground">
-            {AUTH_UI_TEXTS.FORGOT_PASSWORD_TEXT}{' '}
+            {UI_TEXTS.FORGOT_PASSWORD_TEXT}{' '}
             <Link
               to="/password-reset"
               className="font-medium text-primary transition-colors hover:text-primary/80"
             >
-              {AUTH_UI_TEXTS.PASSWORD_RESET_LINK}
+              {UI_TEXTS.PASSWORD_RESET_LINK}
             </Link>
           </p>
         </div>
