@@ -230,7 +230,8 @@ coverage
 out/
 
 # production
-build# misc
+build
+# misc
 *.pem
 
 # debug
