@@ -14,6 +14,9 @@ from .serializers import (
     PasswordResetEmailOTPRequestSerializer,
     PasswordResetEmailOTPVerifySerializer,
     PasswordResetWithOTPSerializer,
+    # 로그인한 사용자 비밀번호 검증/변경용
+    PasswordVerifySerializer,
+    ChangePasswordSerializer,
 )
 
 
@@ -165,4 +168,50 @@ class PasswordResetConfirmWithOTPView(generics.CreateAPIView):
         s.save()
         return Response({"detail": "비밀번호가 변경되었습니다."}, status=status.HTTP_200_OK)
 
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 로그인한 사용자의 비밀번호 검증 (현재 비밀번호만 확인)
+# ─────────────────────────────────────────────────────────────────────────────
+from rest_framework.views import APIView
+
+class PasswordVerifyView(APIView):
+    """
+    POST /auth/password/verify/
+    body: { "current_password": "현재비밀번호" }
+    - 현재 비밀번호가 맞는지 검증만 수행
+    - 성공 시 200, 실패 시 400
+    """
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, *args, **kwargs):
+        serializer = PasswordVerifySerializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        return Response({"detail": "현재 비밀번호가 일치합니다."}, status=status.HTTP_200_OK)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 로그인한 사용자의 비밀번호 변경 (새 비밀번호만 입력)
+# ─────────────────────────────────────────────────────────────────────────────
+class ChangePasswordView(generics.UpdateAPIView):
+    """
+    PUT /auth/password/change/
+    body: { "new_password1": "새비밀번호", "new_password2": "새비밀번호확인" }
+    - 로그인한 사용자만 접근 가능
+    - (권장) 비밀번호 검증 API를 먼저 통과한 후 사용
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = ChangePasswordSerializer
+
+    def get_object(self):
+        return self.request.user
+
+    def update(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data, context={'request': request})
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(
+            {"detail": "비밀번호가 성공적으로 변경되었습니다."}, 
+            status=status.HTTP_200_OK
+        )
 
