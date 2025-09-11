@@ -1,10 +1,7 @@
 /// <reference types="vite/client" />
 
 // CSS 모듈 타입 선언
-declare module '*.css' {
-  const content: Record<string, string>;
-  export default content;
-}
+declare module '*.css';
 
 // CSS 모듈 타입 선언 (scoped styles)
 declare module '*.module.css' {
@@ -13,20 +10,11 @@ declare module '*.module.css' {
 }
 
 // SCSS 모듈 타입 선언
-declare module '*.scss' {
-  const content: Record<string, string>;
-  export default content;
-}
+declare module '*.scss';
 
 declare module '*.module.scss' {
   const classes: Record<string, string>;
   export default classes;
-}
-
-// SVG는 React 컴포넌트로도 사용 가능하므로 별도 선언
-declare module '*.svg' {
-  const content: string;
-  export default content;
 }
 
 // 이미지 에셋들은 Vite가 자동으로 처리하므로 제거
