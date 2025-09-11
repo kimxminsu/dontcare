@@ -77,7 +77,8 @@
 
 @layer utilities {
   .gradient-text {
-    @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-white to-white/70;
+    /* Softer lavender gradient inspired by reference */
+    @apply bg-clip-text text-transparent bg-gradient-to-r from-[#E9D5FF] via-[#C4B5FD] to-[#A78BFA]/80;
   }
 
   .gradient-border {
@@ -103,10 +104,16 @@
            focus-visible:ring-offset-background;
   }
   .btn-cta-primary {
-    @apply btn-cta border-white/40 text-white hover:bg-white/10 active:scale-[.98];
+    /* Glassy pill-like button for hero */
+    @apply btn-cta border-white/20 bg-white/5 text-white/95 backdrop-blur-md hover:bg-white/10 active:scale-[.98] shadow-soft-2xl;
   }
 
   .divider-line {
     @apply h-px w-full bg-white/15;
+  }
+
+  /* Subtle outer glow for big titles */
+  .text-glow {
+    text-shadow: 0 2px 24px rgba(167, 139, 250, 0.25), 0 0 2px rgba(255,255,255,0.12);
   }
 }
