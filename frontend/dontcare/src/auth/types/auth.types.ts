@@ -83,6 +83,57 @@ export interface PasswordResetStep2Props {
   onClearError: () => void;
 }
 
+// 회원가입 API 응답 타입들
+export interface SignupEmailCheckResponse {
+  detail: string;
+}
+
+export interface SignupOtpRequestResponse {
+  detail: string;
+}
+
+export interface SignupOtpVerifyResponse {
+  detail: string;
+}
+
+export interface SignupCompleteResponse {
+  detail: string;
+}
+
+// 회원가입 상태 타입
+export interface SignupState {
+  currentStep: 'email-check' | 'otp-request' | 'otp-verify' | 'complete';
+  isLoading: boolean;
+  isEmailChecking: boolean;
+  isOtpRequesting: boolean;
+  isOtpVerifying: boolean;
+  isCompleting: boolean;
+  error: string | null;
+  email: string | null;
+  isEmailVerified: boolean;
+  isOtpVerified: boolean;
+}
+
+// 회원가입 훅의 반환 타입
+export interface UseSignupReturn {
+  // 상태
+  currentStep: 'email-check' | 'otp-request' | 'otp-verify' | 'complete';
+  isLoading: boolean;
+  isEmailChecking: boolean;
+  isOtpRequesting: boolean;
+  isOtpVerifying: boolean;
+  isCompleting: boolean;
+  error: string | null;
+  email: string | null;
+  isEmailVerified: boolean;
+  isOtpVerified: boolean;
+
+  // 액션 함수들
+  handleSignup: (data: SignupFormValues) => Promise<void>;
+  clearError: () => void;
+  reset: () => void;
+}
+
 // 에러 코드 타입
 export type PasswordResetErrorCode =
   | 'SEND_VERIFICATION_CODE_FAILED'
@@ -90,5 +141,19 @@ export type PasswordResetErrorCode =
   | 'NETWORK_ERROR'
   | 'UNKNOWN_ERROR';
 
+export type SignupErrorCode =
+  | 'EMAIL_DUPLICATE_CHECK_FAILED'
+  | 'OTP_REQUEST_FAILED'
+  | 'OTP_VERIFY_FAILED'
+  | 'SIGNUP_COMPLETE_FAILED'
+  | 'NETWORK_ERROR'
+  | 'UNKNOWN_ERROR';
+
 // API 엔드포인트 타입
-export type AuthApiEndpoint = '/auth/send-verification-code' | '/api/auth/reset-password';
+export type AuthApiEndpoint =
+  | '/auth/send-verification-code'
+  | '/auth/reset-password'
+  | '/auth/signup/email/check/'
+  | '/auth/signup/otp/request/'
+  | '/auth/signup/otp/verify/'
+  | '/auth/signup/otp/complete/';
