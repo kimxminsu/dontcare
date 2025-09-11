@@ -1,6 +1,6 @@
 import { Button } from '@/shared/components/ui/button';
-import { EmailInput } from '@/auth/components/inputs/EmailInput';
-import { EmailVerificationInput } from '@/auth/components/inputs/EmailVerificationInput';
+import { EmailInput } from '@/auth/components/shared/EmailInput';
+import { EmailVerificationInput } from '@/auth/components/shared/EmailVerificationInput';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import type { PasswordResetStep1Props } from '@/auth/types/auth.types';
 

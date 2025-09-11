@@ -1,5 +1,5 @@
-import { SignupForm } from '@/auth/components/forms/SignupForm';
-import { SignupResetModal } from '@/auth/components/modals/SignupResetModal';
+import { SignupForm } from '@/auth/components/signup/SignupForm';
+import { SignupResetModal } from '@/auth/components/signup/SignupResetModal';
 import { useSignup } from '@/auth/hooks/useSignup';
 
 export const SignupPage = () => {

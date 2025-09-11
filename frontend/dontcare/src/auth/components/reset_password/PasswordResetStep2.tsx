@@ -1,6 +1,6 @@
 import { Button } from '@/shared/components/ui/button';
-import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
-import { ConfirmPasswordInput } from '@/auth/components/inputs/ConfirmPasswordInput';
+import { PasswordInput } from '@/auth/components/shared/PasswordInput';
+import { ConfirmPasswordInput } from '@/auth/components/shared/ConfirmPasswordInput';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import type { PasswordResetStep2Props } from '@/auth/types/auth.types';
 

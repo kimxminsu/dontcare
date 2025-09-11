@@ -7,8 +7,8 @@ import {
   CardTitle,
 } from '@/shared/components/ui/card';
 import { usePasswordReset } from '@/auth/hooks/usePasswordReset';
-import { PasswordResetStep1 } from '@/auth/components/forms/PasswordResetStep1';
-import { PasswordResetStep2 } from '@/auth/components/forms/PasswordResetStep2';
+import { PasswordResetStep1 } from '@/auth/components/reset_password/PasswordResetStep1';
+import { PasswordResetStep2 } from '@/auth/components/reset_password/PasswordResetStep2';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 
 export const PasswordResetForm = () => {

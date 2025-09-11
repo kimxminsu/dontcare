@@ -1,8 +1,8 @@
-import { EmailInputWithButton } from '@/auth/components/inputs/EmailInputWithButton';
-import { EmailVerificationInputWithButton } from '@/auth/components/inputs/EmailVerificationInputWithButton';
-import { NameInput } from '@/auth/components/inputs/NameInput';
-import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
-import { ConfirmPasswordInput } from '@/auth/components/inputs/ConfirmPasswordInput';
+import { EmailInputWithButton } from '@/auth/components/shared/EmailInputWithButton';
+import { EmailVerificationInputWithButton } from '@/auth/components/shared/EmailVerificationInputWithButton';
+import { NameInput } from '@/auth/components/signup/NameInput';
+import { PasswordInput } from '@/auth/components/shared/PasswordInput';
+import { ConfirmPasswordInput } from '@/auth/components/shared/ConfirmPasswordInput';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import type { SignupFormFieldsProps } from '@/auth/types/signup.types';
 

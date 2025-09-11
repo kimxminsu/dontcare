@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { BaseInput } from '@/auth/components/inputs/BaseInput';
+import { BaseInput } from '@/auth/components/shared/BaseInput';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import type { EmailVerificationInputProps } from '@/auth/types/input.types';
 

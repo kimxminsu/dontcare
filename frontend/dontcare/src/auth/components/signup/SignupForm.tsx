@@ -7,8 +7,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { SignupFormFields } from '@/auth/components/forms/SignupFormFields';
-import { SignupFormButtons } from '@/auth/components/forms/SignupFormButtons';
+import { SignupFormFields } from '@/auth/components/signup/SignupFormFields';
+import { SignupFormButtons } from '@/auth/components/signup/SignupFormButtons';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import { useSignupForm } from '@/auth/hooks/useSignupForm';
 import { useSignup } from '@/auth/hooks/useSignup';

@@ -10,8 +10,8 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { EmailInput } from '@/auth/components/inputs/EmailInput';
-import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
+import { EmailInput } from '@/auth/components/shared/EmailInput';
+import { PasswordInput } from '@/auth/components/shared/PasswordInput';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 
 export function LoginForm() {

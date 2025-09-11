@@ -1,4 +1,4 @@
-import { PasswordResetForm } from '@/auth/components/forms/PasswordResetForm';
+import { PasswordResetForm } from '@/auth/components/reset_password/PasswordResetForm';
 import { Layout } from '@/shared/components/Layout';
 
 export const PasswordResetPage = () => {

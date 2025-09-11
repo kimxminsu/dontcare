@@ -1,4 +1,4 @@
-import type { SignupState } from '@/auth/types/auth.types';
+import type { SignupState } from '@/auth/types/signup.types';
 
 /**
  * 인증 관련 초기 상태 상수

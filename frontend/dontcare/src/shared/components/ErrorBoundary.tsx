@@ -63,19 +63,6 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
                 다시 시도
               </Button>
             </div>
-
-            {process.env.NODE_ENV === 'development' && this.state.error && (
-              <details className="mt-4">
-                <summary className="cursor-pointer text-sm text-muted-foreground">
-                  개발자 정보 (개발 환경에서만 표시)
-                </summary>
-                <pre className="mt-2 overflow-auto rounded bg-muted p-2 text-xs">
-                  {this.state.error.message}
-                  {'\n'}
-                  {this.state.error.stack}
-                </pre>
-              </details>
-            )}
           </CardContent>
         </Card>
       );

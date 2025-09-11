@@ -1,5 +1,5 @@
 import { forwardRef } from 'react';
-import { BaseInputWithButton } from '@/auth/components/inputs/BaseInputWithButton';
+import { BaseInputWithButton } from '@/auth/components/shared/BaseInputWithButton';
 import { AUTH_UI_TEXTS } from '@/auth/constants/auth.messages';
 import type { BaseInputProps } from '@/auth/types/input.types';
 

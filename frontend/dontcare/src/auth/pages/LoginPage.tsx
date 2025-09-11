@@ -1,4 +1,4 @@
-import { LoginForm } from '@/auth/components/forms/LoginForm';
+import { LoginForm } from '@/auth/components/login/LoginForm';
 
 export function LoginPage() {
   return (
