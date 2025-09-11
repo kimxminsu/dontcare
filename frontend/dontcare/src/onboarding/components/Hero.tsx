@@ -6,39 +6,26 @@ import { Button } from '../../shared/components/ui/button';
 export function Hero() {
   return (
     <section aria-label={ONBOARDING_TEXT.LABEL} className="relative z-10">
-      <div className="mx-auto max-w-5xl px-6 py-24 sm:py-28">
-        <div className="rounded-[var(--RADIUS-XL)] bg-white/10 backdrop-blur-xl ring-1 ring-[var(--RING)] shadow-soft-2xl gradient-border px-6 py-10 sm:px-10 sm:py-14">
-          <div className="overflow-hidden">
-            <p className="text-xs uppercase tracking-[.18em] text-white/80 animate-fadeup">
-              {ONBOARDING_TEXT.KICKER}
-            </p>
-          </div>
+      <div className="mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-6 text-center">
+        <div className="overflow-hidden">
+          <h1 className="gradient-text text-glow font-extrabold tracking-tight leading-[0.95] animate-fadeup text-[clamp(40px,9vw,132px)]">
+            Don't Care 돈케어
+            <span className="relative mx-auto block h-[2px] w-1/3 overflow-hidden">
+              <span aria-hidden className="absolute inset-y-0 -left-1/3 w-1/3 bg-white/60 blur-sm animate-shine" />
+            </span>
+          </h1>
+        </div>
 
-          <div className="mt-2 overflow-hidden">
-            <h1 className="gradient-text text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight animate-fadeup">
-              {ONBOARDING_TEXT.TITLE}
-              <span className="relative block h-[2px] w-1/3 overflow-hidden">
-                <span aria-hidden className="absolute inset-y-0 -left-1/3 w-1/3 bg-white/60 blur-sm animate-shine" />
-              </span>
-            </h1>
-          </div>
+        <p className="mt-5 text-base sm:text-xl text-white/80 animate-fadeup">
+          당신을 위한 주식 투자 비서
+        </p>
 
-          <p className="mt-4 text-sm sm:text-base text-white/85 animate-fadeup">
-            {ONBOARDING_TEXT.SUBTITLE}
-          </p>
-
-          <div className="mt-8 flex items-center gap-3">
-            <Link to="/start" aria-label="시작하기">
-              <Button className="h-11 px-5 text-base btn-cta-primary border-white/50">
-                {ONBOARDING_TEXT.CTA_PRIMARY}
-              </Button>
-            </Link>
-            <Link to="/docs/intro" aria-label="자세히 보기">
-              <Button variant="secondary" className="h-11 px-5 text-base btn-cta text-white/90 border-white/25 hover:bg-white/10">
-                {ONBOARDING_TEXT.CTA_SECONDARY}
-              </Button>
-            </Link>
-          </div>
+        <div className="mt-10">
+          <Link to="/" aria-label="시작하기">
+            <Button className="btn-cta-primary h-12 sm:h-14 px-8 sm:px-10 text-base sm:text-lg rounded-full">
+              시작하기
+            </Button>
+          </Link>
         </div>
       </div>
     </section>

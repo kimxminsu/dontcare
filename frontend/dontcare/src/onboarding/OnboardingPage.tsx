@@ -3,7 +3,8 @@
 
 import { Background } from '@/onboarding/components/Background';
 import { Hero } from '@/onboarding/components/Hero';
-import { Signup } from '@/onboarding/components/Signup';
+import { ServiceIntro } from '@/onboarding/components/ServiceIntro';
+import { UsageGuide } from '@/onboarding/components/UsageGuide';
 import { Legal } from '@/onboarding/components/Legal';
 
 export function OnboardingPage() {
@@ -13,7 +14,8 @@ export function OnboardingPage() {
       <div className="relative isolate">
         <Background />
         <Hero />
-        <Signup />
+        <ServiceIntro />
+        <UsageGuide />
         <Legal />
       </div>
     </main>
