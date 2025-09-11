@@ -11,12 +11,12 @@ export const EmailInput = forwardRef<HTMLInputElement, EmailInputProps>(
     return (
       <BaseInput
         ref={ref}
+        {...props}
         type="email"
-        label={label}
-        placeholder={placeholder}
         autoComplete="email"
         inputMode="email"
-        {...props}
+        label={label}
+        placeholder={placeholder}
       />
     );
   },

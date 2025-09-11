@@ -4,7 +4,6 @@ import type { SignupFormValues } from '@/auth/schemas/auth.schemas';
 import { emailVerificationSchema } from '@/auth/schemas/auth.schemas';
 import type { UseSignupReturn, SignupState } from '@/auth/types/signup.types';
 import { PasswordResetError } from '@/auth/types/auth.types';
-import { signupMutationOptions } from '@/shared/lib/mutationOptions';
 import { useApiRequestStore, API_REQUEST_TYPES } from '@/shared/stores/apiRequestStore';
 import { INITIAL_SIGNUP_STATE, OTP_LIMITS } from '@/auth/constants/auth.states';
 
@@ -20,14 +19,17 @@ export const useSignup = (): UseSignupReturn => {
 
   // 모달에서 사용할 에러 타입 결정
   const getModalErrorType = () => {
-    if (state.error && state.isOtpVerifying) return 'otp-verify-failed';
-    if (state.error && state.isCompleting) return 'signup-complete-failed';
-    return 'otp-verify-failed'; // 기본값
+    if (state.error && state.isOtpVerifying) return 'OTP_VERIFY_FAILED';
+    if (state.error && state.isCompleting) return 'SIGNUP_COMPLETE_FAILED';
+    return 'OTP_VERIFY_FAILED'; // 기본값
   };
 
   // 이메일 중복 체크 뮤테이션
   const emailCheckMutation = useMutation({
-    ...signupMutationOptions.emailCheck(''),
+    mutationFn: async (email: string) => {
+      const { authApiClient } = await import('@/auth/services/apiClient');
+      return authApiClient.checkEmailDuplicate(email);
+    },
     onSuccess: () => {
       setState((prev) => ({
         ...prev,
@@ -47,7 +49,10 @@ export const useSignup = (): UseSignupReturn => {
 
   // OTP 요청 뮤테이션
   const otpRequestMutation = useMutation({
-    ...signupMutationOptions.otpRequest(''),
+    mutationFn: async (email: string) => {
+      const { authApiClient } = await import('@/auth/services/apiClient');
+      return authApiClient.requestSignupOtp(email);
+    },
     onSuccess: () => {
       setState((prev) => ({
         ...prev,
@@ -70,7 +75,10 @@ export const useSignup = (): UseSignupReturn => {
 
   // OTP 검증 뮤테이션
   const otpVerifyMutation = useMutation({
-    ...signupMutationOptions.otpVerify('', ''),
+    mutationFn: async ({ email, code }: { email: string; code: string }) => {
+      const { authApiClient } = await import('@/auth/services/apiClient');
+      return authApiClient.verifySignupOtp(email, code);
+    },
     onSuccess: () => {
       setState((prev) => ({
         ...prev,
@@ -98,7 +106,18 @@ export const useSignup = (): UseSignupReturn => {
 
   // 회원가입 완료 뮤테이션
   const signupCompleteMutation = useMutation({
-    ...signupMutationOptions.complete(''),
+    mutationFn: async ({
+      email,
+      password1,
+      password2,
+    }: {
+      email: string;
+      password1: string;
+      password2: string;
+    }) => {
+      const { authApiClient } = await import('@/auth/services/apiClient');
+      return authApiClient.completeSignup(email, password1, password2);
+    },
     onSuccess: () => {
       setState((prev) => ({
         ...prev,
@@ -142,7 +161,11 @@ export const useSignup = (): UseSignupReturn => {
       error: null,
     }));
 
-    await emailCheckMutation.mutateAsync(email);
+    try {
+      await emailCheckMutation.mutateAsync(email);
+    } catch {
+      // Error is already handled in onError callback
+    }
   };
 
   const requestOtp = async (email: string) => {
@@ -151,33 +174,49 @@ export const useSignup = (): UseSignupReturn => {
       await checkEmailDuplicate(email);
     }
 
-    setState((prev) => ({ ...prev, isOtpRequesting: true }));
-    await otpRequestMutation.mutateAsync(email);
+    if (!canCompleteSignup(true) || isTypePending(API_REQUEST_TYPES.SIGNUP_COMPLETE)) return;
+    try {
+      await otpRequestMutation.mutateAsync(email);
+    } catch {
+      // Error is already handled in onError callback
+    }
   };
 
   const resendOtp = async () => {
     if (!state.email || !canResendOtp) return;
 
     setState((prev) => ({ ...prev, isOtpRequesting: true }));
-    await otpRequestMutation.mutateAsync(state.email);
+    try {
+      await otpRequestMutation.mutateAsync(state.email);
+    } catch {
+      // Error is already handled in onError callback
+    }
   };
 
   const verifyOtp = async (code: string) => {
     if (!state.email || !canVerifyOtp) return;
 
     setState((prev) => ({ ...prev, isOtpVerifying: true }));
-    await otpVerifyMutation.mutateAsync({ email: state.email, code });
+    try {
+      await otpVerifyMutation.mutateAsync({ email: state.email, code });
+    } catch {
+      // Error is already handled in onError callback
+    }
   };
 
   const completeSignup = async (data: SignupFormValues) => {
     if (!canCompleteSignup || isTypePending(API_REQUEST_TYPES.SIGNUP_COMPLETE)) return;
 
     setState((prev) => ({ ...prev, isCompleting: true }));
-    await signupCompleteMutation.mutateAsync({
-      email: data.email,
-      password1: data.password,
-      password2: data.confirmPassword,
-    });
+    try {
+      await signupCompleteMutation.mutateAsync({
+        email: data.email,
+        password1: data.password,
+        password2: data.confirmPassword,
+      });
+    } catch {
+      // Error is already handled in onError callback
+    }
   };
 
   // UI 레벨 핸들러들 (SignupForm에서 사용)

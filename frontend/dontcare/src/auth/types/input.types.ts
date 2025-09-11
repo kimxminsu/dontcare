@@ -34,6 +34,7 @@ export interface EmailVerificationInputProps extends Omit<BaseInputProps, 'type'
   type?: 'text';
 }
 
-export interface ConfirmPasswordInputProps extends Omit<BaseInputProps, 'type'> {
-  type?: 'password';
+export interface ConfirmPasswordInputProps extends Omit<BaseInputProps, 'type' | 'autoComplete'> {
+  label?: string;
+  placeholder?: string;
 }

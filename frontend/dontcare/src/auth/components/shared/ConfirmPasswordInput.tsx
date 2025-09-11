@@ -15,11 +15,11 @@ export const ConfirmPasswordInput = forwardRef<HTMLInputElement, ConfirmPassword
     return (
       <BaseInput
         ref={ref}
+        {...props}
         type="password"
         label={label}
         placeholder={placeholder}
         autoComplete="new-password"
-        {...props}
       />
     );
   },

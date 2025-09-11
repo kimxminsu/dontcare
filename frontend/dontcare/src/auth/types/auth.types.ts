@@ -83,5 +83,12 @@ export type PasswordResetErrorCode =
   | 'NETWORK_ERROR'
   | 'UNKNOWN_ERROR';
 
+// 비밀번호 재설정 API 데이터 타입
+export interface ResetPasswordData {
+  email: string;
+  code: string;
+  newPassword: string;
+}
+
 // API 엔드포인트 타입
 export type AuthApiEndpoint = '/auth/send-verification-code' | '/auth/reset-password';

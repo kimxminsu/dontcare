@@ -20,22 +20,22 @@ export const PasswordResetStep2 = ({
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <PasswordInput
-        {...form.register('password')}
+        {...form.register('password', {
+          onChange: () => {
+            onClearError();
+          },
+        })}
         error={form.formState.errors.password}
         disabled={isLoading}
-        onChange={(e) => {
-          form.register('password').onChange(e);
-          onClearError();
-        }}
       />
       <ConfirmPasswordInput
-        {...form.register('confirmPassword')}
+        {...form.register('confirmPassword', {
+          onChange: () => {
+            onClearError();
+          },
+        })}
         error={form.formState.errors.confirmPassword}
         disabled={isLoading}
-        onChange={(e) => {
-          form.register('confirmPassword').onChange(e);
-          onClearError();
-        }}
       />
 
       {error && (

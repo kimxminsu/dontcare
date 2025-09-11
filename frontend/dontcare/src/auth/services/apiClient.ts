@@ -1,13 +1,14 @@
-import { PasswordResetError } from '@/auth/types/auth.types';
+import { PasswordResetError, type ResetPasswordData } from '@/auth/types/auth.types';
 import { AUTH_API_MESSAGES } from '@/auth/constants/auth.messages';
 import { AUTH_ENDPOINTS, AUTH_CONFIG } from '@/auth/constants/auth.config';
 
 // 공통 API 클라이언트
 class AuthApiClient {
   private async makeRequest<T = unknown>(endpoint: string, options: RequestInit = {}): Promise<T> {
+    let timeoutId: NodeJS.Timeout | undefined;
     try {
       const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), AUTH_CONFIG.REQUEST_TIMEOUT);
+      timeoutId = setTimeout(() => controller.abort(), AUTH_CONFIG.REQUEST_TIMEOUT);
       const response = await fetch(`${AUTH_CONFIG.API_BASE_URL}${endpoint}`, {
         ...options,
         headers: {
@@ -17,6 +18,7 @@ class AuthApiClient {
         signal: options.signal ?? controller.signal,
       });
       clearTimeout(timeoutId);
+      timeoutId = undefined;
 
       if (!response.ok) {
         const errorData = await response.json().catch(() => ({}));
@@ -61,7 +63,7 @@ class AuthApiClient {
     });
   }
 
-  async resetPassword(data: unknown): Promise<void> {
+  async resetPassword(data: ResetPasswordData): Promise<void> {
     await this.makeRequest(AUTH_ENDPOINTS.RESET_PASSWORD, {
       method: 'POST',
       body: JSON.stringify(data),

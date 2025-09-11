@@ -13,6 +13,9 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
     },
     ref,
   ) => {
+    // eslint-disable-next-line @typescript-eslint/no-unused-vars
+    const { type: _ignoredType, ...rest } = props;
+    // _ignoredType은 의도적으로 무시됨 (type prop을 password로 고정하기 위해)
     return (
       <BaseInput
         ref={ref}
@@ -21,7 +24,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(
         placeholder={placeholder}
         description={showRequirements ? [...AUTH_UI_TEXTS.PASSWORD_REQUIREMENTS] : undefined}
         persistentDescription={showRequirements}
-        {...props}
+        {...rest}
       />
     );
   },

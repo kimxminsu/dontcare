@@ -16,7 +16,7 @@ interface SignupResetModalProps {
 
 export const SignupResetModal = ({
   open,
-  errorType = 'otp-verify-failed',
+  errorType = 'OTP_VERIFY_FAILED',
   onReset,
 }: SignupResetModalProps) => {
   // 에러 타입에 따른 메시지 가져오기

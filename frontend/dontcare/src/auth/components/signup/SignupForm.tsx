@@ -42,9 +42,13 @@ export const SignupForm = () => {
       </CardHeader>
       <CardContent>
         <form
-          onSubmit={form.handleSubmit((data) =>
-            signup.handleCompleteSignup(data, form.isEmailValid),
-          )}
+          onSubmit={form.handleSubmit((data) => {
+            if (!form.isEmailValid) {
+              // Optionally surface UI feedback/focus the email section here.
+              return;
+            }
+            return signup.handleCompleteSignup(data, true);
+          })}
         >
           {/* 입력 필드 섹션 */}
           <SignupFormFields

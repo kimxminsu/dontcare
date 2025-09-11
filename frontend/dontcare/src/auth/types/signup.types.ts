@@ -75,7 +75,7 @@ export interface UseSignupReturn {
   emailError: string | null;
   otpError: string | null;
   signupError: string | null;
-  getModalErrorType: () => 'otp-verify-failed' | 'signup-complete-failed';
+  getModalErrorType: () => Extract<SignupErrorCode, 'OTP_VERIFY_FAILED' | 'SIGNUP_COMPLETE_FAILED'>;
 
   // 유효성 검사 상태
   canSendOtp: (isEmailValid: boolean) => boolean;

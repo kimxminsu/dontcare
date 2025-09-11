@@ -148,12 +148,12 @@ export const AUTH_UI_TEXTS = {
  * 모달 에러 타입별 메시지 매핑
  */
 export const MODAL_ERROR_MESSAGES = {
-  'otp-verify-failed': {
+  OTP_VERIFY_FAILED: {
     title: AUTH_UI_TEXTS.RESET_MODAL_TITLE,
     message: AUTH_UI_TEXTS.RESET_MODAL_MESSAGE,
     buttonText: AUTH_UI_TEXTS.RESET_MODAL_BUTTON,
   },
-  'signup-complete-failed': {
+  SIGNUP_COMPLETE_FAILED: {
     title: AUTH_UI_TEXTS.SIGNUP_FAILED_MODAL_TITLE,
     message: AUTH_UI_TEXTS.SIGNUP_FAILED_MODAL_MESSAGE,
     buttonText: AUTH_UI_TEXTS.SIGNUP_FAILED_MODAL_BUTTON,

@@ -94,7 +94,6 @@ export const SignupFormFields = ({
       <ConfirmPasswordInput
         {...register('confirmPassword')}
         error={errors.confirmPassword}
-        autoComplete="new-password"
         labelClassName="text-sm font-semibold text-foreground"
       />
     </div>
