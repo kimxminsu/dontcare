@@ -9,6 +9,9 @@ from .views import (
     PasswordResetEmailOTPRequestView,
     PasswordResetEmailOTPVerifyView,
     PasswordResetConfirmWithOTPView,
+    # 로그인한 사용자 비밀번호 검증/변경
+    PasswordVerifyView,
+    ChangePasswordView,
 )
 
 urlpatterns = [
@@ -27,4 +30,8 @@ urlpatterns = [
     path('password/reset/otp/request/', PasswordResetEmailOTPRequestView.as_view(), name='password_otp_request'),
     path('password/reset/otp/verify/',  PasswordResetEmailOTPVerifyView.as_view(),  name='password_otp_verify'),
     path('password/reset/otp/complete/',   PasswordResetConfirmWithOTPView.as_view(),  name='password_otp_reset'),
+    
+    # ── 로그인한 사용자 비밀번호 검증/변경 ─────────────────────────────
+    path('password/verify/', PasswordVerifyView.as_view(), name='password_verify'),
+    path('password/change/', ChangePasswordView.as_view(), name='password_change'),
 ]
