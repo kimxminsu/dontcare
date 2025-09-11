@@ -62,9 +62,9 @@ export const signupMutationOptions = {
   emailCheck: (email: string) =>
     createApiMutationOptions(
       API_REQUEST_TYPES.SIGNUP_EMAIL_CHECK,
-      async (email: string) => {
+      async (variables: string) => {
         const { authApiClient } = await import('@/auth/services/apiClient');
-        return authApiClient.checkEmailDuplicate(email);
+        return authApiClient.checkEmailDuplicate(variables);
       },
       { keyParams: [email] },
     ),
@@ -72,9 +72,9 @@ export const signupMutationOptions = {
   otpRequest: (email: string) =>
     createApiMutationOptions(
       API_REQUEST_TYPES.SIGNUP_OTP_REQUEST,
-      async (email: string) => {
+      async (variables: string) => {
         const { authApiClient } = await import('@/auth/services/apiClient');
-        return authApiClient.requestSignupOtp(email);
+        return authApiClient.requestSignupOtp(variables);
       },
       { keyParams: [email] },
     ),

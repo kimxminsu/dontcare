@@ -1,4 +1,4 @@
-import { Component, type ReactNode } from 'react';
+import { Component, type ReactNode, type ErrorInfo } from 'react';
 import { Button } from '@/shared/components/ui/button';
 import {
   Card,
@@ -16,8 +16,10 @@ interface ErrorBoundaryState {
 interface ErrorBoundaryProps {
   children: ReactNode;
   fallback?: ReactNode;
-  onError?: (error: Error, errorInfo: { componentStack: string }) => void;
+  onError?: (error: Error, errorInfo: ErrorInfo) => void;
 }
+
+const toError = (e: unknown): Error => (e instanceof Error ? e : new Error(String(e)));
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
@@ -25,18 +27,19 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error: Error): ErrorBoundaryState {
-    return { hasError: true, error };
+  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
+    return { hasError: true, error: toError(error) };
   }
 
-  componentDidCatch(error: Error, errorInfo: { componentStack: string }) {
+  componentDidCatch(error: unknown, errorInfo: ErrorInfo) {
+    const normalized = toError(error);
     // 에러 로깅 (개발 환경에서만)
     if (process.env.NODE_ENV === 'development') {
-      console.error('Error caught by boundary:', error, errorInfo);
+      console.error('Error caught by boundary:', normalized, errorInfo);
     }
 
     // 외부 에러 리포팅 서비스에 전송 (예: Sentry)
-    this.props.onError?.(error, errorInfo);
+    this.props.onError?.(normalized, errorInfo);
   }
 
   handleRetry = () => {
@@ -50,7 +53,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
       }
 
       return (
-        <Card className="mx-auto w-full max-w-md">
+        <Card className="mx-auto w-full max-w-md" role="alert" aria-live="assertive">
           <CardHeader className="text-center">
             <CardTitle className="text-destructive">오류가 발생했습니다</CardTitle>
             <CardDescription>
@@ -59,7 +62,7 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="text-center">
-              <Button onClick={this.handleRetry} className="w-full">
+              <Button type="button" onClick={this.handleRetry} className="w-full">
                 다시 시도
               </Button>
             </div>
