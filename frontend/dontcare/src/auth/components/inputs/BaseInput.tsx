@@ -45,7 +45,10 @@ export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
     return (
       <div className={cn('space-y-1.5', containerClassName, className)}>
         {label && (
-          <Label htmlFor={id} className={cn('pl-1', labelClassName)}>
+          <Label
+            htmlFor={id}
+            className={cn('pl-1 text-sm font-semibold text-foreground', labelClassName)}
+          >
             {label}
           </Label>
         )}
@@ -57,7 +60,7 @@ export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
           aria-invalid={ariaInvalid}
           aria-describedby={mergedDescribedBy}
           aria-errormessage={error?.message ? errorId : undefined}
-          className={cn(inputClassName)}
+          className={cn('placeholder:text-xs placeholder:text-muted-foreground/70', inputClassName)}
           {...props}
         />
         <div className="min-h-[1rem] space-y-1 pl-1">

@@ -44,7 +44,7 @@ export const AUTH_ERROR_MESSAGES = {
   NAME_REQUIRED: '이름을 입력해주세요.',
   NAME_TOO_SHORT: '이름은 최소 2자 이상이어야 합니다.',
   NAME_TOO_LONG: '이름은 최대 50자까지 입력 가능합니다.',
-  NAME_INVALID: '이름은 한글, 영문, 공백만 입력 가능합니다.',
+  NAME_INVALID: '이름은 한글만 입력 가능합니다.',
 
   // 이메일 인증 관련
   EMAIL_VERIFICATION_REQUIRED: '이메일 인증번호를 입력해주세요.',
@@ -82,6 +82,14 @@ export const AUTH_UI_TEXTS = {
   EMAIL_VERIFICATION_RESEND_BUTTON_LOADING: '재전송 중...',
   BACK_TO_PREVIOUS_STEP_BUTTON: '이전 단계로',
 
+  // 새로운 버튼 텍스트들
+  OTP_SEND_BUTTON: '인증 발송',
+  OTP_SEND_BUTTON_LOADING: '발송 중...',
+  OTP_RESEND_BUTTON: '재발송',
+  OTP_RESEND_BUTTON_LOADING: '재발송 중...',
+  OTP_VERIFY_BUTTON: '인증',
+  OTP_VERIFY_BUTTON_LOADING: '인증 중...',
+
   // 링크 텍스트들
   SIGNUP_LINK: '회원가입',
   LOGIN_LINK: '로그인',
@@ -105,7 +113,7 @@ export const AUTH_UI_TEXTS = {
   PASSWORD_PLACEHOLDER: '비밀번호를 입력하세요',
   CONFIRM_PASSWORD_PLACEHOLDER: '비밀번호를 다시 입력하세요',
   NAME_PLACEHOLDER: '홍길동',
-  EMAIL_VERIFICATION_PLACEHOLDER: '123456',
+  EMAIL_VERIFICATION_PLACEHOLDER: 'OTP를 입력해주세요',
 
   // 메시지들
   EMAIL_VERIFICATION_SENT_MESSAGE: '{email}로 인증번호를 전송했습니다.',
@@ -116,11 +124,45 @@ export const AUTH_UI_TEXTS = {
   SIGNUP_SUCCESS_MESSAGE: '회원가입이 완료되었습니다!',
   SIGNUP_DEBUG_MESSAGE: '회원가입 제출됨',
 
+  // 모달 관련 메시지들
+  RESET_MODAL_TITLE: '인증 시도 횟수 초과',
+  RESET_MODAL_MESSAGE: '인증번호 입력을 5회 실패하였습니다.\n처음부터 다시 시작해주세요.',
+  RESET_MODAL_BUTTON: '다시 시작하기',
+
+  // 회원가입 실패 모달 메시지들
+  SIGNUP_FAILED_MODAL_TITLE: '회원가입 실패',
+  SIGNUP_FAILED_MODAL_MESSAGE: '회원가입 처리 중 오류가 발생했습니다.\n다시 시도해주세요.',
+  SIGNUP_FAILED_MODAL_BUTTON: '새로고침',
+
+  // 상태 메시지들
+  OTP_RESEND_COUNT_MESSAGE: '재발송 {count}/5회',
+  OTP_VERIFY_ATTEMPT_MESSAGE: '인증 시도 {count}/5회',
+  MAX_RESEND_REACHED_MESSAGE: '최대 재발송 횟수에 도달했습니다.',
+  MAX_VERIFY_ATTEMPTS_REACHED_MESSAGE: '최대 인증 시도 횟수에 도달했습니다.',
+
   // 비밀번호 조건 설명
   PASSWORD_REQUIREMENTS: ['최소 15자 이상', '대소문자, 숫자, 특수문자 조합'],
+} as const;
+
+/**
+ * 모달 에러 타입별 메시지 매핑
+ */
+export const MODAL_ERROR_MESSAGES = {
+  'otp-verify-failed': {
+    title: AUTH_UI_TEXTS.RESET_MODAL_TITLE,
+    message: AUTH_UI_TEXTS.RESET_MODAL_MESSAGE,
+    buttonText: AUTH_UI_TEXTS.RESET_MODAL_BUTTON,
+  },
+  'signup-complete-failed': {
+    title: AUTH_UI_TEXTS.SIGNUP_FAILED_MODAL_TITLE,
+    message: AUTH_UI_TEXTS.SIGNUP_FAILED_MODAL_MESSAGE,
+    buttonText: AUTH_UI_TEXTS.SIGNUP_FAILED_MODAL_BUTTON,
+  },
 } as const;
 
 // 타입 정의
 export type AuthApiMessages = typeof AUTH_API_MESSAGES;
 export type AuthErrorMessages = typeof AUTH_ERROR_MESSAGES;
 export type AuthUiTexts = typeof AUTH_UI_TEXTS;
+export type ModalErrorMessages = typeof MODAL_ERROR_MESSAGES;
+export type ModalErrorType = keyof ModalErrorMessages;

@@ -102,36 +102,80 @@ export interface SignupCompleteResponse {
 
 // 회원가입 상태 타입
 export interface SignupState {
-  currentStep: 'email-check' | 'otp-request' | 'otp-verify' | 'complete';
-  isLoading: boolean;
+  // 단계 상태
+  currentStep: 'initial' | 'otp-input-visible' | 'otp-verified' | 'complete';
+
+  // 로딩 상태
   isEmailChecking: boolean;
   isOtpRequesting: boolean;
   isOtpVerifying: boolean;
   isCompleting: boolean;
-  error: string | null;
+
+  // 데이터 상태
   email: string | null;
-  isEmailVerified: boolean;
+  isEmailChecked: boolean;
+  isOtpRequested: boolean;
   isOtpVerified: boolean;
+
+  // 카운터 상태
+  otpResendCount: number;
+  otpVerifyAttemptCount: number;
+
+  // UI 상태
+  showOtpInput: boolean;
+  showResetModal: boolean;
+
+  // 에러 상태
+  error: string | null;
 }
 
 // 회원가입 훅의 반환 타입
 export interface UseSignupReturn {
   // 상태
-  currentStep: 'email-check' | 'otp-request' | 'otp-verify' | 'complete';
-  isLoading: boolean;
+  currentStep: 'initial' | 'otp-input-visible' | 'otp-verified' | 'complete';
   isEmailChecking: boolean;
   isOtpRequesting: boolean;
   isOtpVerifying: boolean;
   isCompleting: boolean;
-  error: string | null;
   email: string | null;
-  isEmailVerified: boolean;
+  isEmailChecked: boolean;
+  isOtpRequested: boolean;
   isOtpVerified: boolean;
+  otpResendCount: number;
+  otpVerifyAttemptCount: number;
+  showOtpInput: boolean;
+  showResetModal: boolean;
+  error: string | null;
 
-  // 액션 함수들
-  handleSignup: (data: SignupFormValues) => Promise<void>;
+  // 분리된 에러들
+  emailError: string | null;
+  otpError: string | null;
+  signupError: string | null;
+  getModalErrorType: () => 'otp-verify-failed' | 'signup-complete-failed';
+
+  // 유효성 검사 상태
+  canSendOtp: (isEmailValid: boolean) => boolean;
+  canResendOtp: boolean;
+  canVerifyOtp: boolean;
+  canCompleteSignup: (isEmailValid: boolean) => boolean;
+
+  // 개별 액션 함수들
+  checkEmailDuplicate: (email: string) => Promise<void>;
+  requestOtp: (email: string) => Promise<void>;
+  resendOtp: () => Promise<void>;
+  verifyOtp: (code: string) => Promise<void>;
+  completeSignup: (data: SignupFormValues) => Promise<void>;
+
+  // UI 레벨 핸들러들
+  handleSendOtp: (emailValue: string, isEmailValid: boolean) => Promise<void>;
+  handleResendOtp: () => Promise<void>;
+  handleVerifyOtp: (emailVerificationValue: string) => Promise<void>;
+  handleCompleteSignup: (data: SignupFormValues, isEmailValid: boolean) => Promise<void>;
+
+  // 유틸리티 함수들
   clearError: () => void;
-  reset: () => void;
+  resetForm: () => void;
+  closeResetModal: () => void;
 }
 
 // 에러 코드 타입

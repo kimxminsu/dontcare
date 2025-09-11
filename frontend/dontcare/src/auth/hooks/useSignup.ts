@@ -1,15 +1,29 @@
 import { useState } from 'react';
 import { useMutation } from '@tanstack/react-query';
 import type { SignupFormValues } from '@/auth/schemas/auth.schemas';
+import { emailVerificationSchema } from '@/auth/schemas/auth.schemas';
 import type { UseSignupReturn, SignupState } from '@/auth/types/auth.types';
 import { PasswordResetError } from '@/auth/types/auth.types';
 import { signupMutationOptions } from '@/shared/lib/mutationOptions';
 import { useApiRequestStore, API_REQUEST_TYPES } from '@/shared/stores/apiRequestStore';
-import { INITIAL_SIGNUP_STATE } from '@/auth/constants/auth.states';
+import { INITIAL_SIGNUP_STATE, OTP_LIMITS } from '@/auth/constants/auth.states';
 
 export const useSignup = (): UseSignupReturn => {
   const [state, setState] = useState<SignupState>(INITIAL_SIGNUP_STATE);
   const { isTypePending } = useApiRequestStore();
+
+  // 에러를 타입별로 분리
+  const emailError =
+    state.error && (state.isEmailChecking || state.isOtpRequesting) ? state.error : null;
+  const otpError = state.error && state.isOtpVerifying ? state.error : null;
+  const signupError = state.error && state.isCompleting ? state.error : null;
+
+  // 모달에서 사용할 에러 타입 결정
+  const getModalErrorType = () => {
+    if (state.error && state.isOtpVerifying) return 'otp-verify-failed';
+    if (state.error && state.isCompleting) return 'signup-complete-failed';
+    return 'otp-verify-failed'; // 기본값
+  };
 
   // 이메일 중복 체크 뮤테이션
   const emailCheckMutation = useMutation({
@@ -18,7 +32,7 @@ export const useSignup = (): UseSignupReturn => {
       setState((prev) => ({
         ...prev,
         isEmailChecking: false,
-        currentStep: 'otp-request',
+        isEmailChecked: true,
         error: null,
       }));
     },
@@ -38,7 +52,10 @@ export const useSignup = (): UseSignupReturn => {
       setState((prev) => ({
         ...prev,
         isOtpRequesting: false,
-        currentStep: 'otp-verify',
+        isOtpRequested: true,
+        showOtpInput: true,
+        currentStep: 'otp-input-visible',
+        otpResendCount: prev.otpResendCount + 1,
         error: null,
       }));
     },
@@ -58,8 +75,9 @@ export const useSignup = (): UseSignupReturn => {
       setState((prev) => ({
         ...prev,
         isOtpVerifying: false,
-        currentStep: 'complete',
         isOtpVerified: true,
+        showOtpInput: false,
+        currentStep: 'otp-verified',
         error: null,
       }));
     },
@@ -67,8 +85,14 @@ export const useSignup = (): UseSignupReturn => {
       setState((prev) => ({
         ...prev,
         isOtpVerifying: false,
+        otpVerifyAttemptCount: prev.otpVerifyAttemptCount + 1,
         error: error.message,
       }));
+
+      // 인증 시도 횟수가 최대치에 도달하면 리셋 모달 표시
+      if (state.otpVerifyAttemptCount + 1 >= OTP_LIMITS.MAX_VERIFY_ATTEMPT_COUNT) {
+        setState((prev) => ({ ...prev, showResetModal: true }));
+      }
     },
   });
 
@@ -88,67 +112,104 @@ export const useSignup = (): UseSignupReturn => {
         ...prev,
         isCompleting: false,
         error: error.message,
+        showResetModal: true, // 회원가입 완료 에러 시 모달 표시
       }));
     },
   });
 
-  // 회원가입 처리 함수 - React 19에서는 React Compiler가 자동으로 최적화
-  const handleSignup = async (data: SignupFormValues) => {
-    // 중복 요청 방지 체크
-    if (
-      isTypePending(API_REQUEST_TYPES.SIGNUP_EMAIL_CHECK) ||
-      isTypePending(API_REQUEST_TYPES.SIGNUP_OTP_REQUEST) ||
-      isTypePending(API_REQUEST_TYPES.SIGNUP_OTP_VERIFY) ||
-      isTypePending(API_REQUEST_TYPES.SIGNUP_COMPLETE)
-    ) {
-      return;
-    }
+  // 유효성 검사 상태 계산 (이메일 유효성은 외부에서 전달받음)
+  const canSendOtp = (isEmailValid: boolean) =>
+    isEmailValid && !state.isOtpRequesting && !isTypePending(API_REQUEST_TYPES.SIGNUP_EMAIL_CHECK);
+  const canResendOtp =
+    state.isOtpRequested &&
+    state.otpResendCount < OTP_LIMITS.MAX_RESEND_COUNT &&
+    !state.isOtpRequesting;
+  const canVerifyOtp =
+    state.showOtpInput &&
+    !state.isOtpVerifying &&
+    state.otpVerifyAttemptCount < OTP_LIMITS.MAX_VERIFY_ATTEMPT_COUNT;
+  const canCompleteSignup = (isEmailValid: boolean) =>
+    isEmailValid && state.isEmailChecked && state.isOtpVerified;
 
-    try {
-      setState((prev) => ({
-        ...prev,
-        isLoading: true,
-        error: null,
-        email: data.email,
-      }));
+  // 개별 API 호출 함수들
+  const checkEmailDuplicate = async (email: string) => {
+    if (isTypePending(API_REQUEST_TYPES.SIGNUP_EMAIL_CHECK)) return;
 
-      // 1. 이메일 중복 체크
-      setState((prev) => ({ ...prev, isEmailChecking: true }));
-      await emailCheckMutation.mutateAsync(data.email);
+    setState((prev) => ({
+      ...prev,
+      isEmailChecking: true,
+      email,
+      error: null,
+    }));
 
-      // 2. OTP 요청
-      setState((prev) => ({ ...prev, isOtpRequesting: true }));
-      await otpRequestMutation.mutateAsync(data.email);
-
-      // 3. OTP 검증
-      setState((prev) => ({ ...prev, isOtpVerifying: true }));
-      await otpVerifyMutation.mutateAsync({
-        email: data.email,
-        code: data.emailVerification,
-      });
-
-      // 4. 회원가입 완료
-      setState((prev) => ({ ...prev, isCompleting: true }));
-      await signupCompleteMutation.mutateAsync({
-        email: data.email,
-        password1: data.password,
-        password2: data.confirmPassword,
-      });
-    } catch (error) {
-      // 에러는 각 뮤테이션의 onError에서 처리됨
-      console.error('Signup error:', error);
-    } finally {
-      setState((prev) => ({ ...prev, isLoading: false }));
-    }
+    await emailCheckMutation.mutateAsync(email);
   };
 
-  // 에러 클리어 함수
+  const requestOtp = async (email: string) => {
+    if (isTypePending(API_REQUEST_TYPES.SIGNUP_OTP_REQUEST)) return;
+    if (!state.isEmailChecked) {
+      await checkEmailDuplicate(email);
+    }
+
+    setState((prev) => ({ ...prev, isOtpRequesting: true }));
+    await otpRequestMutation.mutateAsync(email);
+  };
+
+  const resendOtp = async () => {
+    if (!state.email || !canResendOtp) return;
+
+    setState((prev) => ({ ...prev, isOtpRequesting: true }));
+    await otpRequestMutation.mutateAsync(state.email);
+  };
+
+  const verifyOtp = async (code: string) => {
+    if (!state.email || !canVerifyOtp) return;
+
+    setState((prev) => ({ ...prev, isOtpVerifying: true }));
+    await otpVerifyMutation.mutateAsync({ email: state.email, code });
+  };
+
+  const completeSignup = async (data: SignupFormValues) => {
+    if (!canCompleteSignup || isTypePending(API_REQUEST_TYPES.SIGNUP_COMPLETE)) return;
+
+    setState((prev) => ({ ...prev, isCompleting: true }));
+    await signupCompleteMutation.mutateAsync({
+      email: data.email,
+      password1: data.password,
+      password2: data.confirmPassword,
+    });
+  };
+
+  // UI 레벨 핸들러들 (SignupForm에서 사용)
+  const handleSendOtp = async (emailValue: string, isEmailValid: boolean) => {
+    if (!emailValue || !canSendOtp(isEmailValid)) return;
+    await requestOtp(emailValue);
+  };
+
+  const handleResendOtp = async () => {
+    await resendOtp();
+  };
+
+  const handleVerifyOtp = async (emailVerificationValue: string) => {
+    if (!emailVerificationValue || !canVerifyOtp) return;
+
+    const result = emailVerificationSchema.safeParse(emailVerificationValue);
+    if (!result.success) return;
+
+    await verifyOtp(emailVerificationValue);
+  };
+
+  const handleCompleteSignup = async (data: SignupFormValues, isEmailValid: boolean) => {
+    if (!canCompleteSignup(isEmailValid)) return;
+    await completeSignup(data);
+  };
+
+  // 유틸리티 함수들
   const clearError = () => {
     setState((prev) => ({ ...prev, error: null }));
   };
 
-  // 상태 리셋 함수
-  const reset = () => {
+  const resetForm = () => {
     setState(INITIAL_SIGNUP_STATE);
     emailCheckMutation.reset();
     otpRequestMutation.reset();
@@ -156,22 +217,55 @@ export const useSignup = (): UseSignupReturn => {
     signupCompleteMutation.reset();
   };
 
+  const closeResetModal = () => {
+    setState((prev) => ({ ...prev, showResetModal: false }));
+  };
+
   return {
     // 상태
     currentStep: state.currentStep,
-    isLoading: state.isLoading,
     isEmailChecking: state.isEmailChecking,
     isOtpRequesting: state.isOtpRequesting,
     isOtpVerifying: state.isOtpVerifying,
     isCompleting: state.isCompleting,
-    error: state.error,
     email: state.email,
-    isEmailVerified: state.isEmailVerified,
+    isEmailChecked: state.isEmailChecked,
+    isOtpRequested: state.isOtpRequested,
     isOtpVerified: state.isOtpVerified,
+    otpResendCount: state.otpResendCount,
+    otpVerifyAttemptCount: state.otpVerifyAttemptCount,
+    showOtpInput: state.showOtpInput,
+    showResetModal: state.showResetModal,
+    error: state.error,
 
-    // 액션 함수들
-    handleSignup,
+    // 분리된 에러들
+    emailError,
+    otpError,
+    signupError,
+    getModalErrorType,
+
+    // 유효성 검사 상태
+    canSendOtp,
+    canResendOtp,
+    canVerifyOtp,
+    canCompleteSignup,
+
+    // 개별 액션 함수들
+    checkEmailDuplicate,
+    requestOtp,
+    resendOtp,
+    verifyOtp,
+    completeSignup,
+
+    // UI 레벨 핸들러들
+    handleSendOtp,
+    handleResendOtp,
+    handleVerifyOtp,
+    handleCompleteSignup,
+
+    // 유틸리티 함수들
     clearError,
-    reset,
+    resetForm,
+    closeResetModal,
   };
 };
