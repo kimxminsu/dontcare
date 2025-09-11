@@ -6,6 +6,7 @@ from allauth.account.adapter import DefaultAccountAdapter
 from allauth.account.utils import user_email, user_field
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
+from django.contrib.auth.password_validation import validate_password
 from .models import EmailOTP
 
 User = get_user_model()
@@ -187,6 +188,11 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
     def validate(self, data):
         if data["password1"] != data["password2"]:
             raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
+        # Django 비밀번호 검증 규칙 적용
+        try:
+            validate_password(data["password1"])
+        except ValidationError as e:
+            raise serializers.ValidationError({"password1": list(e.messages)})
         try:
             otp = EmailOTP.objects.get(
                 email=data["email"], purpose=EmailOTP.PURPOSE_SIGNUP
@@ -230,6 +236,11 @@ class PasswordResetWithOTPSerializer(serializers.Serializer):
     def validate(self, data):
         if data["new_password1"] != data["new_password2"]:
             raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
+        # Django 비밀번호 검증 규칙 적용
+        try:
+            validate_password(data["new_password1"])
+        except ValidationError as e:
+            raise serializers.ValidationError({"new_password1": list(e.messages)})
         try:
             otp = EmailOTP.objects.get(
                 email=data["email"], purpose=EmailOTP.PURPOSE_PASSWORD_RESET
@@ -258,3 +269,48 @@ class PasswordResetWithOTPSerializer(serializers.Serializer):
             purpose=EmailOTP.PURPOSE_PASSWORD_RESET
         ).delete()
         return self.user
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 로그인한 사용자의 비밀번호 변경 (현재 비밀번호로 인증)
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 로그인한 사용자의 비밀번호 검증 (현재 비밀번호만 확인)
+# ─────────────────────────────────────────────────────────────────────────────
+class PasswordVerifySerializer(serializers.Serializer):
+    current_password = serializers.CharField(write_only=True)
+
+    def validate_current_password(self, value):
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("현재 비밀번호가 올바르지 않습니다.")
+        return value
+
+    def validate(self, data):
+        # current_password 필드의 개별 검증이 실행됨
+        return data
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 로그인한 사용자의 비밀번호 변경 (새 비밀번호만 입력)
+# ─────────────────────────────────────────────────────────────────────────────
+class ChangePasswordSerializer(serializers.Serializer):
+    new_password1 = serializers.CharField(write_only=True, min_length=8)
+    new_password2 = serializers.CharField(write_only=True, min_length=8)
+
+    def validate(self, data):
+        if data["new_password1"] != data["new_password2"]:
+            raise serializers.ValidationError("새 비밀번호가 일치하지 않습니다.")
+        try:
+            validate_password(data["new_password1"])
+        except ValidationError as e:
+            raise serializers.ValidationError({"new_password1": list(e.messages)})
+        return data
+
+    def save(self, **kwargs):
+        user = self.context['request'].user
+        user.set_password(self.validated_data['new_password1'])
+        user.save()
+        return user
