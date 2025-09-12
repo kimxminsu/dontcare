@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import type { FieldError } from 'react-hook-form';
-import { BaseInput } from '@/auth/components/inputs/BaseInput';
+import { BaseInput } from '@/shared/components/BaseInput';
 
 const DEFAULT_TEXTS = {
   LABEL: '비밀번호',

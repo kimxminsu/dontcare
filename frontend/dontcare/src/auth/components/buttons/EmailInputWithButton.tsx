@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import type { FieldError } from 'react-hook-form';
-import { BaseInputWithButton } from '@/auth/components/buttons/BaseInputWithButton';
+import { BaseInputWithButton } from '@/shared/components/BaseInputWithButton';
 
 const DEFAULT_TEXTS = {
   LABEL: '이메일',
