@@ -1,6 +1,6 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import type { FieldError } from 'react-hook-form';
-import { BaseInput } from '@/shared/components/BaseInput';
+import { BaseInput } from '@/shared/components/ui/BaseInput';
 
 const DEFAULT_TEXTS = {
   LABEL: '이름',
