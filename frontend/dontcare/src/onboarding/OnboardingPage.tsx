@@ -8,7 +8,6 @@ import { UsageGuide } from '@/onboarding/components/UsageGuide';
 import { Legal } from '@/onboarding/components/Legal';
 
 export function OnboardingPage() {
-
   return (
     <main className="relative min-h-screen bg-black text-white">
       <div className="relative isolate">

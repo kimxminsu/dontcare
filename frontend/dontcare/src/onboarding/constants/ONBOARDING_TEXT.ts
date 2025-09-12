@@ -7,7 +7,8 @@ export const ONBOARDING_TEXT = {
   CTA_SECONDARY: 'Learn More',
   BADGE: 'A Ballistic Mediatech Co.',
   PROMO: 'Get Free Unlimited Webflow Development Subscription for a 7 Days!',
-  PROMO_DESC: 'Create visually stunning and highly functional websites tailored to your brand\'s needs.',
+  PROMO_DESC:
+    "Create visually stunning and highly functional websites tailored to your brand's needs.",
   LEGAL_LINK_TEXT: 'Linkedin',
   LEGAL_LINK_HREF: 'https://in.linkedin.com/company/ballisticmedia',
   LEGAL_COPY: '©2024 Ballistic Design Studio. All Rights Reserved.',
