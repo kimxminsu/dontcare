@@ -43,10 +43,10 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-sm">
-      <CardHeader>
-        <CardTitle>{UI_TEXTS.TITLE}</CardTitle>
-        <CardDescription>{UI_TEXTS.DESCRIPTION}</CardDescription>
+    <Card className="mx-auto w-full max-w-md">
+      <CardHeader className="space-y-1">
+        <CardTitle className="text-center text-2xl">{UI_TEXTS.TITLE}</CardTitle>
+        <CardDescription className="text-center">{UI_TEXTS.DESCRIPTION}</CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
