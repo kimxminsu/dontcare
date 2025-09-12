@@ -48,10 +48,14 @@ export const SignupForm = () => {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-soft-2xl backdrop-blur-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-center text-2xl">{UI_TEXTS.TITLE}</CardTitle>
-        <CardDescription className="text-center">{UI_TEXTS.DESCRIPTION}</CardDescription>
+        <CardTitle className="gradient-text text-glow text-center text-4xl">
+          {UI_TEXTS.TITLE}
+        </CardTitle>
+        <CardDescription className="text-center text-white/80">
+          {UI_TEXTS.DESCRIPTION}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -90,7 +94,7 @@ export const SignupForm = () => {
 
           {/* 회원가입 버튼 */}
           <div className="mt-6">
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
               {UI_TEXTS.BUTTON}
             </Button>
           </div>
@@ -98,11 +102,11 @@ export const SignupForm = () => {
 
         {/* 로그인 링크 */}
         <div className="mt-6 text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-white/80">
             {UI_TEXTS.HAVE_ACCOUNT_TEXT}{' '}
             <Link
               to="/login"
-              className="font-medium text-primary transition-colors hover:text-primary/80"
+              className="font-medium text-white transition-colors hover:text-white/80"
             >
               {UI_TEXTS.LOGIN_LINK}
             </Link>

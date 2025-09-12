@@ -1,6 +1,7 @@
 import { forwardRef, type ComponentPropsWithoutRef } from 'react';
 import type { FieldError } from 'react-hook-form';
-import { BaseInput } from '@/shared/components/ui/BaseInput';
+import { Label } from '@/shared/components/ui/label';
+import { Input } from '@/shared/components/ui/input';
 
 const DEFAULT_TEXTS = {
   LABEL: '이메일 인증번호',
@@ -23,18 +24,60 @@ interface EmailVerificationInputProps extends Omit<ComponentPropsWithoutRef<'inp
 }
 
 export const EmailVerificationInput = forwardRef<HTMLInputElement, EmailVerificationInputProps>(
-  ({ label = DEFAULT_TEXTS.LABEL, placeholder = DEFAULT_TEXTS.PLACEHOLDER, ...props }, ref) => {
+  (
+    {
+      label = DEFAULT_TEXTS.LABEL,
+      placeholder = DEFAULT_TEXTS.PLACEHOLDER,
+      error,
+      description,
+      persistentDescription,
+      labelClassName,
+      inputClassName,
+      errorClassName,
+      descriptionClassName,
+      containerClassName,
+      ...props
+    },
+    ref,
+  ) => {
     return (
-      <BaseInput
-        ref={ref}
-        type="text"
-        label={label}
-        placeholder={placeholder}
-        autoComplete="one-time-code"
-        inputMode="numeric"
-        maxLength={6}
-        {...props}
-      />
+      <div className={`space-y-2 ${containerClassName || ''}`}>
+        <Label htmlFor={props.id} className={`font-medium text-white ${labelClassName || ''}`}>
+          {label}
+        </Label>
+        <Input
+          ref={ref}
+          type="text"
+          placeholder={placeholder}
+          autoComplete="one-time-code"
+          inputMode="numeric"
+          maxLength={6}
+          className={`border-white/20 bg-white/5 text-white placeholder:text-white/60 focus:border-white/40 focus:ring-white/20 ${inputClassName || ''}`}
+          {...props}
+        />
+        <div className="space-y-1">
+          {/* description - 항상 표시 (persistentDescription이 true인 경우) */}
+          {description && (persistentDescription || !error) && (
+            <div className={`text-sm text-white/80 ${descriptionClassName || ''}`}>
+              {Array.isArray(description) ? (
+                <ul className="list-inside list-disc space-y-1">
+                  {description.map((item, index) => (
+                    <li key={index}>{item}</li>
+                  ))}
+                </ul>
+              ) : (
+                <p>{description}</p>
+              )}
+            </div>
+          )}
+          {/* 에러메시지 영역 - 미리 확보 */}
+          <div className="min-h-[1.25rem]">
+            {error && (
+              <p className={`text-sm text-red-400 ${errorClassName || ''}`}>{error.message}</p>
+            )}
+          </div>
+        </div>
+      </div>
     );
   },
 );

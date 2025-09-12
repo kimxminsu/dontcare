@@ -79,10 +79,12 @@ export const PasswordResetForm = () => {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-soft-2xl backdrop-blur-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-center text-2xl font-bold">{UI_TEXTS.TITLE}</CardTitle>
-        <CardDescription className="text-center">
+        <CardTitle className="gradient-text text-glow text-center text-4xl font-bold">
+          {UI_TEXTS.TITLE}
+        </CardTitle>
+        <CardDescription className="text-center text-white/80">
           {currentStep === 1 ? UI_TEXTS.DESCRIPTION_STEP1 : UI_TEXTS.DESCRIPTION_STEP2}
         </CardDescription>
       </CardHeader>
@@ -102,22 +104,22 @@ export const PasswordResetForm = () => {
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
               currentStep >= 1
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground'
+                ? 'border border-white/30 bg-white/20 text-white'
+                : 'border border-white/10 bg-white/5 text-white/50'
             }`}
             aria-current={currentStep === 1 ? 'step' : undefined}
           >
             1
           </div>
           <div
-            className={`h-1 w-8 transition-colors ${currentStep >= 2 ? 'bg-primary' : 'bg-muted'}`}
+            className={`h-1 w-8 transition-colors ${currentStep >= 2 ? 'bg-white/30' : 'bg-white/10'}`}
             aria-hidden="true"
           />
           <div
             className={`flex h-8 w-8 items-center justify-center rounded-full text-sm font-medium transition-colors ${
               currentStep >= 2
-                ? 'bg-primary text-primary-foreground'
-                : 'bg-muted text-muted-foreground'
+                ? 'border border-white/30 bg-white/20 text-white'
+                : 'border border-white/10 bg-white/5 text-white/50'
             }`}
             aria-current={currentStep === 2 ? 'step' : undefined}
           >
@@ -133,7 +135,7 @@ export const PasswordResetForm = () => {
               {...step1Form.register('emailVerification')}
               error={step1Form.formState.errors.emailVerification}
             />
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
               {UI_TEXTS.EMAIL_VERIFICATION_BUTTON}
             </Button>
           </form>
@@ -151,13 +153,13 @@ export const PasswordResetForm = () => {
               error={step2Form.formState.errors.confirmPassword}
             />
             <div className="space-y-2">
-              <Button type="submit" className="w-full">
+              <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
                 {UI_TEXTS.PASSWORD_RESET_BUTTON}
               </Button>
               <Button
                 type="button"
                 variant="outline"
-                className="w-full"
+                className="h-12 w-full rounded-full border-white/20 bg-white/5 text-base text-white hover:bg-white/10"
                 onClick={handleBackToStep1}
               >
                 {UI_TEXTS.BACK_TO_PREVIOUS_STEP_BUTTON}
@@ -165,7 +167,7 @@ export const PasswordResetForm = () => {
             </div>
             {step1Data?.email && (
               <div className="text-center">
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm text-white/80">
                   {UI_TEXTS.EMAIL_VERIFICATION_SENT_MESSAGE.replace('{email}', step1Data.email)}
                 </p>
                 <Button
@@ -173,7 +175,7 @@ export const PasswordResetForm = () => {
                   variant="link"
                   size="sm"
                   onClick={handleResendVerificationCode}
-                  className="text-xs"
+                  className="text-xs text-white hover:text-white/80"
                 >
                   {UI_TEXTS.EMAIL_VERIFICATION_RESEND_BUTTON}
                 </Button>
@@ -184,11 +186,11 @@ export const PasswordResetForm = () => {
 
         {/* 로그인 페이지로 돌아가기 링크 */}
         <div className="text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-white/80">
             {UI_TEXTS.REMEMBER_PASSWORD_TEXT}{' '}
             <Link
               to="/login"
-              className="font-medium text-primary"
+              className="font-medium text-white transition-colors hover:text-white/80"
               aria-label={UI_TEXTS.LOGIN_PAGE_LINK_ARIA_LABEL}
             >
               {UI_TEXTS.LOGIN_LINK}

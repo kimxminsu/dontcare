@@ -43,10 +43,14 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="mx-auto w-full max-w-md">
+    <Card className="mx-auto w-full max-w-md rounded-2xl border border-white/10 bg-white/5 p-8 shadow-soft-2xl backdrop-blur-md">
       <CardHeader className="space-y-1">
-        <CardTitle className="text-center text-2xl">{UI_TEXTS.TITLE}</CardTitle>
-        <CardDescription className="text-center">{UI_TEXTS.DESCRIPTION}</CardDescription>
+        <CardTitle className="gradient-text text-glow text-center text-4xl">
+          {UI_TEXTS.TITLE}
+        </CardTitle>
+        <CardDescription className="text-center text-white/80">
+          {UI_TEXTS.DESCRIPTION}
+        </CardDescription>
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit(onSubmit)}>
@@ -68,26 +72,26 @@ export function LoginForm() {
 
           {/* 버튼 섹션 */}
           <div className="mt-4">
-            <Button type="submit" className="w-full">
+            <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
               {UI_TEXTS.BUTTON}
             </Button>
           </div>
         </form>
         <div className="mt-6 space-y-2 text-center">
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-white/80">
             {UI_TEXTS.NO_ACCOUNT_TEXT}{' '}
             <Link
               to="/signup"
-              className="font-medium text-primary transition-colors hover:text-primary/80"
+              className="font-medium text-white transition-colors hover:text-white/80"
             >
               {UI_TEXTS.SIGNUP_LINK}
             </Link>
           </p>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-sm text-white/80">
             {UI_TEXTS.FORGOT_PASSWORD_TEXT}{' '}
             <Link
               to="/password-reset"
-              className="font-medium text-primary transition-colors hover:text-primary/80"
+              className="font-medium text-white transition-colors hover:text-white/80"
             >
               {UI_TEXTS.PASSWORD_RESET_LINK}
             </Link>

@@ -1,0 +1,11 @@
+export function AuthBackground() {
+  return (
+    <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+      {/* Dark base with subtle radial glows */}
+      <div className="absolute inset-0 bg-black" />
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_300px_at_18%_22%,rgba(167,139,250,0.16),transparent),radial-gradient(800px_420px_at_82%_28%,rgba(99,102,241,0.12),transparent)]" />
+      {/* Aurora effect for depth */}
+      <div className="bg-aurora/30 absolute inset-0 animate-aurora bg-[length:200%_200%]" />
+    </div>
+  );
+}
