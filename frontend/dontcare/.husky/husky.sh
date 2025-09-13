@@ -25,6 +25,12 @@ fi
 export HUSKY_GIT_PARAMS
 
 # HUSKY_GIT_STDIN을 설정합니다
+if [ -t 0 ]; then
+  HUSKY_GIT_STDIN=""
+else
+  # Capture piped stdin if any (can be empty)
+  HUSKY_GIT_STDIN="$(cat -)"
+fi
 
 # HUSKY_HOOK_NAME을 설정합니다
 if [ -z "${HUSKY_HOOK_NAME+x}" ]; then
@@ -72,7 +78,7 @@ node -e "
     process.exit(0);
   }
 
-  const child = spawn(hook, process.argv.slice(1), {
+  const child = spawn(hook, process.argv.slice(3), {
     stdio: 'inherit',
     shell: process.platform === 'win32' // improve Windows compat for shell scripts
   });

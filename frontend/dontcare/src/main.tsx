@@ -5,6 +5,7 @@ import '@/index.css';
 import { App } from '@/App';
 import { HydrateFallback } from '@/shared/components/HydrateFallback';
 import { QueryProvider } from '@/shared/components/QueryProvider';
+import { RouteErrorBoundary } from '@/shared/components/RouteErrorBoundary';
 
 const router = createBrowserRouter(
   [
@@ -20,6 +21,7 @@ const router = createBrowserRouter(
             return { Component: OnboardingPage };
           },
           HydrateFallback: HydrateFallback,
+          errorElement: <RouteErrorBoundary />,
         },
         {
           path: '/login',
@@ -28,6 +30,7 @@ const router = createBrowserRouter(
             return { Component: LoginPage };
           },
           HydrateFallback: HydrateFallback,
+          errorElement: <RouteErrorBoundary />,
         },
         {
           path: '/signup',
@@ -36,6 +39,7 @@ const router = createBrowserRouter(
             return { Component: SignupPage };
           },
           HydrateFallback: HydrateFallback,
+          errorElement: <RouteErrorBoundary />,
         },
         {
           path: '/password-reset',
@@ -44,6 +48,7 @@ const router = createBrowserRouter(
             return { Component: PasswordResetPage };
           },
           HydrateFallback: HydrateFallback,
+          errorElement: <RouteErrorBoundary />,
         },
         {
           path: '/home',
@@ -52,6 +57,7 @@ const router = createBrowserRouter(
             return { Component: HomePage };
           },
           HydrateFallback: HydrateFallback,
+          errorElement: <RouteErrorBoundary />,
         },
       ],
     },
@@ -63,7 +69,11 @@ const router = createBrowserRouter(
   },
 );
 
-createRoot(document.getElementById('root')!).render(
+const rootElement = document.getElementById('root');
+if (!rootElement) {
+  throw new Error('Failed to find root element');
+}
+createRoot(rootElement).render(
   <StrictMode>
     <QueryProvider>
       <RouterProvider router={router} />
