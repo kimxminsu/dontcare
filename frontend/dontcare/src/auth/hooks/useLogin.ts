@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
-import { loginApi } from '../services/authApi';
+import { loginApi } from '@/auth/services/authApi';
 import { useAuthStore } from '@/auth/stores/authStore';
-import type { LoginRequest, TokenResponse, User } from '../types/auth.api.types';
+import type { LoginRequest, TokenResponse, User } from '@/auth/types/auth.api.types';
 
 /**
  * 로그인 커스텀 훅
