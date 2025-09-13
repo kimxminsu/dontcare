@@ -1,4 +1,4 @@
-import { forwardRef, type ComponentPropsWithoutRef } from 'react';
+import { forwardRef, type ComponentPropsWithoutRef, useId } from 'react';
 import type { FieldError } from 'react-hook-form';
 import { Label } from '@/shared/components/ui/label';
 import { Input } from '@/shared/components/ui/input';
@@ -9,7 +9,7 @@ const DEFAULT_TEXTS = {
 } as const;
 
 interface ConfirmPasswordInputProps
-  extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'autoComplete'> {
+  extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'autoComplete' | 'className'> {
   error?: FieldError;
   label?: string;
   placeholder?: string;
@@ -36,27 +36,38 @@ export const ConfirmPasswordInput = forwardRef<HTMLInputElement, ConfirmPassword
       errorClassName,
       descriptionClassName,
       containerClassName,
+      className,
+      id,
       ...props
     },
     ref,
   ) => {
+    const uid = useId();
+    const inputId = id ?? uid;
+    const showDescription = Boolean(description) && (persistentDescription || !error);
+    const descriptionId = showDescription ? `${inputId}-description` : undefined;
+    const errorId = error ? `${inputId}-error` : undefined;
+    const describedBy = [descriptionId, errorId].filter(Boolean).join(' ') || undefined;
     return (
-      <div className={`space-y-2 ${containerClassName || ''}`}>
-        <Label htmlFor={props.id} className={`font-medium text-white ${labelClassName || ''}`}>
+      <div className={`space-y-2 ${containerClassName || ''} ${className || ''}`}>
+        <Label htmlFor={inputId} className={`font-medium text-white ${labelClassName || ''}`}>
           {label}
         </Label>
         <Input
           ref={ref}
           type="password"
-          placeholder={placeholder}
           autoComplete="new-password"
-          className={`border-white/20 bg-white/5 text-white placeholder:text-white/60 focus:border-white/40 focus:ring-white/20 ${inputClassName || ''}`}
+          placeholder={placeholder}
           {...props}
+          id={inputId}
+          aria-invalid={!!error}
+          aria-describedby={describedBy}
+          className={`border-white/20 bg-white/5 text-white placeholder:text-white/60 focus:border-white/40 focus:ring-white/20 ${inputClassName || ''}`}
         />
         <div className="space-y-1">
           {/* description - 항상 표시 (persistentDescription이 true인 경우) */}
-          {description && (persistentDescription || !error) && (
-            <div className={`text-sm text-white/80 ${descriptionClassName || ''}`}>
+          {showDescription && (
+            <div id={descriptionId} className={`text-sm text-white/80 ${descriptionClassName || ''}`}>
               {Array.isArray(description) ? (
                 <ul className="list-inside list-disc space-y-1">
                   {description.map((item, index) => (
@@ -71,7 +82,9 @@ export const ConfirmPasswordInput = forwardRef<HTMLInputElement, ConfirmPassword
           {/* 에러메시지 영역 - 미리 확보 */}
           <div className="min-h-[1.25rem]">
             {error && (
-              <p className={`text-sm text-red-400 ${errorClassName || ''}`}>{error.message}</p>
+              <p id={errorId} role="alert" aria-live="polite" className={`text-sm text-red-400 ${errorClassName || ''}`}>
+                {error.message}
+              </p>
             )}
           </div>
         </div>

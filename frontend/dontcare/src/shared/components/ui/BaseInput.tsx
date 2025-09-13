@@ -39,7 +39,7 @@ export const BaseInput = forwardRef<HTMLInputElement, BaseInputProps>(
     ref,
   ) => {
     const autoId = useId();
-    const id = idProp ?? `${type}-${autoId}`;
+    const id = idProp ?? autoId;
     const errorId = `${id}-error`;
     const descriptionId = `${id}-description`;
     const userAriaDescribedBy = (props as InputHTMLAttributes<HTMLInputElement>)[
