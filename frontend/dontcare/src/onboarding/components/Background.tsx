@@ -2,7 +2,7 @@ import { ONBOARDING_ASSETS } from '@/onboarding/constants/ONBOARDING_ASSETS';
 
 export function Background() {
   return (
-    <div aria-hidden="true" className="absolute inset-0 overflow-hidden">
+    <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10 overflow-hidden">
       {/* Dark base with subtle radial glows to mimic reference */}
       <div className="absolute inset-0 bg-black" />
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(600px_300px_at_18%_22%,rgba(167,139,250,0.16),transparent),radial-gradient(800px_420px_at_82%_28%,rgba(99,102,241,0.12),transparent)]" />

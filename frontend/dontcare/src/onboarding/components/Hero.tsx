@@ -23,11 +23,14 @@ export function Hero() {
         </p>
 
         <div className="mt-10">
-          <Link to="/login" aria-label="시작하기">
-            <Button className="btn-cta-primary h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg">
+          <Button
+            asChild
+            className="btn-cta-primary h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg"
+          >
+            <Link to="/login" aria-label="시작하기">
               시작하기
-            </Button>
-          </Link>
+            </Link>
+          </Button>
         </div>
       </div>
     </section>
