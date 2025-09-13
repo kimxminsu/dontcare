@@ -67,7 +67,10 @@ export const ConfirmPasswordInput = forwardRef<HTMLInputElement, ConfirmPassword
         <div className="space-y-1">
           {/* description - 항상 표시 (persistentDescription이 true인 경우) */}
           {showDescription && (
-            <div id={descriptionId} className={`text-sm text-white/80 ${descriptionClassName || ''}`}>
+            <div
+              id={descriptionId}
+              className={`text-sm text-white/80 ${descriptionClassName || ''}`}
+            >
               {Array.isArray(description) ? (
                 <ul className="list-inside list-disc space-y-1">
                   {description.map((item, index) => (
@@ -82,7 +85,12 @@ export const ConfirmPasswordInput = forwardRef<HTMLInputElement, ConfirmPassword
           {/* 에러메시지 영역 - 미리 확보 */}
           <div className="min-h-[1.25rem]">
             {error && (
-              <p id={errorId} role="alert" aria-live="polite" className={`text-sm text-red-400 ${errorClassName || ''}`}>
+              <p
+                id={errorId}
+                role="alert"
+                aria-live="polite"
+                className={`text-sm text-red-400 ${errorClassName || ''}`}
+              >
                 {error.message}
               </p>
             )}
