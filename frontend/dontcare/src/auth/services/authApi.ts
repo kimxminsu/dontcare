@@ -1,4 +1,25 @@
-import apiClient from '@/shared/lib/apiClient';
+import { apiClient, handleApiError } from '@/shared/lib/apiClient';
+import type {
+  User,
+  TokenResponse,
+  MessageResponse,
+  RefreshTokenRequest,
+  RefreshTokenResponse,
+  VerifyTokenRequest,
+  LoginRequest,
+  LogoutRequest,
+  UserUpdateRequest,
+  ChangePasswordRequest,
+  PasswordResetRequest,
+  PasswordResetConfirmRequest,
+  SignupEmailOtpRequest,
+  SignupOtpVerifyRequest,
+  SignupCompleteRequest,
+  PasswordResetOtpRequest,
+  PasswordResetOtpVerifyRequest,
+  PasswordResetOtpCompleteRequest,
+  DeleteAccountRequest,
+} from '@/auth/types/auth.api.types';
 
 /**
  * 인증 관련 API 모듈
@@ -9,47 +30,8 @@ import apiClient from '@/shared/lib/apiClient';
  * - 비밀번호 관리
  * - 회원가입 (OTP 기반)
  * - 비밀번호 재설정 (OTP 기반)
+ * - 회원 탈퇴
  */
-
-// ============================================================================
-// 공통 타입 정의
-// ============================================================================
-
-/**
- * API 응답 기본 구조
- */
-export interface ApiResponse<T = unknown> {
-  data?: T;
-  message?: string;
-  success?: boolean;
-}
-
-/**
- * 사용자 정보 타입
- */
-export interface User {
-  pk: number;
-  email: string;
-  name: string;
-  first_name: string;
-  last_name: string;
-}
-
-/**
- * JWT 토큰 응답 타입
- */
-export interface TokenResponse {
-  access: string;
-  refresh: string;
-  user: User;
-}
-
-/**
- * 일반 메시지 응답 타입
- */
-export interface MessageResponse {
-  detail: string;
-}
 
 // ============================================================================
 // JWT 토큰 관리 API
@@ -59,18 +41,26 @@ export interface MessageResponse {
  * 토큰 갱신
  * POST /auth/token/refresh/
  */
-export const refreshTokenApi = async (refresh: string): Promise<{ access: string }> => {
-  const response = await apiClient.post('/auth/token/refresh/', { refresh });
-  return response.data;
+export const refreshTokenApi = async (data: RefreshTokenRequest): Promise<RefreshTokenResponse> => {
+  try {
+    const response = await apiClient.post<RefreshTokenResponse>('/auth/token/refresh/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 토큰 검증
  * POST /auth/token/verify/
  */
-export const verifyTokenApi = async (token: string): Promise<object> => {
-  const response = await apiClient.post('/auth/token/verify/', { token });
-  return response.data;
+export const verifyTokenApi = async (data: VerifyTokenRequest): Promise<object> => {
+  try {
+    const response = await apiClient.post<object>('/auth/token/verify/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 // ============================================================================
@@ -81,21 +71,26 @@ export const verifyTokenApi = async (token: string): Promise<object> => {
  * 로그인
  * POST /auth/login/
  */
-export const loginApi = async (data: {
-  email: string;
-  password: string;
-}): Promise<TokenResponse> => {
-  const response = await apiClient.post('/auth/login/', data);
-  return response.data;
+export const loginApi = async (data: LoginRequest): Promise<TokenResponse> => {
+  try {
+    const response = await apiClient.post<TokenResponse>('/auth/login/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 로그아웃
  * POST /auth/logout/
  */
-export const logoutApi = async (refresh: string): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/logout/', { refresh });
-  return response.data;
+export const logoutApi = async (data: LogoutRequest): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/logout/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
@@ -103,17 +98,25 @@ export const logoutApi = async (refresh: string): Promise<MessageResponse> => {
  * GET /auth/user/
  */
 export const getUserApi = async (): Promise<User> => {
-  const response = await apiClient.get('/auth/user/');
-  return response.data;
+  try {
+    const response = await apiClient.get<User>('/auth/user/');
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 사용자 정보 수정
  * PUT/PATCH /auth/user/
  */
-export const updateUserApi = async (data: Partial<User>): Promise<User> => {
-  const response = await apiClient.patch('/auth/user/', data);
-  return response.data;
+export const updateUserApi = async (data: UserUpdateRequest): Promise<User> => {
+  try {
+    const response = await apiClient.patch<User>('/auth/user/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 // ============================================================================
@@ -121,40 +124,46 @@ export const updateUserApi = async (data: Partial<User>): Promise<User> => {
 // ============================================================================
 
 /**
- * 비밀번호 변경
- * POST /auth/password/change/
+ * 비밀번호 변경 (현재 비밀번호 검증 + 새 비밀번호 변경 통합)
+ * PUT /auth/password/change/
  */
-export const changePasswordApi = async (data: {
-  new_password1: string;
-  new_password2: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/password/change/', data);
-  return response.data;
+export const changePasswordApi = async (data: ChangePasswordRequest): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.put<MessageResponse>('/auth/password/change/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 비밀번호 재설정 요청
  * POST /auth/password/reset/
  */
-export const requestPasswordResetApi = async (data: {
-  email: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/password/reset/', data);
-  return response.data;
+export const requestPasswordResetApi = async (
+  data: PasswordResetRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/password/reset/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 비밀번호 재설정 확인
  * POST /auth/password/reset/confirm/
  */
-export const confirmPasswordResetApi = async (data: {
-  uid: string;
-  token: string;
-  new_password1: string;
-  new_password2: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/password/reset/confirm/', data);
-  return response.data;
+export const confirmPasswordResetApi = async (
+  data: PasswordResetConfirmRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/password/reset/confirm/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 // ============================================================================
@@ -162,46 +171,46 @@ export const confirmPasswordResetApi = async (data: {
 // ============================================================================
 
 /**
- * 이메일 중복 체크
- * POST /auth/signup/email/check/
+ * 이메일 중복체크 + OTP 발송 통합
+ * POST /auth/signup/email/otp/request/
  */
-export const checkEmailApi = async (data: { email: string }): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/signup/email/check/', data);
-  return response.data;
-};
-
-/**
- * 회원가입 OTP 요청
- * POST /auth/signup/otp/request/
- */
-export const requestSignupOtpApi = async (data: { email: string }): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/signup/otp/request/', data);
-  return response.data;
+export const requestSignupEmailOtpApi = async (
+  data: SignupEmailOtpRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/signup/email/otp/request/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 회원가입 OTP 검증
  * POST /auth/signup/otp/verify/
  */
-export const verifySignupOtpApi = async (data: {
-  email: string;
-  code: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/signup/otp/verify/', data);
-  return response.data;
+export const verifySignupOtpApi = async (
+  data: SignupOtpVerifyRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/signup/otp/verify/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 회원가입 완료
  * POST /auth/signup/otp/complete/
  */
-export const completeSignupApi = async (data: {
-  email: string;
-  password1: string;
-  password2: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/signup/otp/complete/', data);
-  return response.data;
+export const completeSignupApi = async (data: SignupCompleteRequest): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/signup/otp/complete/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 // ============================================================================
@@ -210,36 +219,62 @@ export const completeSignupApi = async (data: {
 
 /**
  * 비밀번호 재설정 OTP 요청
- * POST /auth/password/reset/otp/request/
+ * POST /auth/password/otp/request/
  */
-export const requestPasswordResetOtpApi = async (data: {
-  email: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/password/reset/otp/request/', data);
-  return response.data;
+export const requestPasswordResetOtpApi = async (
+  data: PasswordResetOtpRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/password/otp/request/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 비밀번호 재설정 OTP 검증
- * POST /auth/password/reset/otp/verify/
+ * POST /auth/password/otp/verify/
  */
-export const verifyPasswordResetOtpApi = async (data: {
-  email: string;
-  code: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/password/reset/otp/verify/', data);
-  return response.data;
+export const verifyPasswordResetOtpApi = async (
+  data: PasswordResetOtpVerifyRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/password/otp/verify/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
 
 /**
  * 비밀번호 재설정 완료
- * POST /auth/password/reset/otp/complete/
+ * POST /auth/password/otp/reset/
  */
-export const completePasswordResetApi = async (data: {
-  email: string;
-  new_password1: string;
-  new_password2: string;
-}): Promise<MessageResponse> => {
-  const response = await apiClient.post('/auth/password/reset/otp/complete/', data);
-  return response.data;
+export const completePasswordResetApi = async (
+  data: PasswordResetOtpCompleteRequest,
+): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.post<MessageResponse>('/auth/password/otp/reset/', data);
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
+};
+
+// ============================================================================
+// 회원 탈퇴 API
+// ============================================================================
+
+/**
+ * 회원 탈퇴
+ * DELETE /auth/delete/
+ */
+export const deleteAccountApi = async (data: DeleteAccountRequest): Promise<MessageResponse> => {
+  try {
+    const response = await apiClient.delete<MessageResponse>('/auth/delete/', { data });
+    return response.data.data;
+  } catch (error) {
+    throw handleApiError(error);
+  }
 };
