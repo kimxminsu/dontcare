@@ -26,6 +26,11 @@ const UI_TEXTS = {
 export function LoginForm() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+    criteriaMode: 'firstError',
+    shouldFocusError: true,
+    delayError: 500,
     defaultValues: {
       email: '',
       password: '',
@@ -38,8 +43,9 @@ export function LoginForm() {
     formState: { errors },
   } = form;
 
-  const onSubmit = () => {
+  const onSubmit = (data: LoginFormValues): void => {
     // 자격 증명을 로그에 기록하지 마세요. 여기에 인증 플로우를 통합하세요.
+    console.log('Login form submitted:', data);
   };
 
   return (

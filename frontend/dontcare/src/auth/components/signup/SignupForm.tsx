@@ -27,6 +27,11 @@ const UI_TEXTS = {
 export const SignupForm = () => {
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+    criteriaMode: 'firstError',
+    shouldFocusError: true,
+    delayError: 500,
     defaultValues: {
       email: '',
       emailVerification: '',
@@ -42,7 +47,7 @@ export const SignupForm = () => {
     formState: { errors },
   } = form;
 
-  const onSubmit = (data: SignupFormValues) => {
+  const onSubmit = (data: SignupFormValues): void => {
     // 회원가입 로직을 여기에 구현하세요
     console.log('Signup form submitted:', data);
   };

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
 import {
@@ -43,6 +43,11 @@ export const PasswordResetForm = () => {
 
   const step1Form = useForm<PasswordResetStep1Values>({
     resolver: zodResolver(passwordResetStep1Schema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+    criteriaMode: 'firstError',
+    shouldFocusError: true,
+    delayError: 500,
     defaultValues: {
       email: '',
       emailVerification: '',
@@ -51,20 +56,25 @@ export const PasswordResetForm = () => {
 
   const step2Form = useForm<PasswordResetStep2Values>({
     resolver: zodResolver(passwordResetStep2Schema),
+    mode: 'onChange',
+    reValidateMode: 'onChange',
+    criteriaMode: 'firstError',
+    shouldFocusError: true,
+    delayError: 500,
     defaultValues: {
       password: '',
       confirmPassword: '',
     },
   });
 
-  const handleStep1Submit = (data: PasswordResetStep1Values) => {
+  const handleStep1Submit = (data: PasswordResetStep1Values): void => {
     // 1단계 로직을 여기에 구현하세요
     console.log('Step 1 submitted:', data);
     setStep1Data(data);
     setCurrentStep(2);
   };
 
-  const handleStep2Submit = (data: PasswordResetStep2Values) => {
+  const handleStep2Submit = (data: PasswordResetStep2Values): void => {
     // 2단계 로직을 여기에 구현하세요
     console.log('Step 2 submitted:', { ...step1Data, ...data });
   };
@@ -130,10 +140,22 @@ export const PasswordResetForm = () => {
         {/* 1단계: 이메일 인증 */}
         {currentStep === 1 && (
           <form onSubmit={step1Form.handleSubmit(handleStep1Submit)} className="space-y-4">
-            <EmailInput {...step1Form.register('email')} error={step1Form.formState.errors.email} />
-            <EmailVerificationInput
-              {...step1Form.register('emailVerification')}
-              error={step1Form.formState.errors.emailVerification}
+            <Controller
+              name="email"
+              control={step1Form.control}
+              render={({ field }) => (
+                <EmailInput {...field} error={step1Form.formState.errors.email} />
+              )}
+            />
+            <Controller
+              name="emailVerification"
+              control={step1Form.control}
+              render={({ field }) => (
+                <EmailVerificationInput
+                  {...field}
+                  error={step1Form.formState.errors.emailVerification}
+                />
+              )}
             />
             <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
               {UI_TEXTS.EMAIL_VERIFICATION_BUTTON}
@@ -144,13 +166,22 @@ export const PasswordResetForm = () => {
         {/* 2단계: 새 비밀번호 설정 */}
         {currentStep === 2 && (
           <form onSubmit={step2Form.handleSubmit(handleStep2Submit)} className="space-y-4">
-            <PasswordInput
-              {...step2Form.register('password')}
-              error={step2Form.formState.errors.password}
+            <Controller
+              name="password"
+              control={step2Form.control}
+              render={({ field }) => (
+                <PasswordInput {...field} error={step2Form.formState.errors.password} />
+              )}
             />
-            <ConfirmPasswordInput
-              {...step2Form.register('confirmPassword')}
-              error={step2Form.formState.errors.confirmPassword}
+            <Controller
+              name="confirmPassword"
+              control={step2Form.control}
+              render={({ field }) => (
+                <ConfirmPasswordInput
+                  {...field}
+                  error={step2Form.formState.errors.confirmPassword}
+                />
+              )}
             />
             <div className="space-y-2">
               <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
