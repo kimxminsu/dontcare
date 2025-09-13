@@ -5,6 +5,7 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from 'axios';
+import { getValidAccessToken, clearTokens } from '@/auth/utils/tokenManager';
 
 /**
  * 커스텀 요청 설정 타입 확장
@@ -139,11 +140,17 @@ export const axiosInstance: AxiosInstance = axios.create({
  * Request 인터셉터
  */
 axiosInstance.interceptors.request.use(
-  (config: CustomAxiosRequestConfig) => {
-    // 인증 토큰 자동 추가
-    const token = localStorage.getItem('authToken');
-    if (token) {
-      config.headers.Authorization = `Bearer ${token}`;
+  async (config: CustomAxiosRequestConfig) => {
+    // 인증이 필요한 엔드포인트인지 확인
+    const authEndpoints = ['/auth/login/', '/auth/signup/', '/auth/password/reset/'];
+    const isAuthEndpoint = authEndpoints.some((endpoint) => config.url?.includes(endpoint));
+
+    // 인증 엔드포인트가 아닌 경우에만 토큰 추가
+    if (!isAuthEndpoint) {
+      const token = await getValidAccessToken();
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
+      }
     }
 
     // 요청 로깅
@@ -196,9 +203,9 @@ axiosInstance.interceptors.response.use(
       url: error.config?.url,
     });
 
-    // 401 에러 처리 - 인증 토큰 제거 및 로그인 페이지 리다이렉트
+    // 401 에러 처리 - 토큰 정리 및 로그인 페이지 리다이렉트
     if (error.response?.status === 401) {
-      localStorage.removeItem('authToken');
+      clearTokens();
       logger.warn('Authentication failed, redirecting to login');
 
       // 현재 페이지가 로그인 페이지가 아닌 경우에만 리다이렉트

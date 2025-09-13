@@ -73,9 +73,13 @@ export const verifyTokenApi = async (data: VerifyTokenRequest): Promise<object> 
  */
 export const loginApi = async (data: LoginRequest): Promise<TokenResponse> => {
   try {
+    console.log('Login request data:', data);
     const response = await apiClient.post<TokenResponse>('/auth/login/', data);
-    return response.data.data;
+    console.log('Login response:', response.data);
+    // API 응답이 직접 TokenResponse 형태로 오는 경우
+    return response.data as unknown as TokenResponse;
   } catch (error) {
+    console.error('Login API error:', error);
     throw handleApiError(error);
   }
 };

@@ -1,8 +1,9 @@
 import { useMutation } from '@tanstack/react-query';
 import { useNavigate } from 'react-router-dom';
+import { useRef } from 'react';
 import { loginApi } from '@/auth/services/authApi';
 import { useAuthStore } from '@/auth/stores/authStore';
-import type { LoginRequest, TokenResponse, User } from '@/auth/types/auth.api.types';
+import type { LoginRequest, TokenResponse } from '@/auth/types/auth.api.types';
 
 /**
  * 로그인 커스텀 훅
@@ -15,25 +16,28 @@ import type { LoginRequest, TokenResponse, User } from '@/auth/types/auth.api.ty
 export const useLogin = () => {
   const navigate = useNavigate();
   const { login: setAuth } = useAuthStore();
+  const isProcessingRef = useRef(false);
 
   return useMutation<TokenResponse, Error, LoginRequest>({
-    mutationFn: loginApi,
+    mutationFn: async (data) => {
+      // 중복 요청 방지
+      if (isProcessingRef.current) {
+        throw new Error('Login request already in progress');
+      }
+
+      isProcessingRef.current = true;
+      try {
+        return await loginApi(data);
+      } finally {
+        isProcessingRef.current = false;
+      }
+    },
     onSuccess: (data) => {
-      // 성공 시 Zustand 스토어에 저장 (자동으로 localStorage에 persist됨)
-      console.log('Login successful:', data);
+      // 로그인 응답에 이미 user 정보가 포함되어 있음
+      console.log('Login successful with user data:', data);
 
-      // TODO: 실제로는 getUserApi()를 호출해서 사용자 정보를 가져와야 함
-      // 현재는 임시로 빈 사용자 객체 사용
-      const user: User = {
-        pk: 0, // 임시 값
-        email: '', // 임시 값
-        name: '', // 임시 값
-        first_name: '', // 임시 값
-        last_name: '', // 임시 값
-      };
-
-      // Zustand 스토어 업데이트 (자동으로 localStorage에 저장됨)
-      setAuth(data, user);
+      // 메모리 기반 스토어에 저장 (localStorage 사용 안함)
+      setAuth(data, data.user);
 
       // 홈페이지로 리다이렉트
       navigate('/home');
