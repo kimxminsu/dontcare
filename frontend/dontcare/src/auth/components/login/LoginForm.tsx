@@ -2,6 +2,7 @@ import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link } from 'react-router-dom';
 import { loginSchema, type LoginFormValues } from '@/auth/schemas/auth.schemas';
+import { useLogin } from '@/auth/hooks/useLogin';
 import { Button } from '@/shared/components/ui/button';
 import {
   Card,
@@ -24,6 +25,8 @@ const UI_TEXTS = {
 } as const;
 
 export function LoginForm() {
+  const { mutate: login, isPending, isError, error } = useLogin();
+
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     mode: 'onChange',
@@ -44,8 +47,7 @@ export function LoginForm() {
   } = form;
 
   const onSubmit = (data: LoginFormValues): void => {
-    // 자격 증명을 로그에 기록하지 마세요. 여기에 인증 플로우를 통합하세요.
-    console.log('Login form submitted:', data);
+    login(data);
   };
 
   return (
@@ -76,10 +78,23 @@ export function LoginForm() {
             />
           </div>
 
+          {/* 에러 메시지 섹션 */}
+          {isError && (
+            <div className="mt-4 rounded-lg border border-red-500/20 bg-red-500/10 p-3">
+              <p className="text-center text-sm text-red-400">
+                {error?.message || '로그인에 실패했습니다. 다시 시도해주세요.'}
+              </p>
+            </div>
+          )}
+
           {/* 버튼 섹션 */}
           <div className="mt-4">
-            <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
-              {UI_TEXTS.BUTTON}
+            <Button
+              type="submit"
+              disabled={isPending}
+              className="btn-cta-primary h-12 w-full rounded-full text-base disabled:cursor-not-allowed disabled:opacity-50"
+            >
+              {isPending ? '로그인 중...' : UI_TEXTS.BUTTON}
             </Button>
           </div>
         </form>
