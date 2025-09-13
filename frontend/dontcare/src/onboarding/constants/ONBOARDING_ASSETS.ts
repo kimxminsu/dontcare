@@ -1,3 +1,15 @@
+export type OnboardingAssets = {
+  BG: {
+    SHAPE: string;
+    ARCH: string;
+    DECO1: string;
+    DECO2: string;
+    DECO3: string;
+    DECO4: string;
+  };
+  LOGO: string;
+};
+
 export const ONBOARDING_ASSETS = {
   BG: {
     SHAPE:
@@ -12,4 +24,4 @@ export const ONBOARDING_ASSETS = {
     DECO4: 'https://cdn.prod.website-files.com/65893dddf1b468de2a8ef769_Group%201190.svg',
   },
   LOGO: 'https://cdn.prod.website-files.com/65893ddcf1b468de2a8ef5eb/66419089b26190442f82946e_company-logo.svg',
-} as const;
+} as const satisfies OnboardingAssets;

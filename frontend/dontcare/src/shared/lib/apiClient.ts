@@ -241,11 +241,8 @@ export const apiClient = {
   /**
    * GET 요청
    */
-  get: <T = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponse<T>>> =>
-    executeWithRetry(() => axiosInstance.get<ApiResponse<T>>(url, config)),
+  get: <T = unknown>(url: string, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
+    executeWithRetry(() => axiosInstance.get<T>(url, config)),
 
   /**
    * POST 요청
@@ -254,8 +251,7 @@ export const apiClient = {
     url: string,
     data?: unknown,
     config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponse<T>>> =>
-    executeWithRetry(() => axiosInstance.post<ApiResponse<T>>(url, data, config)),
+  ): Promise<AxiosResponse<T>> => executeWithRetry(() => axiosInstance.post<T>(url, data, config)),
 
   /**
    * PUT 요청
@@ -264,8 +260,7 @@ export const apiClient = {
     url: string,
     data?: unknown,
     config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponse<T>>> =>
-    executeWithRetry(() => axiosInstance.put<ApiResponse<T>>(url, data, config)),
+  ): Promise<AxiosResponse<T>> => executeWithRetry(() => axiosInstance.put<T>(url, data, config)),
 
   /**
    * PATCH 요청
@@ -274,17 +269,13 @@ export const apiClient = {
     url: string,
     data?: unknown,
     config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponse<T>>> =>
-    executeWithRetry(() => axiosInstance.patch<ApiResponse<T>>(url, data, config)),
+  ): Promise<AxiosResponse<T>> => executeWithRetry(() => axiosInstance.patch<T>(url, data, config)),
 
   /**
    * DELETE 요청
    */
-  delete: <T = unknown>(
-    url: string,
-    config?: AxiosRequestConfig,
-  ): Promise<AxiosResponse<ApiResponse<T>>> =>
-    executeWithRetry(() => axiosInstance.delete<ApiResponse<T>>(url, config)),
+  delete: <T = unknown>(url: string, config?: AxiosRequestConfig): Promise<AxiosResponse<T>> =>
+    executeWithRetry(() => axiosInstance.delete<T>(url, config)),
 
   /**
    * 원본 axios 인스턴스 접근 (고급 사용)

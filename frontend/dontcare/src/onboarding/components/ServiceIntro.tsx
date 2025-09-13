@@ -1,7 +1,7 @@
 export function ServiceIntro() {
   return (
     <section className="relative z-10">
-      <div className="mx-auto flex min-h-lvh max-w-7xl items-center px-6 pb-12 pt-24">
+      <div className="mx-auto flex min-h-screen max-w-7xl items-center px-6 pb-12 pt-24 md:min-h-[100dvh]">
         <div className="grid w-full items-center gap-12 lg:grid-cols-2">
           {/* Left: Big statement */}
           <div>

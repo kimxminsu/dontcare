@@ -44,7 +44,7 @@ import type {
 export const refreshTokenApi = async (data: RefreshTokenRequest): Promise<RefreshTokenResponse> => {
   try {
     const response = await apiClient.post<RefreshTokenResponse>('/auth/token/refresh/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -57,7 +57,7 @@ export const refreshTokenApi = async (data: RefreshTokenRequest): Promise<Refres
 export const verifyTokenApi = async (data: VerifyTokenRequest): Promise<object> => {
   try {
     const response = await apiClient.post<object>('/auth/token/verify/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -73,11 +73,9 @@ export const verifyTokenApi = async (data: VerifyTokenRequest): Promise<object> 
  */
 export const loginApi = async (data: LoginRequest): Promise<TokenResponse> => {
   try {
-    console.log('Login request data:', data);
     const response = await apiClient.post<TokenResponse>('/auth/login/', data);
-    console.log('Login response:', response.data);
-    // API 응답이 직접 TokenResponse 형태로 오는 경우
-    return response.data as unknown as TokenResponse;
+
+    return response.data;
   } catch (error) {
     console.error('Login API error:', error);
     throw handleApiError(error);
@@ -91,7 +89,7 @@ export const loginApi = async (data: LoginRequest): Promise<TokenResponse> => {
 export const logoutApi = async (data: LogoutRequest): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/logout/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -104,7 +102,7 @@ export const logoutApi = async (data: LogoutRequest): Promise<MessageResponse> =
 export const getUserApi = async (): Promise<User> => {
   try {
     const response = await apiClient.get<User>('/auth/user/');
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -117,7 +115,7 @@ export const getUserApi = async (): Promise<User> => {
 export const updateUserApi = async (data: UserUpdateRequest): Promise<User> => {
   try {
     const response = await apiClient.patch<User>('/auth/user/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -134,7 +132,7 @@ export const updateUserApi = async (data: UserUpdateRequest): Promise<User> => {
 export const changePasswordApi = async (data: ChangePasswordRequest): Promise<MessageResponse> => {
   try {
     const response = await apiClient.put<MessageResponse>('/auth/password/change/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -149,7 +147,7 @@ export const requestPasswordResetApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/password/reset/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -164,7 +162,7 @@ export const confirmPasswordResetApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/password/reset/confirm/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -183,7 +181,7 @@ export const requestSignupEmailOtpApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/signup/email/otp/request/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -198,7 +196,7 @@ export const verifySignupOtpApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/signup/otp/verify/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -211,7 +209,7 @@ export const verifySignupOtpApi = async (
 export const completeSignupApi = async (data: SignupCompleteRequest): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/signup/otp/complete/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -230,7 +228,7 @@ export const requestPasswordResetOtpApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/password/otp/request/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -245,7 +243,7 @@ export const verifyPasswordResetOtpApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/password/otp/verify/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -260,7 +258,7 @@ export const completePasswordResetApi = async (
 ): Promise<MessageResponse> => {
   try {
     const response = await apiClient.post<MessageResponse>('/auth/password/otp/reset/', data);
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
@@ -277,7 +275,7 @@ export const completePasswordResetApi = async (
 export const deleteAccountApi = async (data: DeleteAccountRequest): Promise<MessageResponse> => {
   try {
     const response = await apiClient.delete<MessageResponse>('/auth/delete/', { data });
-    return response.data.data;
+    return response.data;
   } catch (error) {
     throw handleApiError(error);
   }
