@@ -8,9 +8,32 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 from email_validator import validate_email, EmailNotValidError
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import EmailOTP
 
 User = get_user_model()
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """
+    JWT 로그인 시 사용자 정보를 커스터마이징
+    first_name, last_name 대신 name 필드 반환
+    """
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        
+        # 사용자 정보를 커스터마이징
+        data['user'] = {
+            'pk': self.user.pk,
+            'email': self.user.email,
+            'name': self.user.name,
+        }
+        
+        return data
 
 def validate_email_format(email):
     """이메일 형식 검증 함수"""
