@@ -53,11 +53,13 @@ interface ErrorBoundaryProps {
   children: ReactNode;
   /** 에러 발생 시 표시할 커스텀 fallback UI (기본 에러 UI 대신 사용) */
   fallback?: ReactNode;
+  /** 커스텀 fallback 렌더러 (error와 reset 핸들러 제공) */
+  fallbackRender?: (args: { error?: Error; reset: () => void }) => ReactNode;
   /** 에러 발생 시 호출될 콜백 함수 (에러 리포팅 서비스 연동용) */
   onError?: (error: Error, errorInfo: ErrorInfo) => void;
+  /** 변경 시 에러 상태를 자동 리셋할 키들 (예: location.key, params 등) */
+  resetKeys?: unknown[];
 }
-
-const toError = (e: unknown): Error => (e instanceof Error ? e : new Error(String(e)));
 
 export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundaryState> {
   constructor(props: ErrorBoundaryProps) {
@@ -65,19 +67,33 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
     this.state = { hasError: false };
   }
 
-  static getDerivedStateFromError(error: unknown): ErrorBoundaryState {
-    return { hasError: true, error: toError(error) };
-  }
-
-  componentDidCatch(error: unknown, errorInfo: ErrorInfo) {
-    const normalized = toError(error);
+  componentDidCatch(error: Error, errorInfo: ErrorInfo) {
+    const normalized = error;
     // 에러 로깅 (개발 환경에서만)
     if (process.env.NODE_ENV === 'development') {
       console.error('Error caught by boundary:', normalized, errorInfo);
     }
 
     // 외부 에러 리포팅 서비스에 전송 (예: Sentry)
-    this.props.onError?.(normalized, errorInfo);
+    try {
+      this.props.onError?.(normalized, errorInfo);
+    } catch (reportErr) {
+      if (process.env.NODE_ENV === 'development') {
+        console.warn('onError handler threw:', reportErr);
+      }
+    }
+  }
+
+  componentDidUpdate(prevProps: Readonly<ErrorBoundaryProps>) {
+    if (!this.state.hasError) return;
+    const { resetKeys } = this.props;
+    if (!resetKeys) return;
+    const prev = prevProps.resetKeys;
+    const changed =
+      !prev || resetKeys.length !== prev.length || resetKeys.some((k, i) => k !== prev[i]);
+    if (changed) {
+      this.setState({ hasError: false, error: undefined });
+    }
   }
 
   handleRetry = () => {
@@ -86,6 +102,9 @@ export class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBoundarySt
 
   render() {
     if (this.state.hasError) {
+      if (this.props.fallbackRender) {
+        return this.props.fallbackRender({ error: this.state.error, reset: this.handleRetry });
+      }
       if (this.props.fallback) {
         return this.props.fallback;
       }
