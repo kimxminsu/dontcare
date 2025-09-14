@@ -1,0 +1,45 @@
+services:
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  react:
+    build:
+      context: ./frontend/dontcare
+      dockerfile: Dockerfile.react
+    ports:
+      - "3333:3333"
+    restart: unless-stopped
+
+  fastapi:
+    build:
+      context: ./ai/dontcare
+      dockerfile: Dockerfile.fastapi
+    ports:
+      - "9000:9000"
+    volumes:
+      - ./ai/dontcare:/app
+    restart: unless-stopped
+
+  django:
+    build:
+      context: ./backend/dontcare
+      dockerfile: Dockerfile.django
+    ports:
+      - "7000:7000"
+    environment:
+      - PYTHONUNBUFFERED=1
+    restart: unless-stopped
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
