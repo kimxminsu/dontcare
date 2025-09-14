@@ -34,7 +34,8 @@ const defaultOptions = {
 
         // 500번대 서버 에러인 경우에만 재시도 (최대 1회)
         if (status && status >= 500 && status < 600) {
-          return failureCount < 1; // 1회까지만 재시도
+          // 첫 실패 시 failureCount === 1 -> 1회 재시도 허용
+          return failureCount < 2; // 1회까지만 재시도
         }
       }
 
