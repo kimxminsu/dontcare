@@ -241,6 +241,7 @@ class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
 
 class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
     email = serializers.EmailField()
+    name = serializers.CharField(max_length=20)
     password1 = serializers.CharField(write_only=True, min_length=8)
     password2 = serializers.CharField(write_only=True, min_length=8)
 
@@ -266,8 +267,9 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         email = validated_data["email"]
+        name = validated_data["name"]
         password = validated_data["password1"]
-        user = User.objects.create_user(email=email, password=password)
+        user = User.objects.create_user(email=email, password=password, name=name)
         
         # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
         from allauth.account.models import EmailAddress
@@ -500,6 +502,7 @@ class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
 
 class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
     email = serializers.EmailField()
+    name = serializers.CharField(max_length=20)
     password1 = serializers.CharField(write_only=True, min_length=8)
     password2 = serializers.CharField(write_only=True, min_length=8)
 
@@ -525,8 +528,9 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         email = validated_data["email"]
+        name = validated_data["name"]
         password = validated_data["password1"]
-        user = User.objects.create_user(email=email, password=password)
+        user = User.objects.create_user(email=email, password=password, name=name)
         
         # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
         from allauth.account.models import EmailAddress

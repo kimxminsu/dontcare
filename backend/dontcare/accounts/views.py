@@ -107,7 +107,7 @@ class SignupEmailOTPVerifyView(generics.CreateAPIView):
 class SignupEmailOTPCompleteView(generics.CreateAPIView):
     """
     POST /auth/signup/otp/complete/
-    body: { "email": "...", "password1": "...", "password2": "..." }
+    body: { "email": "...", "name": "...", "password1": "...", "password2": "..." }
     - verified=True (signup) 인 경우에만 User 생성
     """
     permission_classes = [permissions.AllowAny]
