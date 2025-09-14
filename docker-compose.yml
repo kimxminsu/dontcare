@@ -14,7 +14,7 @@ services:
   react:
     build:
       context: ./frontend/dontcare
-      dockerfile: Dockerfile.react
+      dockerfile: Dockerfile.react.prod
     ports:
       - "3333:3333"
     restart: unless-stopped
