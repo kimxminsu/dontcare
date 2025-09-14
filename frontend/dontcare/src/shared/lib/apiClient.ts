@@ -106,7 +106,8 @@ const shouldRetry = (error: AxiosError): boolean => {
  */
 const executeWithRetry = async <T>(requestFn: () => Promise<T>, retryCount = 0): Promise<T> => {
   try {
-    return await requestFn();
+    const result = await requestFn();
+    return result;
   } catch (error) {
     const axiosError = error as AxiosError;
 

@@ -47,9 +47,8 @@ export const SignupForm = () => {
     formState: { errors },
   } = form;
 
-  const onSubmit = (data: SignupFormValues): void => {
+  const onSubmit = (): void => {
     // 회원가입 로직을 여기에 구현하세요
-    console.log('Signup form submitted:', data);
   };
 
   return (
