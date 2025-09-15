@@ -66,7 +66,12 @@ class EmailOTP(models.Model):
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
-        unique_together = ("email", "purpose")
+        constraints = [
+            models.UniqueConstraint(
+                fields=['email', 'purpose'],
+                name='unique_email_purpose'
+            )
+        ]
         indexes = [
             models.Index(fields=["email", "purpose"]),
             models.Index(fields=["expires_at"]),

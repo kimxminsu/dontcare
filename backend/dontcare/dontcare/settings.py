@@ -173,14 +173,8 @@ ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
 ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_USER_MODEL_USERNAME_FIELD = 'email'
-# ACCOUNT_AUTHENTICATION_METHOD = 'email'
-
+ACCOUNT_AUTHENTICATION_METHOD = 'email'
 ACCOUNT_EMAIL_VERIFICATION = 'none'  # OTP 인증으로 대체하므로 mandatory 해제
-ACCOUNT_EMAIL_REQUIRED = True
-
-ACCOUNT_LOGIN_METHODS = {'email'}
-ACCOUNT_SIGNUP_FIELDS = ['email*', 'password1*', 'password2*', 'name']
-ACCOUNT_USER_DISPLAY = lambda user: user.email
 ACCOUNT_ADAPTER = 'accounts.adapters.CustomAccountAdapter'
 
 # JWT 및 인증 설정

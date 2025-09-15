@@ -10,6 +10,7 @@ from django.contrib.auth.password_validation import validate_password
 from email_validator import validate_email, EmailNotValidError
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import EmailOTP
+from .utils import validate_email_format, validate_email_deliverability
 
 User = get_user_model()
 
@@ -35,36 +36,6 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
         
         return data
 
-def validate_email_format(email):
-    """이메일 형식 검증 함수"""
-    pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-    if not re.match(pattern, email):
-        raise serializers.ValidationError("올바른 이메일 형식이 아닙니다.")
-    return email
-
-def validate_email_deliverability(email):
-    """
-    실제 이메일 주소 존재 여부 검증
-    DNS 조회를 통해 도메인이 실제로 존재하고 메일을 받을 수 있는지 확인
-    """
-    try:
-        # check_deliverability=True로 실제 도메인 존재 여부 확인
-        emailinfo = validate_email(email, check_deliverability=True)
-        return emailinfo.normalized
-    except EmailNotValidError as e:
-        # 구체적인 에러 메시지에 따라 다른 처리
-        error_msg = str(e)
-        if "domain name" in error_msg.lower() or "does not exist" in error_msg.lower():
-            raise serializers.ValidationError("존재하지 않는 이메일 주소입니다. 올바른 이메일 주소를 입력해주세요.")
-        elif "deliverable" in error_msg.lower():
-            raise serializers.ValidationError("이메일을 받을 수 없는 주소입니다. 다른 이메일 주소를 사용해주세요.")
-        else:
-            raise serializers.ValidationError("유효하지 않은 이메일 주소입니다.")
-    except Exception as e:
-        # 네트워크 오류 등의 경우 기본 형식 검증만 수행
-        # 실제 서비스에서는 로깅 필요
-        validate_email_format(email)
-        return email
 
 class EmailValidationSerializer(serializers.Serializer):
     """이메일 중복 체크 및 형식 검증을 위한 Serializer"""
@@ -439,135 +410,6 @@ class CombinedPasswordChangeSerializer(serializers.Serializer):
         user.save()
 
 
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 공통 베이스: OTP Request / Verify
-# purpose 값으로 'signup' 또는 'password_reset'을 강제
-# ─────────────────────────────────────────────────────────────────────────────
-
-class _EmailOTPRequestBase(serializers.Serializer):
-    email = serializers.EmailField()
-
-    purpose = None  # 하위 클래스에서 지정
-
-    def validate(self, data):
-        email = data["email"]
-
-        if self.purpose == EmailOTP.PURPOSE_SIGNUP:
-            # 회원가입용: 아직 가입되지 않은 이메일이어야 함
-            if User.objects.filter(email=email).exists():
-                raise serializers.ValidationError("이미 가입된 이메일입니다.")
-        elif self.purpose == EmailOTP.PURPOSE_PASSWORD_RESET:
-            # 비번 재설정용: 반드시 가입된 이메일이어야 함
-            if not User.objects.filter(email=email).exists():
-                raise serializers.ValidationError("가입되지 않은 이메일입니다.")
-        else:
-            raise serializers.ValidationError("유효하지 않은 목적(purpose) 입니다.")
-
-        return data
-
-    def create(self, validated_data):
-        obj, code = EmailOTP.issue(validated_data["email"], self.purpose)
-        return obj, code  # view에서 이메일 발송 시 코드 사용
-
-
-class SignupEmailOTPRequestSerializer(_EmailOTPRequestBase):
-    purpose = EmailOTP.PURPOSE_SIGNUP
-
-
-class PasswordResetEmailOTPRequestSerializer(_EmailOTPRequestBase):
-    purpose = EmailOTP.PURPOSE_PASSWORD_RESET
-
-
-class _EmailOTPVerifyBase(serializers.Serializer):
-    email = serializers.EmailField()
-    code = serializers.RegexField(r"^\d{6}$", max_length=6)
-    purpose = None  # 하위 클래스에서 지정
-
-    def validate(self, data):
-        email = data["email"]
-        code = data["code"]
-        try:
-            otp = EmailOTP.objects.get(email=email, purpose=self.purpose)
-        except EmailOTP.DoesNotExist:
-            raise serializers.ValidationError("인증번호를 먼저 요청해 주세요.")
-
-        if otp.expires_at < timezone.now():
-            raise serializers.ValidationError("인증번호가 만료되었습니다. 다시 요청해 주세요.")
-        if otp.attempts >= 5:
-            raise serializers.ValidationError("시도 횟수를 초과했습니다. 다시 요청해 주세요.")
-        if otp.code_hash != EmailOTP._hash(code):
-            otp.attempts += 1
-            otp.save(update_fields=["attempts"])
-            raise serializers.ValidationError("인증번호가 올바르지 않습니다.")
-        data["otp"] = otp
-        return data
-
-    def save(self, **kwargs):
-        otp = self.validated_data["otp"]
-        otp.verified = True
-        otp.save(update_fields=["verified"])
-        return otp
-
-
-class SignupEmailOTPVerifySerializer(_EmailOTPVerifyBase):
-    purpose = EmailOTP.PURPOSE_SIGNUP
-
-
-class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
-    purpose = EmailOTP.PURPOSE_PASSWORD_RESET
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 회원가입 완료 (OTP: signup)
-# ─────────────────────────────────────────────────────────────────────────────
-
-class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
-    email = serializers.EmailField()
-    name = serializers.CharField(max_length=20)
-    password1 = serializers.CharField(write_only=True, min_length=8)
-    password2 = serializers.CharField(write_only=True, min_length=8)
-
-    def validate(self, data):
-        if data["password1"] != data["password2"]:
-            raise serializers.ValidationError("비밀번호가 일치하지 않습니다.")
-        # Django 비밀번호 검증 규칙 적용
-        try:
-            validate_password(data["password1"])
-        except ValidationError as e:
-            raise serializers.ValidationError({"password1": list(e.messages)})
-        try:
-            otp = EmailOTP.objects.get(
-                email=data["email"], purpose=EmailOTP.PURPOSE_SIGNUP
-            )
-        except EmailOTP.DoesNotExist:
-            raise serializers.ValidationError("이메일 인증이 필요합니다.")
-        if not otp.verified:
-            raise serializers.ValidationError("이메일 인증이 완료되지 않았습니다.")
-        if otp.expires_at < timezone.now():
-            raise serializers.ValidationError("인증번호가 만료되었습니다. 다시 요청해 주세요.")
-        return data
-
-    def create(self, validated_data):
-        email = validated_data["email"]
-        name = validated_data["name"]
-        password = validated_data["password1"]
-        user = User.objects.create_user(email=email, password=password, name=name)
-        
-        # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
-        from allauth.account.models import EmailAddress
-        EmailAddress.objects.create(
-            user=user,
-            email=user.email,
-            verified=True,
-            primary=True
-        )
-        
-        # 가입 완료 후 OTP 정리(삭제)
-        EmailOTP.objects.filter(email=email, purpose=EmailOTP.PURPOSE_SIGNUP).delete()
-        return user
-
-
 # ─────────────────────────────────────────────────────────────────────────────
 # 회원 탈퇴 기능
 # ─────────────────────────────────────────────────────────────────────────────
@@ -575,16 +417,12 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
 class AccountDeleteSerializer(serializers.Serializer):
     """
     회원 탈퇴를 위한 Serializer
-    - 현재 비밀번호 확인 필수
-    - 탈퇴 사유 선택 (선택사항)
+    - 현재 비밀번호 검증
+    - 탈퇴 사유 수집 (선택사항)
+    - 계정 비활성화 처리
     """
     current_password = serializers.CharField(write_only=True)
-    reason = serializers.CharField(
-        max_length=500, 
-        required=False, 
-        allow_blank=True,
-        help_text="탈퇴 사유 (선택사항)"
-    )
+    reason = serializers.CharField(max_length=500, required=False, allow_blank=True)
 
     def validate_current_password(self, value):
         user = self.context['request'].user
@@ -593,20 +431,14 @@ class AccountDeleteSerializer(serializers.Serializer):
         return value
 
     def validate(self, data):
+        # current_password 필드의 개별 검증이 실행됨
         return data
 
     def save(self, **kwargs):
         user = self.context['request'].user
-        
-        # 관련 데이터 정리
-        EmailOTP.objects.filter(email=user.email).delete()
-        
-        # 계정 비활성화 (완전 삭제 대신 비활성화)
+        # 계정 비활성화
         user.is_active = False
         user.save()
-        
-        # 추가로 이메일을 다른 값으로 변경하여 재가입 가능하게 할 수도 있음
-        # user.email = f"deleted_{user.id}_{user.email}"
-        # user.save()
-        
         return user
+
+
