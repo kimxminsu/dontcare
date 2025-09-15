@@ -62,7 +62,7 @@ const router = createBrowserRouter(
         {
           path: '*',
           async lazy() {
-            const { NotFoundPage } = await import('@/error/NotFoundPage');
+            const { NotFoundPage } = await import('@/shared/pages/NotFoundPage');
             return { Component: NotFoundPage };
           },
           HydrateFallback: HydrateFallback,
