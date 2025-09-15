@@ -5,8 +5,14 @@ function NotFoundPage() {
   return (
     <main className="relative isolate flex min-h-[calc(100dvh-0px)] flex-col items-center justify-center overflow-hidden px-6 py-16 text-center">
       {/* Subtle brand-style backgrounds (same utilities as onboarding) */}
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10 bg-grid opacity-[.08] animate-gridpan" />
-      <div aria-hidden className="pointer-events-none absolute -inset-x-24 -top-32 -bottom-48 -z-10 bg-aurora opacity-[.25] blur-3xl" />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 -z-10 animate-gridpan bg-grid opacity-[.08]"
+      />
+      <div
+        aria-hidden
+        className="pointer-events-none absolute -inset-x-24 -bottom-48 -top-32 -z-10 bg-aurora opacity-[.25] blur-3xl"
+      />
 
       <div className="mx-auto w-full max-w-2xl">
         {/* Big 404 in brand gradient */}
@@ -21,21 +27,16 @@ function NotFoundPage() {
 
         {/* Description with good contrast */}
         <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
-          요청하신 페이지가 이동되었거나 삭제되었을 수 있어요. 입력하신 주소가 정확한지 다시 확인해 주세요.
+          요청하신 페이지가 이동되었거나 삭제되었을 수 있어요. 입력하신 주소가 정확한지 다시 확인해
+          주세요.
         </p>
 
         {/* Actions */}
-        <div className="mt-8 flex items-center justify-center gap-3">
+        <div className="mt-8 flex items-center justify-center">
           <Button asChild className="h-11 rounded-full px-6 sm:h-12 sm:px-8">
-            <Link to="/" aria-label="홈으로 이동">홈으로 이동</Link>
-          </Button>
-          <Button
-            variant="outline"
-            className="h-11 rounded-full px-6 sm:h-12 sm:px-8"
-            onClick={() => window.history.back()}
-            aria-label="이전 페이지로"
-          >
-            이전 페이지로
+            <Link to="/" aria-label="홈으로 이동">
+              홈으로 이동
+            </Link>
           </Button>
         </div>
 
