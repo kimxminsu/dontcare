@@ -14,8 +14,7 @@ def validate_email_format_django(email):
 class CustomAccountAdapter(DefaultAccountAdapter):
     def save_user(self, request, user, form, commit=True):
         """
-        Saves a new `User` instance using information provided in the
-        registration form.
+        등록 폼에서 제공된 정보를 사용하여 새로운 `User` 인스턴스를 저장합니다.
         """
         data = form.cleaned_data
         email = data.get('email')
