@@ -59,6 +59,15 @@ const router = createBrowserRouter(
           HydrateFallback: HydrateFallback,
           errorElement: <RouteErrorBoundary />,
         },
+        {
+          path: '*',
+          async lazy() {
+            const { NotFoundPage } = await import('@/error/NotFoundPage');
+            return { Component: NotFoundPage };
+          },
+          HydrateFallback: HydrateFallback,
+          errorElement: <RouteErrorBoundary />,
+        },
       ],
     },
   ],
