@@ -11,4 +11,7 @@ export default defineConfig({
       '@': resolve(dirname(fileURLToPath(import.meta.url)), 'src'),
     },
   },
+  server: {
+    allowedHosts: ['j13e107.p.ssafy.io']
+  }
 });
