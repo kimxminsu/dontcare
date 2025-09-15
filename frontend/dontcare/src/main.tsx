@@ -76,6 +76,7 @@ const router = createBrowserRouter(
     },
   ],
   {
+    basename: import.meta.env.BASE_URL,
     future: {
       v7_partialHydration: true,
     },

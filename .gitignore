@@ -342,7 +342,8 @@ poetry.toml
 pyrightconfig.json
 
 ### VisualStudioCode ###
-.vscode/
+.vscode/*
+!.vscode/extensions.json
 
 # Local History for Visual Studio Code
 .history/

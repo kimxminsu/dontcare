@@ -35,8 +35,7 @@ export default [
     },
     settings: { react: { version: 'detect' } },
   },
-  // Limit base JS rules to JS/JSX only
-  { files: ['**/*.{js,cjs,mjs,jsx}'], ...js.configs.recommended },
+
   {
     files: ['**/*.ts', '**/*.tsx'],
     languageOptions: {
