@@ -5,12 +5,7 @@ from app.api import endpoints
 app = FastAPI()
 
 origins = [
-    "http://localhost:3000",      # React 개발서버 주소 예시
-    "http://localhost:7000",      # Django 서버 주소 (필요시)
-    "http://localhost:9000",      # FastAPI 서버 주소 (필요시)
-    "http://j13e107.p.ssafy.io:3000",
-    "http://j13e107.p.ssafy.io:7000",
-    "http://j13e107.p.ssafy.io:9000"
+    "https://j13e107.p.ssafy.io"
 ]
 
 app.add_middleware(
