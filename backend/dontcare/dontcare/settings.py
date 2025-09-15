@@ -38,7 +38,7 @@ DEBUG = env.bool('DEBUG', default=False)
 
 # URL configuration
 APPEND_SLASH = True
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = env.list('ALLOWED_HOSTS')
 
 
 # Application definition
@@ -197,8 +197,8 @@ REST_FRAMEWORK = {
 }
 
 SIMPLE_JWT = {
-    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=60),
-    'REFRESH_TOKEN_LIFETIME': timedelta(days=7),
+    'ACCESS_TOKEN_LIFETIME': timedelta(minutes=env.int('JWT_ACCESS_TOKEN_LIFETIME')),
+    'REFRESH_TOKEN_LIFETIME': timedelta(minutes=env.int('JWT_REFRESH_TOKEN_LIFETIME')),
     'ROTATE_REFRESH_TOKENS': True,
     'BLACKLIST_AFTER_ROTATION': True,
     'UPDATE_LAST_LOGIN': True,
@@ -218,7 +218,7 @@ REST_AUTH = {
     'JWT_AUTH_REFRESH_COOKIE': "refresh",
     'JWT_AUTH_HTTPONLY': False,
     'JWT_AUTH_SAMESITE': 'Lax',
-    'JWT_AUTH_SECURE': not DEBUG,
+    'JWT_AUTH_SECURE': env.bool('JWT_AUTH_SECURE'),
     'REGISTER_SERIALIZER': 'accounts.serializers.CustomRegisterSerializer',
 
     "SIGNUP_FIELDS" : {
@@ -240,23 +240,21 @@ ACCOUNT_LOGOUT_REDIRECT_URL = '/'
 EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = env('EMAIL_HOST')
 EMAIL_PORT = env('EMAIL_PORT')
-EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS', default=True)
+EMAIL_USE_TLS = env.bool('EMAIL_USE_TLS')
 EMAIL_HOST_USER = env('EMAIL_HOST_USER')
 EMAIL_HOST_PASSWORD = env('EMAIL_HOST_PASSWORD')
 DEFAULT_FROM_EMAIL = env('DEFAULT_FROM_EMAIL')
-REST_AUTH_PASSWORD_RESET_CONFIRM_URL = env('REST_AUTH_PASSWORD_RESET_CONFIRM_URL') + '{uid}/{token}/'
-FRONT_URL = env('FRONT_URL', default='http://localhost:8000') 
 
 # ───────────── 쿠키 인증용 CORS/CSRF (중요) ─────────────
-_front = urlparse(FRONT_URL)
-CSRF_TRUSTED_ORIGINS = [f"{_front.scheme}://{_front.hostname}"]
 CORS_ALLOW_CREDENTIALS = True
-CORS_ALLOWED_ORIGINS = [FRONT_URL]
+CORS_ALLOWED_ORIGINS = env.list('CORS_ALLOWED_ORIGINS')
 
 # CSRF 쿠키: JS가 읽어 헤더에 실어 보낼 수 있게(개발 편의)
+CSRF_TRUSTED_ORIGINS = env.list('CSRF_TRUSTED_ORIGINS')
 CSRF_COOKIE_NAME = 'csrftoken'
 CSRF_COOKIE_HTTPONLY = False
-CSRF_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE')
 
 # 세션 쿠키(로그인 세션은 안 쓰더라도, 일관성 있게 보안 옵션 설정)
-SESSION_COOKIE_SECURE = not DEBUG
+SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE')
+SESSION_COOKIE_HTTPONLY = env.bool('SESSION_COOKIE_HTTPONLY')
