@@ -1,9 +1,9 @@
 """
-ASGI config for dontcare project.
+dontcare 프로젝트의 ASGI 설정 파일
 
-It exposes the ASGI callable as a module-level variable named ``application``.
+ASGI 호출 가능한 객체를 ``application``이라는 모듈 레벨 변수로 노출합니다.
 
-For more information on this file, see
+이 파일에 대한 자세한 정보는 다음을 참조하세요:
 https://docs.djangoproject.com/en/5.2/howto/deployment/asgi/
 """
 

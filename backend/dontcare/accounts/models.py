@@ -15,7 +15,7 @@ class CustomUserManager(BaseUserManager):
         비밀번호는 set_password()로 해시 저장
         """
         if not email:
-            raise ValueError("The Email field must be set")
+            raise ValueError("이메일 필드는 필수입니다")
         email = self.normalize_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)  # 해시 저장
