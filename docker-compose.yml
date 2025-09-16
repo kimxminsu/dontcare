@@ -38,6 +38,11 @@ services:
     ports:
       - "7000:7000"
     environment:
+      - DB_NAME=${POSTGRES_DB}
+      - DB_USER=${POSTGRES_USER}
+      - DB_PASSWORD=${POSTGRES_PASSWORD}
+      - DB_HOST=db
+      - DB_PORT=5432
       - PYTHONUNBUFFERED=1
     restart: unless-stopped
     depends_on:
