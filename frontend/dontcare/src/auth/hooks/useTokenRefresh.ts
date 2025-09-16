@@ -41,7 +41,11 @@ export const useTokenRefresh = () => {
    */
   const getTokenExpirationTime = useCallback((token: string): number => {
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const parts = token.split('.');
+      const payloadPart = parts[1];
+      if (!payloadPart) return 0;
+
+      const payload = JSON.parse(atob(payloadPart));
       return payload.exp * 1000; // 밀리초로 변환
     } catch {
       return 0;

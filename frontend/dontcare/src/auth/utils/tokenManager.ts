@@ -65,7 +65,11 @@ class TokenManager {
   private _decodeJwtPayload(token: string): Record<string, unknown> | null {
     const parts = token.split('.');
     if (parts.length < 2) return null;
-    let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+
+    const payloadPart = parts[1];
+    if (!payloadPart) return null;
+
+    let b64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
     const pad = b64.length % 4;
     if (pad) b64 += '='.repeat(4 - pad);
     const json = globalThis.atob(b64);
