@@ -19,8 +19,8 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 /**
  * 취소 가능한 요청 설정 타입
  */
-export interface CancellableRequestConfig extends AxiosRequestConfig {
-  signal?: AbortSignal;
+export interface CancellableRequestConfig extends Omit<AxiosRequestConfig, 'signal'> {
+  signal?: AbortSignal | undefined;
 }
 
 /**
@@ -64,9 +64,9 @@ export interface ApiResponse<T = unknown> {
  */
 export interface ApiError {
   readonly message: string;
-  readonly code?: string;
-  readonly status?: number;
-  readonly details?: Record<string, unknown>;
+  readonly code?: string | undefined;
+  readonly status?: number | undefined;
+  readonly details?: Record<string, unknown> | undefined;
 }
 
 /**
@@ -255,8 +255,8 @@ axiosInstance.interceptors.response.use(
  * 취소 가능한 요청을 위한 유틸리티 함수
  */
 const createCancellableRequest = <T>(
-  requestFn: (signal?: AbortSignal) => Promise<T>,
-  signal?: AbortSignal,
+  requestFn: (signal?: AbortSignal | undefined) => Promise<T>,
+  signal?: AbortSignal | undefined,
 ): Promise<T> => {
   if (!signal) {
     return executeWithRetry(() => requestFn());
@@ -287,7 +287,7 @@ export const apiClient = {
    */
   get: <T = unknown>(url: string, config?: CancellableRequestConfig): Promise<AxiosResponse<T>> =>
     createCancellableRequest(
-      (signal) => axiosInstance.get<T>(url, { ...config, signal }),
+      (signal) => axiosInstance.get<T>(url, { ...config, signal: signal as AbortSignal }),
       config?.signal,
     ),
 
@@ -300,7 +300,7 @@ export const apiClient = {
     config?: CancellableRequestConfig,
   ): Promise<AxiosResponse<T>> =>
     createCancellableRequest(
-      (signal) => axiosInstance.post<T>(url, data, { ...config, signal }),
+      (signal) => axiosInstance.post<T>(url, data, { ...config, signal: signal as AbortSignal }),
       config?.signal,
     ),
 
@@ -313,7 +313,7 @@ export const apiClient = {
     config?: CancellableRequestConfig,
   ): Promise<AxiosResponse<T>> =>
     createCancellableRequest(
-      (signal) => axiosInstance.put<T>(url, data, { ...config, signal }),
+      (signal) => axiosInstance.put<T>(url, data, { ...config, signal: signal as AbortSignal }),
       config?.signal,
     ),
 
@@ -326,7 +326,7 @@ export const apiClient = {
     config?: CancellableRequestConfig,
   ): Promise<AxiosResponse<T>> =>
     createCancellableRequest(
-      (signal) => axiosInstance.patch<T>(url, data, { ...config, signal }),
+      (signal) => axiosInstance.patch<T>(url, data, { ...config, signal: signal as AbortSignal }),
       config?.signal,
     ),
 
@@ -338,7 +338,7 @@ export const apiClient = {
     config?: CancellableRequestConfig,
   ): Promise<AxiosResponse<T>> =>
     createCancellableRequest(
-      (signal) => axiosInstance.delete<T>(url, { ...config, signal }),
+      (signal) => axiosInstance.delete<T>(url, { ...config, signal: signal as AbortSignal }),
       config?.signal,
     ),
 
