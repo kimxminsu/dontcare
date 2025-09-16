@@ -22,8 +22,7 @@ export const useLogin = () => {
     retry: false,
     mutationFn: loginApi,
     onSuccess: (data) => {
-      // 로그인 응답에 이미 user 정보가 포함되어 있음
-      // 메모리 기반 스토어에 저장 (localStorage 사용 안함)
+      // 하이브리드 방식: 액세스 토큰은 메모리에, 리프레시 토큰은 httpOnly 쿠키에
       setAuth(data, data.user);
 
       // 홈페이지로 리다이렉트

@@ -1,23 +1,24 @@
 import { useEffect, useCallback, useRef } from 'react';
 import { useAuthStore } from '@/auth/stores/authStore';
-import { tokenManager } from '@/auth/utils/tokenManager';
+import { refreshTokenApi } from '@/auth/services/authApi';
 
 /**
- * 토큰 자동 갱신 훅
+ * 토큰 자동 갱신 훅 (하이브리드 방식)
  *
  * @description
+ * - 액세스 토큰: 메모리 저장
+ * - 리프레시 토큰: httpOnly 쿠키 저장
  * - 토큰 만료 전 자동 갱신
- * - 페이지 새로고침 시 토큰 상태 복원
  * - 토큰 갱신 실패 시 자동 로그아웃
  */
 export const useTokenRefresh = () => {
-  const { isAuthenticated, getAccessToken } = useAuthStore();
+  const { isAuthenticated, getAccessToken, setAccessToken, clearAuth } = useAuthStore();
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const refreshTokenRef = useRef<(() => Promise<void>) | null>(null);
   const setupRefreshTimerRef = useRef<(() => void) | null>(null);
 
   /**
-   * 토큰 갱신 수행
+   * 토큰 갱신 수행 (쿠키 기반)
    */
   const refreshToken = useCallback(async () => {
     if (!isAuthenticated) {
@@ -25,16 +26,21 @@ export const useTokenRefresh = () => {
     }
 
     try {
-      await tokenManager.refreshAccessToken();
+      // 쿠키의 리프레시 토큰으로 새로운 액세스 토큰 발급
+      const response = await refreshTokenApi({ refresh: '' }); // 빈 문자열 전달 (쿠키에서 관리)
+
+      // 새로운 액세스 토큰을 메모리에 저장
+      setAccessToken(response.access);
+
       // 새로운 토큰을 기반으로 재스케줄링
       setupRefreshTimerRef.current?.();
     } catch (error) {
       console.error('Token refresh failed:', error);
       // 토큰 갱신 실패 시 로그아웃 처리
-      tokenManager.clearTokens();
+      clearAuth();
       window.location.href = '/login';
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, setAccessToken, clearAuth]);
 
   /**
    * 토큰 만료 시간 계산
@@ -121,7 +127,19 @@ export const useTokenRefresh = () => {
         // 페이지가 다시 보이게 되었을 때 토큰 유효성 확인
         const accessToken = getAccessToken();
         if (!accessToken) return;
-        if (!tokenManager.isTokenValid()) {
+        // 토큰 유효성 검사 (JWT 디코딩)
+        const isTokenValid = () => {
+          try {
+            const payload = JSON.parse(atob(accessToken.split('.')[1]));
+            const now = Math.floor(Date.now() / 1000);
+            const leewaySec = 30;
+            return payload.exp - leewaySec > now;
+          } catch {
+            return false;
+          }
+        };
+
+        if (!isTokenValid()) {
           refreshTokenRef.current?.();
         } else {
           // 탭이 일시 중단되었을 때 타이머를 다시 설정
@@ -138,6 +156,17 @@ export const useTokenRefresh = () => {
 
   return {
     refreshToken,
-    isTokenValid: tokenManager.isTokenValid(),
+    isTokenValid: () => {
+      const accessToken = getAccessToken();
+      if (!accessToken) return false;
+      try {
+        const payload = JSON.parse(atob(accessToken.split('.')[1]));
+        const now = Math.floor(Date.now() / 1000);
+        const leewaySec = 30;
+        return payload.exp - leewaySec > now;
+      } catch {
+        return false;
+      }
+    },
   };
 };
