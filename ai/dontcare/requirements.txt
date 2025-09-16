@@ -108,7 +108,6 @@ pyperclip==1.9.0
 python-dateutil==2.9.0.post0
 python-dotenv==1.1.1
 python-multipart==0.0.20
-pywin32==311
 pyyaml==6.0.2
 referencing==0.36.2
 regex==2025.9.1
