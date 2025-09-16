@@ -61,20 +61,14 @@ class TokenManager {
     }
   }
 
-  // SSR 폴백이 있는 base64url-safe JWT 페이로드 디코딩
+  // base64url-safe JWT 페이로드 디코딩
   private _decodeJwtPayload(token: string): Record<string, unknown> | null {
     const parts = token.split('.');
     if (parts.length < 2) return null;
     let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
     const pad = b64.length % 4;
     if (pad) b64 += '='.repeat(4 - pad);
-    let json: string;
-    if (typeof globalThis.atob === 'function') {
-      json = globalThis.atob(b64);
-    } else {
-      // Node/SSR 폴백
-      json = Buffer.from(b64, 'base64').toString('utf8');
-    }
+    const json = globalThis.atob(b64);
     return JSON.parse(json);
   }
 
