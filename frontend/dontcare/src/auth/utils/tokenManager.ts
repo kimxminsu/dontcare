@@ -159,34 +159,19 @@ class TokenManager {
   }
 
   /**
-   * 유효한 액세스 토큰 가져오기 (쿠키 기반 인증)
-   *
-   * @description
-   * - 쿠키 기반 인증에서는 서버에서 토큰을 관리
-   * - 클라이언트에서는 토큰 검증만 수행
+   * 유효한 액세스 토큰 가져오기 (필요시 자동 갱신)
    */
   async getValidAccessToken(): Promise<string | null> {
-    try {
-      // 서버에 토큰 검증 요청
-      const response = await fetch('/auth/token/verify/', {
-        method: 'POST',
-        credentials: 'include',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-Requested-With': 'XMLHttpRequest',
-        },
-      });
+    // 토큰이 유효한 경우 바로 반환
+    if (this.isTokenValid()) {
+      return this.getAccessToken();
+    }
 
-      if (response.ok) {
-        // 토큰이 유효한 경우 빈 문자열 반환 (서버에서 관리)
-        return '';
-      } else {
-        // 토큰이 유효하지 않은 경우
-        this.clearTokens();
-        return null;
-      }
+    // 토큰이 만료된 경우 갱신 시도
+    try {
+      return await this.refreshAccessToken();
     } catch (error) {
-      console.error('토큰 검증 실패:', error);
+      console.error('토큰 갱신 실패:', error);
       this.clearTokens();
       return null;
     }

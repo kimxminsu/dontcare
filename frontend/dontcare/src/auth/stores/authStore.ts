@@ -6,21 +6,23 @@ interface AuthState {
   isAuthenticated: boolean;
   user: User | null;
   accessToken: string | null;
-  // refreshToken은 httpOnly 쿠키에서 관리하므로 메모리에서 제거
+  refreshToken: string | null;
 
   // 액션
   login: (tokens: TokenResponse, user: User) => void;
   logout: () => void;
   setUser: (user: User | null) => void;
-  setAccessToken: (accessToken: string) => void;
+  setTokens: (accessToken: string, refreshToken: string) => void;
   clearAuth: () => void;
   getAccessToken: () => string | null;
+  getRefreshToken: () => string | null;
 }
 
-const initialState: Pick<AuthState, 'isAuthenticated' | 'user' | 'accessToken'> = {
+const initialState: Pick<AuthState, 'isAuthenticated' | 'user' | 'accessToken' | 'refreshToken'> = {
   isAuthenticated: false,
   user: null,
   accessToken: null,
+  refreshToken: null,
 };
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -32,7 +34,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({
       isAuthenticated: true,
       accessToken: tokens.access,
-      // refreshToken은 httpOnly 쿠키에서 관리
+      refreshToken: tokens.refresh,
       user,
     });
   },
@@ -43,9 +45,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ user });
   },
 
-  setAccessToken: (accessToken) => {
+  setTokens: (accessToken, refreshToken) => {
     set({
       accessToken,
+      refreshToken,
       isAuthenticated: Boolean(accessToken),
     });
   },
@@ -54,5 +57,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   getAccessToken: () => {
     return get().accessToken;
+  },
+
+  getRefreshToken: () => {
+    return get().refreshToken;
   },
 }));

@@ -5,7 +5,7 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from 'axios';
-import { useAuthStore } from '@/auth/stores/authStore';
+import { getValidAccessToken, clearTokens } from '@/auth/utils/tokenManager';
 
 /**
  * 커스텀 요청 설정 타입 확장
@@ -138,7 +138,6 @@ const executeWithRetry = async <T>(requestFn: () => Promise<T>, retryCount = 0):
 export const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,
-  withCredentials: true, // httpOnly 쿠키 포함
   headers: {
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -154,11 +153,11 @@ axiosInstance.interceptors.request.use(
     const authEndpoints = ['/auth/login/', '/auth/signup/', '/auth/password/reset/'];
     const isAuthEndpoint = authEndpoints.some((endpoint) => config.url?.includes(endpoint));
 
-    // 인증이 필요한 엔드포인트가 아닌 경우에만 액세스 토큰 추가
+    // 인증 엔드포인트가 아닌 경우에만 토큰 추가
     if (!isAuthEndpoint) {
-      const accessToken = useAuthStore.getState().getAccessToken();
-      if (accessToken) {
-        config.headers.Authorization = `Bearer ${accessToken}`;
+      const token = await getValidAccessToken();
+      if (token) {
+        config.headers.Authorization = `Bearer ${token}`;
       }
     }
 
@@ -223,7 +222,7 @@ axiosInstance.interceptors.response.use(
 
     // 401 에러 처리 - 토큰 정리 및 로그인 페이지 리다이렉트
     if (error.response?.status === 401) {
-      useAuthStore.getState().clearAuth();
+      clearTokens();
       logger.warn('Authentication failed, redirecting to login');
 
       // 현재 페이지가 로그인 페이지가 아닌 경우에만 리다이렉트
