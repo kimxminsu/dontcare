@@ -8,9 +8,32 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 from email_validator import validate_email, EmailNotValidError
+from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .models import EmailOTP
 
 User = get_user_model()
+
+class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    """
+    JWT 로그인 시 사용자 정보를 커스터마이징
+    first_name, last_name 대신 name 필드 반환
+    """
+    @classmethod
+    def get_token(cls, user):
+        token = super().get_token(user)
+        return token
+
+    def validate(self, attrs):
+        data = super().validate(attrs)
+        
+        # 사용자 정보를 커스터마이징
+        data['user'] = {
+            'pk': self.user.pk,
+            'email': self.user.email,
+            'name': self.user.name,
+        }
+        
+        return data
 
 def validate_email_format(email):
     """이메일 형식 검증 함수"""
@@ -59,8 +82,7 @@ class EmailValidationSerializer(serializers.Serializer):
 class CustomAccountAdapter(DefaultAccountAdapter):
     def save_user(self, request, user, form, commit=True):
         """
-        Saves a new `User` instance using information provided in the
-        registration form.
+        등록 폼에서 제공된 정보를 사용하여 새로운 `User` 인스턴스를 저장합니다.
         """
         data = form.cleaned_data
         email = data.get('email')
@@ -241,6 +263,7 @@ class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
 
 class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
     email = serializers.EmailField()
+    name = serializers.CharField(max_length=20)
     password1 = serializers.CharField(write_only=True, min_length=8)
     password2 = serializers.CharField(write_only=True, min_length=8)
 
@@ -266,8 +289,9 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         email = validated_data["email"]
+        name = validated_data["name"]
         password = validated_data["password1"]
-        user = User.objects.create_user(email=email, password=password)
+        user = User.objects.create_user(email=email, password=password, name=name)
         
         # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
         from allauth.account.models import EmailAddress
@@ -500,6 +524,7 @@ class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
 
 class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
     email = serializers.EmailField()
+    name = serializers.CharField(max_length=20)
     password1 = serializers.CharField(write_only=True, min_length=8)
     password2 = serializers.CharField(write_only=True, min_length=8)
 
@@ -525,8 +550,9 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         email = validated_data["email"]
+        name = validated_data["name"]
         password = validated_data["password1"]
-        user = User.objects.create_user(email=email, password=password)
+        user = User.objects.create_user(email=email, password=password, name=name)
         
         # 이메일 인증 상태를 True로 설정 (allauth EmailAddress 모델)
         from allauth.account.models import EmailAddress
