@@ -59,13 +59,6 @@ class SignupEmailOTPCompleteView(generics.CreateAPIView):
         s.is_valid(raise_exception=True)
         user = s.save()
 
-        # (선택) 가입 직후 자동 로그인 토큰 발급을 원하면 아래 주석 해제
-        # refresh = RefreshToken.for_user(user)
-        # return Response(
-        #     {"detail": "회원가입이 완료되었습니다.", "access": str(refresh.access_token), "refresh": str(refresh)},
-        #     status=status.HTTP_201_CREATED
-        # )
-
         return Response({"detail": "회원가입이 완료되었습니다."}, status=status.HTTP_201_CREATED)
 
 
