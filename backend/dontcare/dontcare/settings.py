@@ -28,8 +28,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 # 자세한 내용은 https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/ 참조
 
 SECRET_KEY = env("SECRET_KEY")
-DEBUG = env.bool("DEBUG")
-
+DEBUG = env.bool("DEBUG", default=False)
 # URL 구성
 APPEND_SLASH = True
 ALLOWED_HOSTS = env.list("ALLOWED_HOSTS")
