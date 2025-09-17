@@ -204,6 +204,8 @@ REST_AUTH = {
     "USE_JWT": True,
     "JWT_AUTH_COOKIE": None,  # Access token은 쿠키에 저장하지 않음 (메모리 저장)
     "JWT_AUTH_REFRESH_COOKIE": "refresh",  # Refresh token은 httpOnly Cookie에 저장
+    "JWT_AUTH_REFRESH_COOKIE_PATH": "/",  # 쿠키 경로 설정 (로그아웃 시 삭제를 위해 필요)
+    "JWT_AUTH_COOKIE_DOMAIN": None,  # 쿠키 도메인 설정 (로그아웃 시 삭제를 위해 필요)
     "JWT_AUTH_HTTPONLY": True,  # Refresh token을 httpOnly Cookie에 저장
     "JWT_AUTH_SAMESITE": "Lax",
     "JWT_AUTH_SECURE": env.bool("JWT_AUTH_SECURE"),
