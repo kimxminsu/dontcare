@@ -384,3 +384,13 @@ async def fetch_and_analyze_financials(
         "years": rows_out,
         "used_default_years": used_default_years,
     }
+
+
+def get_tools():
+    tools = []
+    tools.append(search_company)
+    tools.append(list_filings)
+    tools.append(get_financials)
+    tools.append(compute_basic_ratios)
+    tools.append(fetch_and_analyze_financials)
+    return tools
