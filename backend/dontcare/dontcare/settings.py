@@ -28,7 +28,7 @@ environ.Env.read_env(os.path.join(BASE_DIR, ".env"))
 # 자세한 내용은 https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/ 참조
 
 SECRET_KEY = env("SECRET_KEY")
-DEBUG = env.bool("DEBUG", default=False)
+DEBUG = env.bool("DEBUG")
 
 # URL 구성
 APPEND_SLASH = True
@@ -171,11 +171,10 @@ AUTHENTICATION_BACKENDS = [
 ]
 
 # Allauth 설정
-ACCOUNT_EMAIL_REQUIRED = True
 ACCOUNT_UNIQUE_EMAIL = True
-ACCOUNT_USERNAME_REQUIRED = False
 ACCOUNT_USER_MODEL_USERNAME_FIELD = "email"
-ACCOUNT_AUTHENTICATION_METHOD = "email"
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_EMAIL_VERIFICATION = "none"  # OTP 인증으로 대체하므로 mandatory 해제
 ACCOUNT_ADAPTER = "accounts.adapters.CustomAccountAdapter"
 
@@ -249,3 +248,24 @@ CSRF_COOKIE_SECURE = env.bool("CSRF_COOKIE_SECURE")
 # 세션 쿠키(로그인 세션은 안 쓰더라도, 일관성 있게 보안 옵션 설정)
 SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE")
 SESSION_COOKIE_HTTPONLY = env.bool("SESSION_COOKIE_HTTPONLY")
+
+# ───────────── Redis 캐시 설정 (OTP 저장용) ─────────────
+CACHES = {
+    "default": {
+        "BACKEND": "django_redis.cache.RedisCache",
+        "LOCATION": env("REDIS_URL"),
+        "OPTIONS": {
+            "CLIENT_CLASS": "django_redis.client.DefaultClient",
+            "SOCKET_CONNECT_TIMEOUT": 5,  # 연결 타임아웃
+            "SOCKET_TIMEOUT": 5,  # 읽기/쓰기 타임아웃
+            "CONNECTION_POOL_KWARGS": {
+                "max_connections": 100,
+                "retry_on_timeout": True,
+            },
+            "SERIALIZER": "django_redis.serializers.json.JSONSerializer",  # JSON 직렬화
+        }
+    }
+}
+
+# Redis 연결 예외 무시 (선택사항)
+DJANGO_REDIS_IGNORE_EXCEPTIONS = env.bool("DJANGO_REDIS_IGNORE_EXCEPTIONS")

@@ -1,7 +1,6 @@
 from django.contrib import admin
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
 from django.contrib.auth import get_user_model
-from .models import EmailOTP
 
 User = get_user_model()
 
@@ -28,9 +27,3 @@ class UserAdmin(BaseUserAdmin):
     )
 
 
-@admin.register(EmailOTP)
-class EmailOTPAdmin(admin.ModelAdmin):
-    list_display = ("email", "purpose", "verified", "attempts", "expires_at", "created_at")
-    list_filter = ("purpose", "verified", "created_at")
-    search_fields = ("email",)
-    ordering = ("-created_at",)

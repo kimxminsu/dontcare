@@ -9,7 +9,7 @@ from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
-from .models import EmailOTP
+from .redis_otp import RedisOTPManager
 from .utils import validate_email_format, validate_email_deliverability
 from typing import Any, Dict
 
@@ -158,11 +158,11 @@ class _EmailOTPRequestBase(serializers.Serializer):
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
         email = attrs["email"]
 
-        if self.purpose == EmailOTP.PURPOSE_SIGNUP:
+        if self.purpose == RedisOTPManager.PURPOSE_SIGNUP:
             # 회원가입용: 아직 가입되지 않은 이메일이어야 함
             if User.objects.filter(email=email).exists():
                 raise serializers.ValidationError("이미 가입된 이메일입니다.")
-        elif self.purpose == EmailOTP.PURPOSE_PASSWORD_RESET:
+        elif self.purpose == RedisOTPManager.PURPOSE_PASSWORD_RESET:
             # 비번 재설정용: 반드시 가입된 이메일이어야 함
             if not User.objects.filter(email=email).exists():
                 raise serializers.ValidationError("가입되지 않은 이메일입니다.")
@@ -172,16 +172,17 @@ class _EmailOTPRequestBase(serializers.Serializer):
         return attrs
 
     def create(self, validated_data):
-        obj, code = EmailOTP.issue(validated_data["email"], self.purpose)
-        return obj, code  # view에서 이메일 발송 시 코드 사용
+        # RedisOTPManager 사용으로 변경
+        otp_data, code = RedisOTPManager.issue(validated_data["email"], self.purpose)
+        return otp_data, code  # view에서 이메일 발송 시 코드 사용
 
 
 class SignupEmailOTPRequestSerializer(_EmailOTPRequestBase):
-    purpose = EmailOTP.PURPOSE_SIGNUP
+    purpose = RedisOTPManager.PURPOSE_SIGNUP
 
 
 class PasswordResetEmailOTPRequestSerializer(_EmailOTPRequestBase):
-    purpose = EmailOTP.PURPOSE_PASSWORD_RESET
+    purpose = RedisOTPManager.PURPOSE_PASSWORD_RESET
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -215,9 +216,9 @@ class EmailCheckAndOTPRequestSerializer(serializers.Serializer):
 
     def create(self, validated_data):
         email = validated_data["email"]
-        # OTP 발급
-        otp_obj, code = EmailOTP.issue(email, EmailOTP.PURPOSE_SIGNUP)
-        return otp_obj, code
+        # RedisOTPManager 사용으로 변경
+        otp_data, code = RedisOTPManager.issue(email, RedisOTPManager.PURPOSE_SIGNUP)
+        return otp_data, code
 
 
 class _EmailOTPVerifyBase(serializers.Serializer):
@@ -228,39 +229,28 @@ class _EmailOTPVerifyBase(serializers.Serializer):
     def validate(self, attrs: Dict[str, Any]) -> Dict[str, Any]:
         email = attrs["email"]
         code = attrs["code"]
-        try:
-            otp = EmailOTP.objects.get(email=email, purpose=self.purpose)  # type: ignore
-        except EmailOTP.DoesNotExist:  # type: ignore
-            raise serializers.ValidationError("인증번호를 먼저 요청해 주세요.")
-
-        if otp.expires_at < timezone.now():
-            raise serializers.ValidationError(
-                "인증번호가 만료되었습니다. 다시 요청해 주세요."
-            )
-        if otp.attempts >= 5:
-            raise serializers.ValidationError(
-                "시도 횟수를 초과했습니다. 다시 요청해 주세요."
-            )
-        if not EmailOTP._verify_hash(code, otp.code_hash):
-            otp.attempts += 1
-            otp.save(update_fields=["attempts"])
-            raise serializers.ValidationError("인증번호가 올바르지 않습니다.")
-        attrs["otp"] = otp
+        
+        # RedisOTPManager 사용으로 변경
+        success, message, otp_data = RedisOTPManager.verify(email, self.purpose, code)
+        
+        if not success:
+            raise serializers.ValidationError(message)
+        
+        attrs["otp_data"] = otp_data
         return attrs
 
     def save(self, **kwargs):
-        otp = self.validated_data["otp"]
-        otp.verified = True
-        otp.save(update_fields=["verified"])
-        return otp
+        # RedisOTPManager는 verify 메서드에서 이미 verified=True로 설정
+        # 별도의 save 작업 불필요
+        return self.validated_data["otp_data"]
 
 
 class SignupEmailOTPVerifySerializer(_EmailOTPVerifyBase):
-    purpose = EmailOTP.PURPOSE_SIGNUP
+    purpose = RedisOTPManager.PURPOSE_SIGNUP
 
 
 class PasswordResetEmailOTPVerifySerializer(_EmailOTPVerifyBase):
-    purpose = EmailOTP.PURPOSE_PASSWORD_RESET
+    purpose = RedisOTPManager.PURPOSE_PASSWORD_RESET
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -282,18 +272,12 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
             validate_password(attrs["password1"])
         except ValidationError as e:
             raise serializers.ValidationError({"password1": list(e.messages)})
-        try:
-            otp = EmailOTP.objects.get(  # type: ignore
-                email=attrs["email"], purpose=EmailOTP.PURPOSE_SIGNUP
-            )
-        except EmailOTP.DoesNotExist:  # type: ignore
+        # RedisOTPManager 사용으로 변경
+        otp_data = RedisOTPManager.get(attrs["email"], RedisOTPManager.PURPOSE_SIGNUP)
+        if not otp_data:
             raise serializers.ValidationError("이메일 인증이 필요합니다.")
-        if not otp.verified:
+        if not otp_data.get('verified', False):
             raise serializers.ValidationError("이메일 인증이 완료되지 않았습니다.")
-        if otp.expires_at < timezone.now():
-            raise serializers.ValidationError(
-                "인증번호가 만료되었습니다. 다시 요청해 주세요."
-            )
         return attrs
 
     def create(self, validated_data):
@@ -310,7 +294,7 @@ class RegistrationCompleteWithOTPSerializer(serializers.Serializer):
         )
 
         # 가입 완료 후 OTP 정리(삭제)
-        EmailOTP.objects.filter(email=email, purpose=EmailOTP.PURPOSE_SIGNUP).delete()  # type: ignore
+        RedisOTPManager.delete(email, RedisOTPManager.PURPOSE_SIGNUP)
         return user
 
 
@@ -332,18 +316,12 @@ class PasswordResetWithOTPSerializer(serializers.Serializer):
             validate_password(attrs["new_password1"])
         except ValidationError as e:
             raise serializers.ValidationError({"new_password1": list(e.messages)})
-        try:
-            otp = EmailOTP.objects.get(  # type: ignore
-                email=attrs["email"], purpose=EmailOTP.PURPOSE_PASSWORD_RESET
-            )
-        except EmailOTP.DoesNotExist:  # type: ignore
+        # RedisOTPManager 사용으로 변경
+        otp_data = RedisOTPManager.get(attrs["email"], RedisOTPManager.PURPOSE_PASSWORD_RESET)
+        if not otp_data:
             raise serializers.ValidationError("인증번호 검증이 필요합니다.")
-        if not otp.verified:
+        if not otp_data.get('verified', False):
             raise serializers.ValidationError("인증번호 검증이 완료되지 않았습니다.")
-        if otp.expires_at < timezone.now():
-            raise serializers.ValidationError(
-                "인증번호가 만료되었습니다. 다시 요청해 주세요."
-            )
 
         # 사용자 존재 확인
         try:
@@ -357,16 +335,8 @@ class PasswordResetWithOTPSerializer(serializers.Serializer):
         self.user.set_password(validated_data["new_password1"])
         self.user.save(update_fields=["password"])
         # OTP 정리(삭제)
-        EmailOTP.objects.filter(  # type: ignore
-            email=validated_data["email"], purpose=EmailOTP.PURPOSE_PASSWORD_RESET
-        ).delete()
+        RedisOTPManager.delete(validated_data["email"], RedisOTPManager.PURPOSE_PASSWORD_RESET)
         return self.user
-
-
-# ─────────────────────────────────────────────────────────────────────────────
-# 로그인한 사용자의 비밀번호 변경 (현재 비밀번호로 인증)
-# ─────────────────────────────────────────────────────────────────────────────
-
 
 # ─────────────────────────────────────────────────────────────────────────────
 # 로그인한 사용자의 비밀번호 검증 (현재 비밀번호만 확인)
