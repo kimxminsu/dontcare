@@ -18,10 +18,11 @@ def validate_email_format(email):
     return email
 
 
-def validate_email_deliverability(email):
+def validate_email_comprehensive(email):
     """
-    이메일 주소 형식 검증 (성능 최적화 버전)
-    네트워크 요청 없이 기본 형식 검증만 수행
+    이메일 주소 종합 형식 검증
+    email_validator 라이브러리를 사용한 고급 형식 검증 (네트워크 요청 없음)
+    실패 시 기본 정규식 검증으로 fallback
     """
     try:
         # check_deliverability=False로 네트워크 요청 없이 형식만 검증
@@ -29,5 +30,4 @@ def validate_email_deliverability(email):
         return emailinfo.normalized
     except EmailNotValidError:
         # 형식 검증 실패 시 기본 형식 검증으로 fallback
-        validate_email_format(email)
-        return email
+        return validate_email_format(email)

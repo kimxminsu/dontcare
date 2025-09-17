@@ -1,5 +1,6 @@
 # type: ignore
 import re
+import logging
 from django.utils import timezone
 from dj_rest_auth.registration.serializers import RegisterSerializer
 from rest_framework import serializers
@@ -12,6 +13,8 @@ from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .redis_otp import RedisOTPManager
 from .utils import validate_email_format, validate_email_deliverability
 from typing import Any, Dict
+
+logger = logging.getLogger(__name__)
 
 User = get_user_model()
 
@@ -28,16 +31,14 @@ class JWTLoginSerializer(TokenObtainPairSerializer):
         return token
 
     def validate(self, attrs):
-        print("🔍 JWTLoginSerializer.validate() 호출됨!")
+        logger.debug("JWTLoginSerializer.validate() 호출됨")
         data = super().validate(attrs)
         
         # user 속성이 None이 아님을 보장
         if not hasattr(self, 'user') or self.user is None:
             raise serializers.ValidationError("사용자 정보를 찾을 수 없습니다.")
             
-        print(
-            f"🔍 사용자 정보: pk={self.user.pk}, email={self.user.email}, name={self.user.name}"
-        )
+        logger.debug(f"사용자 정보: pk={self.user.pk}, email={self.user.email}")
 
         # 사용자 정보를 커스터마이징
         data["user"] = {
@@ -45,7 +46,7 @@ class JWTLoginSerializer(TokenObtainPairSerializer):
             "email": self.user.email,
             "name": self.user.name,
         }
-        print(f"🔍 커스터마이징된 응답: {data}")
+        logger.debug("JWT 로그인 응답 커스터마이징 완료")
 
         return data
 
