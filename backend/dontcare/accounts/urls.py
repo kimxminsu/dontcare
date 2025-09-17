@@ -11,6 +11,8 @@ from .views import (
     PasswordResetConfirmWithOTPView,
     # 통합 API
     CombinedPasswordChangeView,
+    # 사용자 정보 수정
+    CustomUserDetailsView,
     # 회원 탈퇴
     AccountDeleteView,
 )
@@ -19,6 +21,9 @@ urlpatterns = [
     # dj-rest-auth 기본 인증 세트 (JWT 로그인/로그아웃/토큰 갱신 등)
     # OTP 기반 회원가입/비밀번호 재설정과 함께 사용
     path('', include('dj_rest_auth.urls')),
+
+    # ── 사용자 정보 수정 (보안 강화) ─────────────────────────
+    path('user/', CustomUserDetailsView.as_view(), name='user_details'),
 
     # ── 회원가입: 이메일 중복체크 및 OTP ─────────────────────────
     path('signup/otp/verify/',   SignupEmailOTPVerifyView.as_view(),  name='signup_otp_verify'),
