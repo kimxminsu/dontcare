@@ -80,7 +80,6 @@ const RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504] as const;
 const logger = {
   info: (message: string, data?: unknown) => {
     if (import.meta.env.DEV) {
-      console.log(`[API Client] ${message}`, data);
     }
   },
   error: (message: string, error?: unknown) => {

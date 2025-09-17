@@ -32,35 +32,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   // 액션들
   login: (tokens, user) => {
-    console.log('🏪 [AUTH_STORE] 로그인 상태 저장:', {
-      isAuthenticated: true,
-      hasAccessToken: !!tokens.access,
-      hasRefreshToken: !!tokens.refresh,
-      hasUser: !!user,
-      userEmail: user?.email,
-      accessTokenLength: tokens.access?.length || 0,
-      refreshTokenLength: tokens.refresh?.length || 0,
-    });
-
     set({
       isAuthenticated: true,
       accessToken: tokens.access,
       refreshToken: tokens.refresh,
       user,
     });
-
-    console.log('🏪 [AUTH_STORE] 로그인 상태 저장 완료');
   },
 
   logout: () => get().clearAuth(),
 
   setUser: (user) => {
-    console.log('🏪 [AUTH_STORE] 사용자 정보 설정:', {
-      hasUser: !!user,
-      userEmail: user?.email,
-    });
     set({ user });
-    console.log('🏪 [AUTH_STORE] 사용자 정보 설정 완료');
   },
 
   setAccessToken: (accessToken) => {
@@ -75,9 +58,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   clearAuth: () => {
-    console.log('🏪 [AUTH_STORE] 인증 상태 초기화');
     set(() => ({ ...initialState }));
-    console.log('🏪 [AUTH_STORE] 인증 상태 초기화 완료');
   },
 
   getAccessToken: () => {

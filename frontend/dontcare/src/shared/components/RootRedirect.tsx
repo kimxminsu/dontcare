@@ -15,32 +15,16 @@ export const RootRedirect = () => {
   const { isAuthenticated, user } = useAuthStore();
   const location = useLocation();
 
-  console.log('🏠 [ROOT_REDIRECT] 렌더링:', {
-    isAuthenticated,
-    hasUser: !!user,
-    userEmail: user?.email,
-    fromPath: location.state?.from,
-    cookies: document.cookie, // 쿠키 상태 확인
-  });
-
-  useEffect(() => {
-    console.log('🏠 [ROOT_REDIRECT] Auth status 변경:', { isAuthenticated, hasUser: !!user });
-  }, [isAuthenticated, user]);
+  useEffect(() => {}, [isAuthenticated, user]);
 
   // 로그인 후 돌아갈 페이지가 state에 있는 경우 해당 페이지로 리다이렉트
   const fromPath = location.state?.from;
   if (isAuthenticated && user && typeof fromPath === 'string' && fromPath.trim()) {
-    console.log('🏠 [ROOT_REDIRECT] 원래 페이지로 리다이렉트:', fromPath);
     return <Navigate to={fromPath} replace />;
   }
 
   // 인증된 사용자는 홈으로, 미인증 사용자는 온보딩으로
   const redirectTo = isAuthenticated && user ? '/home' : '/onboarding';
-
-  console.log('🏠 [ROOT_REDIRECT] 최종 리다이렉트:', {
-    redirectTo,
-    reason: isAuthenticated && user ? 'authenticated' : 'not_authenticated',
-  });
 
   return <Navigate to={redirectTo} replace />;
 };

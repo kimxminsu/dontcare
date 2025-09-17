@@ -23,28 +23,13 @@ export const ProtectedRoute = ({ children, redirectTo = '/onboarding' }: Protect
   const { isAuthenticated, user } = useAuthStore();
   const location = useLocation();
 
-  console.log('🛡️ [PROTECTED_ROUTE] 렌더링:', {
-    isAuthenticated,
-    hasUser: !!user,
-    userEmail: user?.email,
-    currentPath: location.pathname,
-    redirectTo,
-  });
-
   useEffect(() => {
     if (!isAuthenticated && !user) {
-      console.log('🛡️ [PROTECTED_ROUTE] 완전 미인증 상태, 리다이렉트:', redirectTo);
     }
   }, [isAuthenticated, user, redirectTo]);
 
   // 완전 미인증 상태 (토큰도 없고 사용자도 없음)
   if (!isAuthenticated && !user) {
-    console.log('🛡️ [PROTECTED_ROUTE] 리다이렉트 실행:', {
-      reason: 'not_authenticated',
-      redirectTo,
-      from: location.pathname + location.search + location.hash,
-    });
-
     return (
       <Navigate
         to={redirectTo}
@@ -59,7 +44,6 @@ export const ProtectedRoute = ({ children, redirectTo = '/onboarding' }: Protect
 
   // 토큰은 있지만 사용자 정보가 아직 로딩 중인 경우 (타이밍 이슈 해결)
   if (isAuthenticated && !user) {
-    console.log('🛡️ [PROTECTED_ROUTE] 사용자 정보 로딩 중, 대기...');
     return <HydrateFallback />;
   }
 

@@ -22,33 +22,22 @@ export const useTokenRefresh = () => {
    * 토큰 갱신 수행
    */
   const refreshToken = useCallback(async () => {
-    console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 시도:', {
-      isAuthenticated,
-      isRefreshing: isRefreshingRef.current,
-    });
-
     if (!isAuthenticated || isRefreshingRef.current) {
-      console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 스킵 (인증되지 않음 또는 이미 갱신 중)');
       return;
     }
 
     isRefreshingRef.current = true;
-    console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 시작');
 
     try {
       await tokenManager.refreshAccessToken();
-      console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 성공');
       // 새로운 토큰을 기반으로 재스케줄링
       setupRefreshTimerRef.current?.();
-      console.log('🔄 [TOKEN_REFRESH] 다음 갱신 타이머 설정');
     } catch (error) {
       console.error('🔄 [TOKEN_REFRESH] 토큰 갱신 실패:', error);
       // 토큰 갱신 실패 시 토큰만 정리, 리다이렉트는 ProtectedRoute에서 담당
       tokenManager.clearTokens();
-      console.log('🔄 [TOKEN_REFRESH] 토큰 정리 완료');
     } finally {
       isRefreshingRef.current = false;
-      console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 완료');
     }
   }, [isAuthenticated]);
 
@@ -120,17 +109,8 @@ export const useTokenRefresh = () => {
     const hasAuthStateChanged = lastAuthStateRef.current !== isAuthenticated;
     lastAuthStateRef.current = isAuthenticated;
 
-    if (hasAuthStateChanged) {
-      const currentAccessToken = useAuthStore.getState().getAccessToken();
-      console.log('🔄 [TOKEN_REFRESH] useEffect 실행:', {
-        isAuthenticated,
-        hasAccessToken: !!currentAccessToken,
-      });
-    }
-
     if (!isAuthenticated) {
       if (hasAuthStateChanged) {
-        console.log('🔄 [TOKEN_REFRESH] 인증되지 않음, 타이머 정리');
       }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
@@ -142,18 +122,15 @@ export const useTokenRefresh = () => {
 
     // 충분한 지연 후 타이머 설정 (useAuthInitialization과의 경합 방지)
     if (hasAuthStateChanged) {
-      console.log('🔄 [TOKEN_REFRESH] 500ms 후 타이머 설정 예약');
     }
     const initDelay = setTimeout(() => {
       if (hasAuthStateChanged) {
-        console.log('🔄 [TOKEN_REFRESH] 타이머 설정 시작');
       }
       setupRefreshTimer();
     }, 500);
 
     return () => {
       if (hasAuthStateChanged) {
-        console.log('🔄 [TOKEN_REFRESH] useEffect cleanup');
       }
       clearTimeout(initDelay);
       if (timerRef.current) {

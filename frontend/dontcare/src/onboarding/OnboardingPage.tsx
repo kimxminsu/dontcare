@@ -14,11 +14,6 @@ export function OnboardingPage() {
   // 인증된 사용자는 홈페이지로 리다이렉트
   useEffect(() => {
     if (isAuthenticated && user) {
-      console.log('🎯 [ONBOARDING] 인증된 사용자 감지, 홈으로 리다이렉트:', {
-        isAuthenticated,
-        hasUser: !!user,
-        userEmail: user?.email,
-      });
       navigate('/home', { replace: true });
     }
   }, [isAuthenticated, user, navigate]);

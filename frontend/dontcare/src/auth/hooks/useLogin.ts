@@ -22,25 +22,12 @@ export const useLogin = () => {
     retry: false,
     mutationFn: loginApi,
     onSuccess: (data) => {
-      console.log('🔐 [LOGIN] 로그인 성공:', {
-        hasAccessToken: !!data.access,
-        hasRefreshToken: !!data.refresh,
-        refreshTokenValue: data.refresh, // API 가이드에 따르면 빈 값 (httpOnly 쿠키에 저장)
-        hasUser: !!data.user,
-        userEmail: data.user?.email,
-        tokenLength: data.access?.length || 0,
-        cookies: document.cookie, // 쿠키 상태 확인
-      });
-
       // API 가이드: refresh token은 httpOnly 쿠키에 자동 저장됨 (응답에서는 빈 값)
       // 로그인 응답에 이미 user 정보가 포함되어 있음
       // 메모리 기반 스토어에 저장 (localStorage 사용 안함)
       setAuth(data, data.user);
 
-      console.log('🔐 [LOGIN] AuthStore에 토큰 저장 완료 (refresh token은 httpOnly 쿠키에 저장됨)');
-
       // 홈페이지로 리다이렉트
-      console.log('🔐 [LOGIN] 홈페이지로 리다이렉트 시작');
       navigate('/home');
     },
     onError: () => {
