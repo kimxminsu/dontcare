@@ -16,6 +16,7 @@ export const useTokenRefresh = () => {
   const refreshTokenRef = useRef<(() => Promise<void>) | null>(null);
   const setupRefreshTimerRef = useRef<(() => void) | null>(null);
   const isRefreshingRef = useRef<boolean>(false);
+  const lastAuthStateRef = useRef<boolean | null>(null);
 
   /**
    * 토큰 갱신 수행
@@ -115,14 +116,22 @@ export const useTokenRefresh = () => {
   setupRefreshTimerRef.current = setupRefreshTimer;
 
   useEffect(() => {
-    const currentAccessToken = useAuthStore.getState().getAccessToken();
-    console.log('🔄 [TOKEN_REFRESH] useEffect 실행:', {
-      isAuthenticated,
-      hasAccessToken: !!currentAccessToken,
-    });
+    // 중복 실행 방지: 인증 상태가 실제로 변경된 경우에만 로그 출력
+    const hasAuthStateChanged = lastAuthStateRef.current !== isAuthenticated;
+    lastAuthStateRef.current = isAuthenticated;
+
+    if (hasAuthStateChanged) {
+      const currentAccessToken = useAuthStore.getState().getAccessToken();
+      console.log('🔄 [TOKEN_REFRESH] useEffect 실행:', {
+        isAuthenticated,
+        hasAccessToken: !!currentAccessToken,
+      });
+    }
 
     if (!isAuthenticated) {
-      console.log('🔄 [TOKEN_REFRESH] 인증되지 않음, 타이머 정리');
+      if (hasAuthStateChanged) {
+        console.log('🔄 [TOKEN_REFRESH] 인증되지 않음, 타이머 정리');
+      }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -132,14 +141,20 @@ export const useTokenRefresh = () => {
     }
 
     // 충분한 지연 후 타이머 설정 (useAuthInitialization과의 경합 방지)
-    console.log('🔄 [TOKEN_REFRESH] 500ms 후 타이머 설정 예약');
+    if (hasAuthStateChanged) {
+      console.log('🔄 [TOKEN_REFRESH] 500ms 후 타이머 설정 예약');
+    }
     const initDelay = setTimeout(() => {
-      console.log('🔄 [TOKEN_REFRESH] 타이머 설정 시작');
+      if (hasAuthStateChanged) {
+        console.log('🔄 [TOKEN_REFRESH] 타이머 설정 시작');
+      }
       setupRefreshTimer();
     }, 500);
 
     return () => {
-      console.log('🔄 [TOKEN_REFRESH] useEffect cleanup');
+      if (hasAuthStateChanged) {
+        console.log('🔄 [TOKEN_REFRESH] useEffect cleanup');
+      }
       clearTimeout(initDelay);
       if (timerRef.current) {
         clearTimeout(timerRef.current);

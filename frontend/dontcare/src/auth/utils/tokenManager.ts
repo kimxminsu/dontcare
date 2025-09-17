@@ -20,6 +20,7 @@ interface TokenRefreshOptions {
 class TokenManager {
   private static instance: TokenManager;
   private refreshPromise: Promise<string> | null = null;
+  private isClearing = false;
 
   private constructor() {}
 
@@ -187,9 +188,19 @@ class TokenManager {
    * 토큰 정리
    */
   clearTokens(): void {
+    if (this.isClearing) {
+      return; // 이미 정리 중이면 중복 실행 방지
+    }
+
+    this.isClearing = true;
     console.log('🔑 [TOKEN_MANAGER] 토큰 정리 시작');
     useAuthStore.getState().clearAuth();
     console.log('🔑 [TOKEN_MANAGER] 토큰 정리 완료');
+
+    // 정리 완료 후 플래그 리셋 (다음 정리를 위해)
+    setTimeout(() => {
+      this.isClearing = false;
+    }, 100);
   }
 
   /**
