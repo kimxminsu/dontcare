@@ -11,7 +11,7 @@ from django.core.exceptions import ValidationError
 from django.contrib.auth.password_validation import validate_password
 from rest_framework_simplejwt.serializers import TokenObtainPairSerializer
 from .redis_otp import RedisOTPManager
-from .utils import validate_email_format, validate_email_deliverability
+from .utils import validate_email_format, validate_email_comprehensive
 from typing import Any, Dict
 
 logger = logging.getLogger(__name__)
@@ -207,7 +207,7 @@ class EmailCheckAndOTPRequestSerializer(serializers.Serializer):
         validate_email_format(value)
 
         # 2. 실제 이메일 주소 존재 검증
-        normalized_email = validate_email_deliverability(value)
+        normalized_email = validate_email_comprehensive(value)
 
         # 3. 이메일 중복 검증
         if User.objects.filter(email=normalized_email).exists():
