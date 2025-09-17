@@ -106,7 +106,7 @@ class SignupEmailCheckAndOTPRequestView(generics.CreateAPIView):
                 subject="회원가입 인증번호",
                 message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
                 from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-                recipient_list=[otp_obj.email],
+                recipient_list=[email],
             )
             logger.info(f"OTP email sent successfully to: {email}")
         except Exception as e:
@@ -146,7 +146,7 @@ class PasswordResetEmailOTPRequestView(generics.CreateAPIView):
                 subject="비밀번호 재설정 인증번호",
                 message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
                 from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-                recipient_list=[otp_obj.email],
+                recipient_list=[email],
             )
             logger.info(f"Password reset OTP email sent successfully to: {email}")
         except Exception as e:
