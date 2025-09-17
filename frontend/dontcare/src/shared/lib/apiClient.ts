@@ -78,9 +78,9 @@ const RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504] as const;
  * 로깅 유틸리티
  */
 const logger = {
-  info: (message: string, data?: unknown) => {
-    if (import.meta.env.DEV) {
-    }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  info: (_message: string, _data?: unknown) => {
+    // Console logs removed for production
   },
   error: (message: string, error?: unknown) => {
     if (import.meta.env.DEV) {
