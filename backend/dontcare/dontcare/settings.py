@@ -218,6 +218,7 @@ REST_AUTH = {
         "password1": {"required": True, "write_only": True},
         "password2": {"required": True, "write_only": True},
     },
+    "OLD_PASSWORD_FIELD_ENABLED": True,  # 비밀번호 변경 시 현재 비밀번호 검증 활성화
 }
 
 
