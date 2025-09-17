@@ -445,6 +445,55 @@ class CombinedPasswordChangeSerializer(serializers.Serializer):
 
 
 # ─────────────────────────────────────────────────────────────────────────────
+# 사용자 정보 수정 (현재 비밀번호 검증 포함)
+# ─────────────────────────────────────────────────────────────────────────────
+
+from dj_rest_auth.serializers import UserDetailsSerializer
+
+
+class CustomUserDetailsSerializer(UserDetailsSerializer):
+    """
+    사용자 정보 수정을 위한 커스텀 Serializer
+    - 현재 비밀번호 검증 추가
+    - 보안 강화된 사용자 정보 수정
+    """
+    
+    current_password = serializers.CharField(write_only=True, required=False)
+    
+    class Meta(UserDetailsSerializer.Meta):
+        fields = UserDetailsSerializer.Meta.fields + ('name',)
+        read_only_fields = ('pk', 'email')
+    
+    def validate_current_password(self, value):
+        """현재 비밀번호 검증"""
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("현재 비밀번호가 올바르지 않습니다.")
+        return value
+    
+    def validate(self, data):
+        """전체 데이터 검증"""
+        # 현재 비밀번호가 제공된 경우에만 검증
+        if 'current_password' in data and data['current_password']:
+            # current_password 필드의 개별 검증이 실행됨
+            pass
+        
+        return data
+    
+    def update(self, instance, validated_data):
+        """사용자 정보 업데이트"""
+        # current_password는 검증용이므로 제거
+        validated_data.pop('current_password', None)
+        
+        # 사용자 정보 업데이트
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        
+        instance.save()
+        return instance
+
+
+# ─────────────────────────────────────────────────────────────────────────────
 # 회원 탈퇴 기능
 # ─────────────────────────────────────────────────────────────────────────────
 

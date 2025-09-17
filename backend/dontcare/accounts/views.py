@@ -16,6 +16,8 @@ from .serializers import (
     PasswordResetWithOTPSerializer,
     # 통합 API용
     CombinedPasswordChangeSerializer,
+    # 사용자 정보 수정용
+    CustomUserDetailsSerializer,
     # 회원 탈퇴용
     AccountDeleteSerializer,
 )
@@ -180,6 +182,65 @@ class CombinedPasswordChangeView(generics.UpdateAPIView):
             {"detail": "현재 비밀번호 검증 완료 후 비밀번호가 성공적으로 변경되었습니다."}, 
             status=status.HTTP_200_OK
         )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 사용자 정보 수정 (현재 비밀번호 검증 포함)
+# ─────────────────────────────────────────────────────────────────────────────
+
+class CustomUserDetailsView(generics.RetrieveUpdateAPIView):
+    """
+    GET, PUT, PATCH /auth/user/
+    - 현재 비밀번호 검증이 포함된 사용자 정보 조회/수정
+    - 보안 강화된 사용자 정보 관리
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = CustomUserDetailsSerializer
+    
+    def get_object(self):
+        return self.request.user
+    
+    def get(self, request, *args, **kwargs):
+        """사용자 정보 조회"""
+        serializer = self.get_serializer(self.get_object())
+        return Response(serializer.data)
+    
+    def put(self, request, *args, **kwargs):
+        """사용자 정보 전체 수정 (현재 비밀번호 검증 필요)"""
+        if 'current_password' not in request.data or not request.data['current_password']:
+            return Response(
+                {"current_password": ["현재 비밀번호를 입력해주세요."]}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        serializer = self.get_serializer(
+            self.get_object(), 
+            data=request.data, 
+            context={'request': request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        
+        return Response(serializer.data)
+    
+    def patch(self, request, *args, **kwargs):
+        """사용자 정보 부분 수정 (현재 비밀번호 검증 필요)"""
+        if 'current_password' not in request.data or not request.data['current_password']:
+            return Response(
+                {"current_password": ["현재 비밀번호를 입력해주세요."]}, 
+                status=status.HTTP_400_BAD_REQUEST
+            )
+        
+        serializer = self.get_serializer(
+            self.get_object(), 
+            data=request.data, 
+            partial=True,
+            context={'request': request}
+        )
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        
+        return Response(serializer.data)
 
 
 # ─────────────────────────────────────────────────────────────────────────────
