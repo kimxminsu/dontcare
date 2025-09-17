@@ -20,7 +20,10 @@ function createLazyRoute(
     async lazy() {
       const module = await lazyImport();
       const Component = Object.values(module)[0]; // 첫 번째 export된 컴포넌트 사용
-      return { Component: Component || null };
+      if (!Component) {
+        throw new Error('No component found in module for index route');
+      }
+      return { Component };
     },
   };
 }
