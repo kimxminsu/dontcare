@@ -15,24 +15,39 @@ export const useTokenRefresh = () => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const refreshTokenRef = useRef<(() => Promise<void>) | null>(null);
   const setupRefreshTimerRef = useRef<(() => void) | null>(null);
+  const isRefreshingRef = useRef<boolean>(false);
 
   /**
    * 토큰 갱신 수행
    */
   const refreshToken = useCallback(async () => {
-    if (!isAuthenticated) {
+    console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 시도:', {
+      isAuthenticated,
+      isRefreshing: isRefreshingRef.current,
+    });
+
+    if (!isAuthenticated || isRefreshingRef.current) {
+      console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 스킵 (인증되지 않음 또는 이미 갱신 중)');
       return;
     }
 
+    isRefreshingRef.current = true;
+    console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 시작');
+
     try {
       await tokenManager.refreshAccessToken();
+      console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 성공');
       // 새로운 토큰을 기반으로 재스케줄링
       setupRefreshTimerRef.current?.();
+      console.log('🔄 [TOKEN_REFRESH] 다음 갱신 타이머 설정');
     } catch (error) {
-      console.error('Token refresh failed:', error);
-      // 토큰 갱신 실패 시 로그아웃 처리
+      console.error('🔄 [TOKEN_REFRESH] 토큰 갱신 실패:', error);
+      // 토큰 갱신 실패 시 토큰만 정리, 리다이렉트는 ProtectedRoute에서 담당
       tokenManager.clearTokens();
-      window.location.href = '/login';
+      console.log('🔄 [TOKEN_REFRESH] 토큰 정리 완료');
+    } finally {
+      isRefreshingRef.current = false;
+      console.log('🔄 [TOKEN_REFRESH] 토큰 갱신 완료');
     }
   }, [isAuthenticated]);
 
@@ -100,21 +115,37 @@ export const useTokenRefresh = () => {
   setupRefreshTimerRef.current = setupRefreshTimer;
 
   useEffect(() => {
+    console.log('🔄 [TOKEN_REFRESH] useEffect 실행:', {
+      isAuthenticated,
+      hasAccessToken: !!getAccessToken(),
+    });
+
     if (!isAuthenticated) {
+      console.log('🔄 [TOKEN_REFRESH] 인증되지 않음, 타이머 정리');
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+      isRefreshingRef.current = false; // 인증 해제 시 갱신 상태 리셋
       return;
     }
-    setupRefreshTimer();
+
+    // 충분한 지연 후 타이머 설정 (useAuthInitialization과의 경합 방지)
+    console.log('🔄 [TOKEN_REFRESH] 500ms 후 타이머 설정 예약');
+    const initDelay = setTimeout(() => {
+      console.log('🔄 [TOKEN_REFRESH] 타이머 설정 시작');
+      setupRefreshTimer();
+    }, 500);
+
     return () => {
+      console.log('🔄 [TOKEN_REFRESH] useEffect cleanup');
+      clearTimeout(initDelay);
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
     };
-  }, [isAuthenticated, setupRefreshTimer]);
+  }, [isAuthenticated, setupRefreshTimer, getAccessToken]);
 
   /**
    * 페이지 가시성 변경 시 토큰 상태 확인

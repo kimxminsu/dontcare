@@ -138,6 +138,7 @@ const executeWithRetry = async <T>(requestFn: () => Promise<T>, retryCount = 0):
 export const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,
+  withCredentials: true, // httpOnly 쿠키 포함을 위해 추가
   headers: {
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -150,7 +151,12 @@ export const axiosInstance: AxiosInstance = axios.create({
 axiosInstance.interceptors.request.use(
   async (config: CustomAxiosRequestConfig) => {
     // 인증이 필요한 엔드포인트인지 확인
-    const authEndpoints = ['/auth/login/', '/auth/signup/', '/auth/password/reset/'];
+    const authEndpoints = [
+      '/auth/login/',
+      '/auth/signup/',
+      '/auth/password/reset/',
+      '/auth/token/refresh/',
+    ];
     const isAuthEndpoint = authEndpoints.some((endpoint) => config.url?.includes(endpoint));
 
     // 인증 엔드포인트가 아닌 경우에만 토큰 추가
@@ -220,15 +226,10 @@ axiosInstance.interceptors.response.use(
       url: error.config?.url,
     });
 
-    // 401 에러 처리 - 토큰 정리 및 로그인 페이지 리다이렉트
+    // 401 에러 처리 - 토큰 정리만 수행, 리다이렉트는 ProtectedRoute에서 담당
     if (error.response?.status === 401) {
       clearTokens();
-      logger.warn('Authentication failed, redirecting to login');
-
-      // 현재 페이지가 로그인 페이지가 아닌 경우에만 리다이렉트
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
-      }
+      logger.warn('Authentication failed, tokens cleared');
     }
 
     // 403 에러 처리 - 권한 없음

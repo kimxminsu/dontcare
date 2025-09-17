@@ -18,7 +18,9 @@ if (!global.IntersectionObserver) {
     disconnect() {}
     observe() {}
     unobserve() {}
-    takeRecords(): IntersectionObserverEntry[] { return []; }
+    takeRecords(): IntersectionObserverEntry[] {
+      return [];
+    }
   } as unknown as typeof IntersectionObserver;
 }
 

@@ -14,7 +14,7 @@ interface UseLogoutReturn {
 
 export function useLogout(): UseLogoutReturn {
   const navigate = useNavigate();
-  const { getRefreshToken } = useAuthStore();
+  const { getRefreshToken, clearAuth } = useAuthStore();
 
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<ApiRequestStatus>('idle');
@@ -25,6 +25,7 @@ export function useLogout(): UseLogoutReturn {
 
     if (!refreshToken) {
       // refresh 토큰이 없으면 로컬에서만 로그아웃 처리
+      clearAuth();
       clearTokens();
       navigate('/login');
       return;
@@ -39,6 +40,7 @@ export function useLogout(): UseLogoutReturn {
       await logoutApi({ refresh: refreshToken });
 
       // 성공 시 메모리에서 토큰 정리
+      clearAuth();
       clearTokens();
       setStatus('success');
 
@@ -50,6 +52,7 @@ export function useLogout(): UseLogoutReturn {
       setStatus('error');
 
       // 에러가 발생해도 로컬에서는 로그아웃 처리
+      clearAuth();
       clearTokens();
       navigate('/login');
     } finally {
