@@ -115,9 +115,10 @@ export const useTokenRefresh = () => {
   setupRefreshTimerRef.current = setupRefreshTimer;
 
   useEffect(() => {
+    const currentAccessToken = useAuthStore.getState().getAccessToken();
     console.log('🔄 [TOKEN_REFRESH] useEffect 실행:', {
       isAuthenticated,
-      hasAccessToken: !!getAccessToken(),
+      hasAccessToken: !!currentAccessToken,
     });
 
     if (!isAuthenticated) {
@@ -145,7 +146,7 @@ export const useTokenRefresh = () => {
         timerRef.current = null;
       }
     };
-  }, [isAuthenticated, setupRefreshTimer, getAccessToken]);
+  }, [isAuthenticated, setupRefreshTimer]);
 
   /**
    * 페이지 가시성 변경 시 토큰 상태 확인
@@ -154,7 +155,7 @@ export const useTokenRefresh = () => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible' && isAuthenticated) {
         // 페이지가 다시 보이게 되었을 때 토큰 유효성 확인
-        const accessToken = getAccessToken();
+        const accessToken = useAuthStore.getState().getAccessToken();
         if (!accessToken) return;
         if (!tokenManager.isTokenValid()) {
           refreshTokenRef.current?.();
@@ -169,7 +170,7 @@ export const useTokenRefresh = () => {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isAuthenticated, getAccessToken]);
+  }, [isAuthenticated]);
 
   return {
     refreshToken,

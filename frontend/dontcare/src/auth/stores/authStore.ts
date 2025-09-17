@@ -82,19 +82,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   getAccessToken: () => {
     const token = get().accessToken;
-    console.log('🏪 [AUTH_STORE] Access Token 조회:', {
-      hasToken: !!token,
-      tokenLength: token?.length || 0,
-    });
     return token;
   },
 
   getRefreshToken: () => {
     const token = get().refreshToken;
-    console.log('🏪 [AUTH_STORE] Refresh Token 조회:', {
-      hasToken: !!token,
-      tokenLength: token?.length || 0,
-    });
     return token;
   },
 }));

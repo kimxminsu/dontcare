@@ -21,42 +21,49 @@ export function useLogout(): UseLogoutReturn {
   const [error, setError] = useState<string | null>(null);
 
   const logout = async (): Promise<void> => {
-    const refreshToken = getRefreshToken();
+    console.log('🚪 [LOGOUT] 로그아웃 시작');
 
-    if (!refreshToken) {
-      // refresh 토큰이 없으면 로컬에서만 로그아웃 처리
-      clearAuth();
-      clearTokens();
-      navigate('/login');
-      return;
-    }
+    const refreshToken = getRefreshToken();
+    console.log('🚪 [LOGOUT] Refresh Token 상태:', {
+      hasRefreshToken: !!refreshToken,
+      tokenLength: refreshToken?.length || 0,
+    });
 
     setIsLoading(true);
     setStatus('loading');
     setError(null);
 
     try {
-      // 서버에 로그아웃 요청
-      await logoutApi({ refresh: refreshToken });
+      console.log('🚪 [LOGOUT] 서버 로그아웃 API 호출 시작');
+      // httpOnly 쿠키 환경에서는 refresh token이 메모리에 없어도 서버에 로그아웃 요청
+      // 서버에서 쿠키에서 refresh token을 읽어서 처리함
+      const response = await logoutApi({ refresh: refreshToken || '' });
+      console.log('🚪 [LOGOUT] 서버 로그아웃 API 응답:', response);
 
       // 성공 시 메모리에서 토큰 정리
+      console.log('🚪 [LOGOUT] 로컬 토큰 정리 시작');
       clearAuth();
       clearTokens();
       setStatus('success');
+      console.log('🚪 [LOGOUT] 로컬 토큰 정리 완료');
 
       // 로그인 페이지로 리다이렉트
+      console.log('🚪 [LOGOUT] /login으로 리다이렉트');
       navigate('/login');
     } catch (err) {
+      console.error('🚪 [LOGOUT] 서버 로그아웃 API 실패:', err);
       const errorMessage = err instanceof Error ? err.message : '로그아웃 중 오류가 발생했습니다.';
       setError(errorMessage);
       setStatus('error');
 
       // 에러가 발생해도 로컬에서는 로그아웃 처리
+      console.log('🚪 [LOGOUT] API 실패했지만 로컬 로그아웃 수행');
       clearAuth();
       clearTokens();
       navigate('/login');
     } finally {
       setIsLoading(false);
+      console.log('🚪 [LOGOUT] 로그아웃 과정 완료');
     }
   };
 
