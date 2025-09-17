@@ -23,6 +23,9 @@ from .serializers import (
     CombinedPasswordChangeSerializer,
     # 회원 탈퇴용
     AccountDeleteSerializer,
+    # 사용자 프로필 및 로그아웃
+    UserProfileSerializer,
+    LogoutSerializer,
 )
 
 
@@ -332,3 +335,59 @@ class AccountDeleteView(generics.DestroyAPIView):
             "detail": "회원 탈퇴가 완료되었습니다. 그동안 이용해 주셔서 감사합니다."
         }, status=status.HTTP_200_OK)
 
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 사용자 정보 조회
+# ─────────────────────────────────────────────────────────────────────────────
+
+from rest_framework.decorators import api_view, permission_classes
+from drf_spectacular.utils import extend_schema
+
+@extend_schema(tags=['User'])
+@api_view(['GET'])
+@permission_classes([permissions.IsAuthenticated])
+def get_user_profile(request):
+    """
+    로그인한 사용자의 회원정보 조회 API
+    GET /auth/profile/
+    """
+    serializer = UserProfileSerializer(request.user)
+    
+    return Response({
+        'success': True,
+        'message': '사용자 정보를 성공적으로 조회했습니다.',
+        'data': serializer.data
+    }, status=status.HTTP_200_OK)
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# 로그아웃: JWT 토큰 블랙리스트 처리
+# ─────────────────────────────────────────────────────────────────────────────
+
+class CustomLogoutView(generics.CreateAPIView):
+    """
+    POST /auth/logout/
+    body: { "refresh": "refresh_token_here" }
+    - refresh 토큰을 블랙리스트에 추가하여 로그아웃 처리
+    """
+    permission_classes = [permissions.IsAuthenticated]
+    serializer_class = LogoutSerializer
+
+    def create(self, request, *args, **kwargs):
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        
+        try:
+            refresh_token = serializer.validated_data["refresh"]
+            token = RefreshToken(refresh_token)
+            token.blacklist()
+            return Response({
+                'success': True,
+                'message': '로그아웃이 성공적으로 처리되었습니다.'
+            }, status=status.HTTP_200_OK)
+        except Exception as e:
+            return Response({
+                'success': False,
+                'message': '로그아웃 처리 중 오류가 발생했습니다.',
+                'error': str(e)
+            }, status=status.HTTP_400_BAD_REQUEST)

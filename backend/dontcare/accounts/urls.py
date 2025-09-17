@@ -18,9 +18,16 @@ from .views import (
     CombinedPasswordChangeView,
     # 회원 탈퇴
     AccountDeleteView,
+    # 사용자 정보 조회
+    get_user_profile,
+    # 로그아웃
+    CustomLogoutView,
 )
 
 urlpatterns = [
+    # ── 커스텀 로그아웃 (JWT 블랙리스트 처리) ──────────────────────────────────
+    path('logout/', CustomLogoutView.as_view(), name='custom_logout'),
+    
     # dj-rest-auth 기본 인증 세트 (로그인/로그아웃/비번 재설정 기본엔드포인트 등)
     # 필요 없으면 주석 처리해도 됨. (우리는 OTP 기반 재설정도 별도로 제공)
     path('', include('dj_rest_auth.urls')),
@@ -52,5 +59,8 @@ urlpatterns = [
 
     # ── 회원 탈퇴 ─────────────────────────────────────────────
     path('delete/', AccountDeleteView.as_view(), name='account_delete'),
+    
+    # ── 사용자 정보 조회 ────────────────────────────────────────
+    path('profile/', get_user_profile, name='user_profile'),
 ]
 

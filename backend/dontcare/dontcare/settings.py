@@ -44,6 +44,7 @@ INSTALLED_APPS = [
 
     # 로컬 앱
     'accounts',
+    'portfolio',
 
     # REST 프레임워크 및 JWT
     'rest_framework',
@@ -54,6 +55,9 @@ INSTALLED_APPS = [
     'allauth',
     'allauth.account',
     'allauth.socialaccount',
+    
+    # API Documentation
+    'drf_spectacular',
 
     # 기본 contrib
     'django.contrib.contenttypes',
@@ -188,6 +192,7 @@ REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': (
         'rest_framework_simplejwt.authentication.JWTAuthentication',
     ),
+    'DEFAULT_SCHEMA_CLASS': 'drf_spectacular.openapi.AutoSchema',
 }
 
 SIMPLE_JWT = {
@@ -251,4 +256,25 @@ CSRF_COOKIE_SECURE = env.bool('CSRF_COOKIE_SECURE')
 
 # 세션 쿠키(로그인 세션은 안 쓰더라도, 일관성 있게 보안 옵션 설정)
 SESSION_COOKIE_SECURE = env.bool('SESSION_COOKIE_SECURE')
+
+
+# ═══════════════════════════════════════════════════════════════════════════════════
+# API Documentation - drf-spectacular
+# ═══════════════════════════════════════════════════════════════════════════════════
+
+SPECTACULAR_SETTINGS = {
+    'TITLE': 'DontCare API',
+    'DESCRIPTION': '포트폴리오 관리 및 사용자 인증 API',
+    'VERSION': '1.0.0',
+    'SERVE_INCLUDE_SCHEMA': False,
+    # JWT 인증 스키마 추가
+    'COMPONENT_SPLIT_REQUEST': True,
+    'SWAGGER_UI_SETTINGS': {
+        'deepLinking': True,
+        'persistAuthorization': True,
+        'displayOperationId': True,
+    },
+    'SWAGGER_UI_DIST': 'https://cdn.jsdelivr.net/npm/swagger-ui-dist@latest',
+    'SCHEMA_PATH_PREFIX': '/api/',
+}
 SESSION_COOKIE_HTTPONLY = env.bool('SESSION_COOKIE_HTTPONLY')

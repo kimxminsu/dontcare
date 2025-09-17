@@ -610,3 +610,30 @@ class AccountDeleteSerializer(serializers.Serializer):
         # user.save()
         
         return user
+
+
+class UserProfileSerializer(serializers.ModelSerializer):
+    """
+    사용자 프로필 조회용 시리얼라이저
+    """
+    class Meta:
+        model = User
+        fields = ['id', 'email', 'name', 'date_joined', 'last_login']
+        read_only_fields = ['id', 'email', 'date_joined', 'last_login']
+
+
+class LogoutSerializer(serializers.Serializer):
+    """
+    로그아웃용 시리얼라이저
+    refresh 토큰을 받아서 블랙리스트에 추가
+    """
+    refresh = serializers.CharField(
+        required=True,
+        help_text="로그아웃할 refresh 토큰"
+    )
+    
+    def validate_refresh(self, value):
+        """refresh 토큰 형식 검증"""
+        if not value:
+            raise serializers.ValidationError("refresh 토큰이 필요합니다.")
+        return value
