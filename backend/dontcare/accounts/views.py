@@ -2,7 +2,9 @@ from rest_framework import generics, status, permissions
 from rest_framework.response import Response
 from django.core.mail import send_mail
 from django.conf import settings
-from rest_framework_simplejwt.tokens import RefreshToken
+from django_ratelimit.decorators import ratelimit
+from django.utils.decorators import method_decorator
+import logging
 
 from .serializers import (
     # 회원가입용
@@ -30,20 +32,28 @@ from .serializers import (
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
+logger = logging.getLogger(__name__)
 
+@method_decorator(ratelimit(key='ip', rate='10/m', method='POST'), name='create')
 class SignupEmailOTPVerifyView(generics.CreateAPIView):
     """
     POST /auth/signup/otp/verify/
     body: { "email": "...", "code": "123456" }
     - 코드 일치 시 verified=True 설정
+    - Rate limiting: IP당 10회/분
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = SignupEmailOTPVerifySerializer
 
     def create(self, request, *args, **kwargs):
+        email = request.data.get('email', 'Unknown')
+        logger.info(f"OTP verification attempt for email: {email}, IP: {request.META.get('REMOTE_ADDR', 'Unknown')}")
+        
         s = self.get_serializer(data=request.data)
         s.is_valid(raise_exception=True)
         s.save()
+        
+        logger.info(f"OTP verification successful for email: {email}")
         return Response({"detail": "이메일 인증이 완료되었습니다."}, status=status.HTTP_200_OK)
 
 
@@ -57,10 +67,14 @@ class SignupEmailOTPCompleteView(generics.CreateAPIView):
     serializer_class = RegistrationCompleteWithOTPSerializer
 
     def create(self, request, *args, **kwargs):
+        email = request.data.get('email', 'Unknown')
+        logger.info(f"Signup completion attempt for email: {email}, IP: {request.META.get('REMOTE_ADDR', 'Unknown')}")
+        
         s = self.get_serializer(data=request.data)
         s.is_valid(raise_exception=True)
         user = s.save()
 
+        logger.info(f"Signup completed successfully for email: {email}, User ID: {user.pk}")
         return Response({"detail": "회원가입이 완료되었습니다."}, status=status.HTTP_201_CREATED)
 
 
@@ -68,26 +82,36 @@ class SignupEmailOTPCompleteView(generics.CreateAPIView):
 # 통합 API: 이메일 중복체크 + OTP 발송
 # ─────────────────────────────────────────────────────────────────────────────
 
+@method_decorator(ratelimit(key='ip', rate='5/m', method='POST'), name='create')
 class SignupEmailCheckAndOTPRequestView(generics.CreateAPIView):
     """
     POST /auth/signup/email/check-and-otp/
     body: { "email": "..." }
     - 이메일 형식 검증, 중복 체크, 사용 가능하면 바로 OTP 발송
+    - Rate limiting: IP당 5회/분
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = EmailCheckAndOTPRequestSerializer
 
     def create(self, request, *args, **kwargs):
+        email = request.data.get('email', 'Unknown')
+        logger.info(f"OTP request attempt for email: {email}, IP: {request.META.get('REMOTE_ADDR', 'Unknown')}")
+        
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         otp_obj, code = serializer.save()  # 코드 원문은 이 시점에만 확보
 
-        send_mail(
-            subject="회원가입 인증번호",
-            message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
-            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-            recipient_list=[otp_obj.email],
-        )
+        try:
+            send_mail(
+                subject="회원가입 인증번호",
+                message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+                recipient_list=[otp_obj.email],
+            )
+            logger.info(f"OTP email sent successfully to: {email}")
+        except Exception as e:
+            logger.error(f"Failed to send OTP email to {email}: {str(e)}")
+            raise
 
         return Response({
             "detail": "사용 가능한 이메일입니다. 인증번호가 발송되었습니다."
@@ -98,26 +122,37 @@ class SignupEmailCheckAndOTPRequestView(generics.CreateAPIView):
 # 비밀번호 재설정 OTP: 요청 / 검증 / 비밀번호 변경
 # ─────────────────────────────────────────────────────────────────────────────
 
+@method_decorator(ratelimit(key='ip', rate='5/m', method='POST'), name='create')
 class PasswordResetEmailOTPRequestView(generics.CreateAPIView):
     """
     POST /auth/password/otp/request/
     body: { "email": "..." }
     - 가입된 이메일에 6자리 코드 발송
+    - Rate limiting: IP당 5회/분
     """
     permission_classes = [permissions.AllowAny]
     serializer_class = PasswordResetEmailOTPRequestSerializer
 
     def create(self, request, *args, **kwargs):
+        email = request.data.get('email', 'Unknown')
+        logger.info(f"Password reset OTP request attempt for email: {email}, IP: {request.META.get('REMOTE_ADDR', 'Unknown')}")
+        
         s = self.get_serializer(data=request.data)
         s.is_valid(raise_exception=True)
         otp_obj, code = s.save()
 
-        send_mail(
-            subject="비밀번호 재설정 인증번호",
-            message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
-            from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
-            recipient_list=[otp_obj.email],
-        )
+        try:
+            send_mail(
+                subject="비밀번호 재설정 인증번호",
+                message=f"인증번호: {code}\n(10분 내 입력해 주세요)",
+                from_email=getattr(settings, "DEFAULT_FROM_EMAIL", None),
+                recipient_list=[otp_obj.email],
+            )
+            logger.info(f"Password reset OTP email sent successfully to: {email}")
+        except Exception as e:
+            logger.error(f"Failed to send password reset OTP email to {email}: {str(e)}")
+            raise
+            
         return Response({"detail": "인증번호가 발송되었습니다."}, status=status.HTTP_201_CREATED)
 
 

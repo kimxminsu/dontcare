@@ -61,8 +61,8 @@ class EmailOTP(models.Model):
     purpose = models.CharField(max_length=32, choices=PURPOSE_CHOICES)
     code_hash = models.CharField(max_length=128)
     expires_at = models.DateTimeField()
-    attempts = models.PositiveIntegerField(default=0)
-    verified = models.BooleanField(default=False)
+    attempts = models.PositiveIntegerField(default=0)  # type: ignore
+    verified = models.BooleanField(default=False)  # type: ignore
     created_at = models.DateTimeField(default=timezone.now)
 
     class Meta:
@@ -82,8 +82,19 @@ class EmailOTP(models.Model):
 
     @staticmethod
     def _hash(code: str) -> str:
-        # 필요 시 salt 추가 가능
-        return hashlib.sha256(code.encode("utf-8")).hexdigest()
+        # 보안 강화: salt 추가하여 rainbow table 공격 방지
+        salt = secrets.token_hex(16)  # 32자리 랜덤 salt
+        return hashlib.pbkdf2_hmac('sha256', code.encode('utf-8'), salt.encode('utf-8'), 100000).hex() + ':' + salt
+    
+    @staticmethod
+    def _verify_hash(code: str, stored_hash: str) -> bool:
+        # 저장된 해시에서 salt 분리하여 검증
+        try:
+            hash_part, salt = stored_hash.split(':', 1)
+            computed_hash = hashlib.pbkdf2_hmac('sha256', code.encode('utf-8'), salt.encode('utf-8'), 100000).hex()
+            return computed_hash == hash_part
+        except (ValueError, AttributeError):
+            return False
 
     @classmethod
     def issue(cls, email: str, purpose: str, ttl_minutes: int = 10):
@@ -92,7 +103,7 @@ class EmailOTP(models.Model):
         반환: (obj, plain_code)
         """
         code = f"{secrets.randbelow(1_000_000):06d}"  # 000000~999999
-        obj, _ = cls.objects.update_or_create(
+        obj, _ = cls.objects.update_or_create(  # type: ignore
             email=email,
             purpose=purpose,
             defaults={
