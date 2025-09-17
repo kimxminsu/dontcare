@@ -9,7 +9,7 @@ from google.adk.tools import google_search
 from google.adk.models.lite_llm import LiteLlm
 from google.adk.tools.preload_memory_tool import PreloadMemoryTool
 from google.adk.agents.callback_context import CallbackContext
-from .dart_agent import dart_agent
+from .sub_agents.data_analyst.agent import dart_agent
 import logging
 
 logger = logging.getLogger(__name__)
