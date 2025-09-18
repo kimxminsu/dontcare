@@ -10,7 +10,7 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 import { Mousewheel, Pagination, HashNavigation } from 'swiper/modules';
 import 'swiper/css';
 import 'swiper/css/pagination';
-import './styles/onboarding.css';
+import '@/onboarding/styles/onboarding.css';
 
 export function OnboardingPage() {
   const navigate = useNavigate();
