@@ -12,11 +12,6 @@ import type { ApiError } from '@/auth/types/auth.api.types';
  * - httpOnly 쿠키와 함께 사용하여 보안 강화
  */
 
-interface TokenRefreshOptions {
-  retryCount?: number;
-  maxRetries?: number;
-}
-
 class TokenManager {
   private static instance: TokenManager;
   private refreshPromise: Promise<string> | null = null;
@@ -71,17 +66,15 @@ class TokenManager {
   }
 
   /**
-   * 토큰 갱신 (중복 요청 방지)
+   * 토큰 갱신 (중복 요청 방지, 재시도 없음)
    */
-  async refreshAccessToken(options: TokenRefreshOptions = {}): Promise<string> {
-    const { retryCount = 0, maxRetries = 3 } = options;
-
+  async refreshAccessToken(): Promise<string> {
     // 이미 갱신 중인 경우 동일한 Promise 반환
     if (this.refreshPromise) {
       return this.refreshPromise;
     }
 
-    this.refreshPromise = this._performTokenRefresh(retryCount, maxRetries);
+    this.refreshPromise = this._performTokenRefresh();
 
     try {
       const newToken = await this.refreshPromise;
@@ -92,13 +85,12 @@ class TokenManager {
   }
 
   /**
-   * 실제 토큰 갱신 수행
+   * 실제 토큰 갱신 수행 (재시도 없음)
    * httpOnly 쿠키의 refresh token을 사용하여 새로운 access token 발급
    */
-  private async _performTokenRefresh(retryCount: number, maxRetries: number): Promise<string> {
+  private async _performTokenRefresh(): Promise<string> {
     try {
       // httpOnly 쿠키의 refresh token이 자동으로 전송됨
-
       // API 가이드에 따르면 빈 객체 전달 (서버에서 쿠키 읽어야 함)
       const result = await refreshTokenApi({});
 
@@ -114,41 +106,17 @@ class TokenManager {
       console.error('🔑 [TOKEN_MANAGER] 토큰 갱신 실패:', {
         error: apiError.message,
         status: apiError.status,
-        retryCount,
-        maxRetries,
       });
 
-      // 401 에러인 경우 리프레시 토큰도 만료된 것으로 간주
+      // 401 에러나 네트워크 에러 모두 즉시 실패 처리 (재시도 없음)
       if (apiError.status === 401) {
         this.clearTokens();
         throw new Error('리프레시 토큰이 만료되었습니다. 다시 로그인해주세요.');
       }
 
-      // 재시도 가능한 에러인 경우 재시도
-      if (retryCount < maxRetries && this._isRetryableError(apiError)) {
-        const delayMs = Math.pow(2, retryCount) * 1000;
-        await this._delay(delayMs); // 지수 백오프
-        return this._performTokenRefresh(retryCount + 1, maxRetries);
-      }
-
+      // 네트워크 에러나 기타 에러도 재시도 없이 즉시 실패
       throw error;
     }
-  }
-
-  /**
-   * 재시도 가능한 에러인지 확인
-   */
-  private _isRetryableError(error: unknown): boolean {
-    const status = (error as ApiError)?.status;
-    if (status === undefined || status === 0) return true; // 네트워크/페치 에러
-    return [408, 429, 500, 502, 503, 504].includes(status);
-  }
-
-  /**
-   * 지연 함수
-   */
-  private _delay(ms: number): Promise<void> {
-    return new Promise((resolve) => setTimeout(resolve, ms));
   }
 
   /**

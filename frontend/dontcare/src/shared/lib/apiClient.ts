@@ -45,7 +45,7 @@ interface ApiConfig {
 const API_CONFIG: ApiConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
   timeout: 10000,
-  retryAttempts: 3,
+  retryAttempts: 1, // 재시도 횟수를 1회로 줄임 (과도한 재시도 방지)
   retryDelay: 1000,
 } as const;
 
@@ -252,14 +252,32 @@ axiosInstance.interceptors.response.use(
 );
 
 /**
+ * 인증 관련 엔드포인트인지 확인
+ */
+const isAuthEndpoint = (url: string): boolean => {
+  const authEndpoints = [
+    '/auth/login/',
+    '/auth/signup/',
+    '/auth/password/reset/',
+    '/auth/token/refresh/',
+    '/auth/user/',
+  ];
+  return authEndpoints.some((endpoint) => url.includes(endpoint));
+};
+
+/**
  * 취소 가능한 요청을 위한 유틸리티 함수
  */
 const createCancellableRequest = <T>(
   requestFn: (signal?: AbortSignal) => Promise<T>,
   signal?: AbortSignal,
+  url?: string,
 ): Promise<T> => {
+  // 인증 관련 엔드포인트는 재시도하지 않음
+  const skipRetry = url && isAuthEndpoint(url);
+
   if (!signal) {
-    return executeWithRetry(() => requestFn());
+    return skipRetry ? requestFn() : executeWithRetry(() => requestFn());
   }
 
   return new Promise((resolve, reject) => {
@@ -269,7 +287,11 @@ const createCancellableRequest = <T>(
 
     signal.addEventListener('abort', abortHandler, { once: true });
 
-    executeWithRetry(() => requestFn(signal))
+    const executeRequest = skipRetry
+      ? requestFn(signal)
+      : executeWithRetry(() => requestFn(signal));
+
+    executeRequest
       .then(resolve)
       .catch(reject)
       .finally(() => {
@@ -289,6 +311,7 @@ export const apiClient = {
     createCancellableRequest(
       (signal) => axiosInstance.get<T>(url, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
@@ -298,6 +321,7 @@ export const apiClient = {
     createCancellableRequest(
       (signal) => axiosInstance.post<T>(url, data, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
@@ -307,6 +331,7 @@ export const apiClient = {
     createCancellableRequest(
       (signal) => axiosInstance.put<T>(url, data, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
@@ -316,6 +341,7 @@ export const apiClient = {
     createCancellableRequest(
       (signal) => axiosInstance.patch<T>(url, data, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
@@ -325,6 +351,7 @@ export const apiClient = {
     createCancellableRequest(
       (signal) => axiosInstance.delete<T>(url, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
