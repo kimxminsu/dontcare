@@ -29,7 +29,11 @@ export function MessageList({ messages }: MessageListProps) {
     >
       <ul role="list" className="space-y-3">
         {messages.map((m) => (
-          <li key={m.id} role="listitem" aria-label={m.role === 'user' ? '사용자 메시지' : '에이전트 메시지'}>
+          <li
+            key={m.id}
+            role="listitem"
+            aria-label={m.role === 'user' ? '사용자 메시지' : '에이전트 메시지'}
+          >
             <article
               className={[
                 'rounded-xl border p-3',

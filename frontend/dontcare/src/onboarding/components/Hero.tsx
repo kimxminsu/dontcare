@@ -21,7 +21,10 @@ export function Hero() {
           <h1 className="gradient-text text-glow animate-fadeup text-[clamp(40px,9vw,132px)] font-extrabold leading-[0.95] tracking-tight">
             Don&apos;t Care 돈케어
             <span className="relative mx-auto block h-[2px] w-1/3 overflow-hidden">
-              <span aria-hidden className="absolute inset-y-0 -left-1/3 w-1/3 animate-shine bg-white/60 blur-sm" />
+              <span
+                aria-hidden
+                className="absolute inset-y-0 -left-1/3 w-1/3 animate-shine bg-white/60 blur-sm"
+              />
             </span>
           </h1>
         </div>
@@ -34,7 +37,10 @@ export function Hero() {
         </p>
 
         <div className="mt-10 flex items-center gap-3">
-          <Button asChild className="btn-cta-primary h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg">
+          <Button
+            asChild
+            className="btn-cta-primary h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg"
+          >
             <Link to="/login" aria-label="시작하기">
               시작하기
             </Link>
@@ -51,4 +57,3 @@ export function Hero() {
     </section>
   );
 }
-

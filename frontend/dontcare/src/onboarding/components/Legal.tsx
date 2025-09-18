@@ -47,13 +47,18 @@ export function Legal() {
           <div>
             <div className="text-lg font-semibold tracking-tight text-white">Don&apos;t Care</div>
             <p className="mt-2 max-w-md text-sm leading-relaxed text-white/70">
-              당신의 주식 투자 비서. 에이전트 기반 인사이트와 자동화를 통해 더 빠르고 스마트한 의사결정을 돕습니다.
+              당신의 주식 투자 비서. 에이전트 기반 인사이트와 자동화를 통해 더 빠르고 스마트한
+              의사결정을 돕습니다.
             </p>
           </div>
           <div className="flex gap-4 text-sm text-white/80">
-            <a className="underline-offset-4 hover:text-white hover:underline" href="/login">Login</a>
+            <a className="underline-offset-4 hover:text-white hover:underline" href="/login">
+              Login
+            </a>
             <span className="text-white/30">•</span>
-            <a className="underline-offset-4 hover:text-white hover:underline" href="/signup">Sign up</a>
+            <a className="underline-offset-4 hover:text-white hover:underline" href="/signup">
+              Sign up
+            </a>
           </div>
         </div>
 
@@ -84,11 +89,17 @@ export function Legal() {
         <div className="mt-12 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-white/60 sm:flex-row sm:items-center">
           <p>© 2024 Don&apos;t Care. All rights reserved.</p>
           <div className="flex items-center gap-4">
-            <a className="hover:text-white" href="https://x.com" aria-label="X">X</a>
+            <a className="hover:text-white" href="https://x.com" aria-label="X">
+              X
+            </a>
             <span className="text-white/20">/</span>
-            <a className="hover:text-white" href="https://github.com" aria-label="GitHub">GitHub</a>
+            <a className="hover:text-white" href="https://github.com" aria-label="GitHub">
+              GitHub
+            </a>
             <span className="text-white/20">/</span>
-            <a className="hover:text-white" href="https://discord.gg" aria-label="Discord">Discord</a>
+            <a className="hover:text-white" href="https://discord.gg" aria-label="Discord">
+              Discord
+            </a>
           </div>
         </div>
       </div>

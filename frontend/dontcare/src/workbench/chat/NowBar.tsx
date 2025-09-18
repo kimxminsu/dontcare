@@ -83,7 +83,6 @@ export function NowBar({
           ) : (
             <Progress value={0} />
           )}
-
         </div>
       </div>
     </header>

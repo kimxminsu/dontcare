@@ -120,7 +120,13 @@ async function simulate(msg: SimIn) {
   await Promise.all(
     branches.map(async (b, i) => {
       const id = rid('st');
-      await emitStep(msg.id, { id, role: 'action', agent: b.agent, name: b.name, status: 'running' });
+      await emitStep(msg.id, {
+        id,
+        role: 'action',
+        agent: b.agent,
+        name: b.name,
+        status: 'running',
+      });
       await sleep(rand(600, 1200));
       await emitStep(msg.id, {
         id,
@@ -134,15 +140,39 @@ async function simulate(msg: SimIn) {
 
   // 3) strategy.compose
   const sid = rid('st');
-  await emitStep(msg.id, { id: sid, role: 'summarize', agent: 'strategy', name: 'compose', status: 'running' });
+  await emitStep(msg.id, {
+    id: sid,
+    role: 'summarize',
+    agent: 'strategy',
+    name: 'compose',
+    status: 'running',
+  });
   await sleep(rand(500, 900));
-  await emitStep(msg.id, { id: sid, role: 'summarize', agent: 'strategy', name: 'compose', status: 'done' });
+  await emitStep(msg.id, {
+    id: sid,
+    role: 'summarize',
+    agent: 'strategy',
+    name: 'compose',
+    status: 'done',
+  });
 
   // 4) report.build
   const rid2 = rid('st');
-  await emitStep(msg.id, { id: rid2, role: 'summarize', agent: 'report', name: 'build', status: 'running' });
+  await emitStep(msg.id, {
+    id: rid2,
+    role: 'summarize',
+    agent: 'report',
+    name: 'build',
+    status: 'running',
+  });
   await sleep(rand(400, 800));
-  await emitStep(msg.id, { id: rid2, role: 'summarize', agent: 'report', name: 'build', status: 'done' });
+  await emitStep(msg.id, {
+    id: rid2,
+    role: 'summarize',
+    agent: 'report',
+    name: 'build',
+    status: 'done',
+  });
 
   post({ type: 'status', id: msg.id, status: 'done' });
 }

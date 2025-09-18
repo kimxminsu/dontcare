@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from 'zustand/middleware';
 
 interface ComposerState {
   draft: string;
-  focusTick: number;                  // focus 신호(증가값)
+  focusTick: number; // focus 신호(증가값)
   setDraft: (v: string) => void;
   requestFocus: () => void;
   clear: () => void;

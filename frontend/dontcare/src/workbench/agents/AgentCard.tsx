@@ -67,9 +67,9 @@ export const AgentCard = memo(function AgentCard({ agent, onPickPreset }: AgentC
       <CardContent className="mt-2">
         {firstPreset ? (
           <Button
-            type="button"                // ✅ submit 방지
+            type="button" // ✅ submit 방지
             size="sm"
-            onClick={handlePresetClick}  // ✅ 존재하지 않는 변수 p 제거
+            onClick={handlePresetClick} // ✅ 존재하지 않는 변수 p 제거
             aria-label={`${agent.name} 프리셋 실행`}
             className="w-full"
           >

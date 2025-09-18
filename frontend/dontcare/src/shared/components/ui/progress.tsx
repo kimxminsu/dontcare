@@ -26,7 +26,12 @@ export function Progress({ value, className }: ProgressProps) {
   const widthClass = v === undefined ? 'w-1/3 animate-pulse' : WIDTH_CLASS[v];
 
   return (
-    <div className={['relative h-2 w-full overflow-hidden rounded-full bg-[color:var(--dc-border)]/60', className ?? ''].join(' ')}>
+    <div
+      className={[
+        'bg-[color:var(--dc-border)]/60 relative h-2 w-full overflow-hidden rounded-full',
+        className ?? '',
+      ].join(' ')}
+    >
       <div
         className={[
           'h-full rounded-full bg-[color:var(--dc-accent-2)] transition-[width] duration-300',

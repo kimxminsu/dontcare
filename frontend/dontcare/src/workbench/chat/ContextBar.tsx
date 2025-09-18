@@ -8,9 +8,9 @@ import { Button } from '@/shared/components/ui/button';
 // (none)
 
 interface ContextBarProps {
-  ticker?: string;              // 예: 'AAPL'
-  periodLabel?: string;         // 예: '최근 6개월'
-  attachmentsCount?: number;    // 예: 2
+  ticker?: string; // 예: 'AAPL'
+  periodLabel?: string; // 예: '최근 6개월'
+  attachmentsCount?: number; // 예: 2
   onEditTicker?: () => void;
   onEditPeriod?: () => void;
   onOpenAttachments?: () => void;

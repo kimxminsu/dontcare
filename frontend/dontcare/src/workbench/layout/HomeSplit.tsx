@@ -6,7 +6,7 @@ import { useState } from 'react';
 // 2. External libs
 // (none)
 
-// 3. Internal modules 
+// 3. Internal modules
 // (좌측)
 import { NowBar } from '@/workbench/chat/NowBar';
 import { ContextBar } from '@/workbench/chat/ContextBar';
@@ -19,7 +19,7 @@ import { AgentGrid } from '@/workbench/agents/AgentGrid';
 import { RunQueue } from '@/workbench/agents/RunQueue';
 import { AgentRoutingViz } from '@/workbench/chat/AgentRoutingViz';
 
-// Store & Types 
+// Store & Types
 import { useAgentsStore } from '@/workbench/stores/useAgentsStore';
 import { useRunsStore } from '@/workbench/stores/useRunsStore';
 import type { ChatMessage } from '@/workbench/types/chatTypes';
@@ -29,7 +29,7 @@ import type { AgentId } from '@/workbench/types/agents';
 import { createId } from '@/workbench/lib/id';
 import { DEMO_ASSISTANT_ECHO } from '@/workbench/constants/UI_CONSTANTS';
 // import { useIsDesktop } from '@/workbench/hooks/useBreakpoint';
-import { useComposerStore } from '@/workbench/stores/useComposerStore'; 
+import { useComposerStore } from '@/workbench/stores/useComposerStore';
 import { Button } from '@/shared/components/ui/button';
 
 // 임시로 주석 처리해둔 상태 -> 화면 비율 문제가 있어서 보류 중
@@ -55,15 +55,15 @@ export function HomeSplit() {
   // Stores
   const agents = useAgentsStore((s) => s.agents);
   const selectedAgents = useAgentsStore((s) => s.selected);
-  
+
   const enqueue = useRunsStore((s) => s.enqueue);
   const simulate = useRunsStore((s) => s.simulate);
   const runs = useRunsStore((s) => s.runs);
-  
+
   // Composer 전역 드래프트 사용(프리셋 주입 전용)
   const setDraft = useComposerStore((s) => s.setDraft);
   const requestFocus = useComposerStore((s) => s.requestFocus);
-  
+
   function handleSubmit(text: string) {
     // 0) 입력 정리
     const input = text.trim();
@@ -109,20 +109,24 @@ export function HomeSplit() {
     id: r.id,
     title: r.prompt,
     status: r.status,
-    progress: r.steps.length ? Math.round((r.steps.filter(s => s.status === 'done').length / r.steps.length) * 100) : 0,
+    progress: r.steps.length
+      ? Math.round((r.steps.filter((s) => s.status === 'done').length / r.steps.length) * 100)
+      : 0,
   }));
-  
+
   // RoutingViz 상태 매핑
- const activeRun = runs[0];
+  const activeRun = runs[0];
   const statusMap: Partial<Record<AgentId, 'idle' | 'queued' | 'running' | 'done' | 'error'>> =
     activeRun
-      ? activeRun.steps.reduce((m, s) => {
-          m[s.agent] = s.status;
-          return m;
-        }, {} as Partial<Record<AgentId, 'idle' | 'queued' | 'running' | 'done' | 'error'>>)
+      ? activeRun.steps.reduce(
+          (m, s) => {
+            m[s.agent] = s.status;
+            return m;
+          },
+          {} as Partial<Record<AgentId, 'idle' | 'queued' | 'running' | 'done' | 'error'>>,
+        )
       : {};
-  
-  
+
   return (
     <div className="flex min-h-screen w-full flex-col bg-[color:var(--dc-bg)] text-[color:var(--dc-text)]">
       {/* Mobile: 탭 placeholder */}
@@ -137,7 +141,7 @@ export function HomeSplit() {
           </button>
           <button
             type="button"
-            className="rounded px-3 py-1.5 text-sm font-medium text-[color:var(--dc-text)]/60 ring-offset-background transition-colors hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
+            className="text-[color:var(--dc-text)]/60 rounded px-3 py-1.5 text-sm font-medium ring-offset-background transition-colors hover:bg-white/5 focus:outline-none focus:ring-2 focus:ring-ring focus:ring-offset-2"
           >
             에이전트
           </button>
@@ -156,7 +160,10 @@ export function HomeSplit() {
         {/* Desktop */}
         <div className="hidden h-[calc(100dvh)] xl:flex">
           {/* Left */}
-          <section aria-label="대화 영역" className="flex min-w-0 flex-[7] flex-col overflow-hidden p-4">
+          <section
+            aria-label="대화 영역"
+            className="flex min-w-0 flex-[7] flex-col overflow-hidden p-4"
+          >
             <NowBar />
             <ContextBar ticker="AAPL" periodLabel="최근 6개월" attachmentsCount={0} />
             <MessageList messages={messages} />
@@ -174,7 +181,10 @@ export function HomeSplit() {
           </button>
 
           {/* Right */}
-          <aside aria-label="에이전트 패널" className="flex min-w-[420px] flex-[5] flex-col overflow-hidden border-l border-[color:var(--dc-border)] p-4">
+          <aside
+            aria-label="에이전트 패널"
+            className="flex min-w-[420px] flex-[5] flex-col overflow-hidden border-l border-[color:var(--dc-border)] p-4"
+          >
             <div className="flex flex-col gap-3">
               <AgentFilters query={query} onQueryChange={setQuery} onReset={() => setQuery('')} />
               <AgentRoutingViz status={statusMap} />
@@ -186,12 +196,15 @@ export function HomeSplit() {
 
         {/* Mobile & Tablet (<1280px): only conversation area */}
         <div className="h-[calc(100dvh-88px)] xl:hidden">
-          <section aria-label="대화 영역" className="flex min-h-[100svh] w-full min-w-0 flex-col p-4">
+          <section
+            aria-label="대화 영역"
+            className="flex min-h-[100svh] w-full min-w-0 flex-col p-4"
+          >
             <NowBar />
             <ContextBar ticker="AAPL" periodLabel="최근 6개월" attachmentsCount={0} />
-              <div className="min-h-0 flex-1">
-                  <MessageList messages={messages} />
-              </div>
+            <div className="min-h-0 flex-1">
+              <MessageList messages={messages} />
+            </div>
             <Composer onSubmit={handleSubmit} />
           </section>
         </div>

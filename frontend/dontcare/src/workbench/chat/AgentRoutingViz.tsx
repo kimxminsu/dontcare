@@ -117,14 +117,33 @@ export const AgentRoutingViz = memo(function AgentRoutingViz({
         className="h-[260px] w-full"
       >
         <desc id="viz-desc">
-          사용자 요청이 라우터를 통해 각 분석 비서로 분기된 뒤 전략과 리포트로 이어지는 경로를 나타냅니다.
+          사용자 요청이 라우터를 통해 각 분석 비서로 분기된 뒤 전략과 리포트로 이어지는 경로를
+          나타냅니다.
         </desc>
 
         {/* 궤도 가이드 (점선 타원) */}
         <g className="stroke-[color:var(--dc-border)]/60 fill-none">
-          <ellipse cx="300" cy="180" rx="210" ry="120" className="stroke-[3] [stroke-dasharray:6_6]" />
-          <ellipse cx="300" cy="180" rx="150" ry="85" className="stroke-[3] [stroke-dasharray:6_6]" />
-          <ellipse cx="300" cy="180" rx="90" ry="50" className="stroke-[3] [stroke-dasharray:6_6]" />
+          <ellipse
+            cx="300"
+            cy="180"
+            rx="210"
+            ry="120"
+            className="stroke-[3] [stroke-dasharray:6_6]"
+          />
+          <ellipse
+            cx="300"
+            cy="180"
+            rx="150"
+            ry="85"
+            className="stroke-[3] [stroke-dasharray:6_6]"
+          />
+          <ellipse
+            cx="300"
+            cy="180"
+            rx="90"
+            ry="50"
+            className="stroke-[3] [stroke-dasharray:6_6]"
+          />
         </g>
 
         {/* 엣지 */}
@@ -142,9 +161,7 @@ export const AgentRoutingViz = memo(function AgentRoutingViz({
                 y2={p2.y}
                 className={[
                   'stroke-2',
-                  isHL
-                    ? 'stroke-[color:var(--dc-accent-2)]'
-                    : 'stroke-[color:var(--dc-border)]/70',
+                  isHL ? 'stroke-[color:var(--dc-accent-2)]' : 'stroke-[color:var(--dc-border)]/70',
                   isHL ? '' : '[stroke-dasharray:6_6]',
                 ].join(' ')}
               />
@@ -162,16 +179,16 @@ export const AgentRoutingViz = memo(function AgentRoutingViz({
               id === 'router'
                 ? '라우터'
                 : id === 'news'
-                ? '뉴스'
-                : id === 'fundamentals'
-                ? '재무'
-                : id === 'technical'
-                ? '기술'
-                : id === 'backtest'
-                ? '백테스트'
-                : id === 'strategy'
-                ? '전략'
-                : '리포트';
+                  ? '뉴스'
+                  : id === 'fundamentals'
+                    ? '재무'
+                    : id === 'technical'
+                      ? '기술'
+                      : id === 'backtest'
+                        ? '백테스트'
+                        : id === 'strategy'
+                          ? '전략'
+                          : '리포트';
 
             return (
               <g key={id} transform={`translate(${p.x},${p.y})`} aria-label={`${label} 노드`}>
@@ -183,7 +200,7 @@ export const AgentRoutingViz = memo(function AgentRoutingViz({
                 <text
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  className="select-none text-[10px] fill-[color:var(--dc-text)]"
+                  className="select-none fill-[color:var(--dc-text)] text-[10px]"
                 >
                   {label}
                 </text>

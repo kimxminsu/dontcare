@@ -9,7 +9,7 @@ import { memo } from 'react';
 
 export interface RunQueueItem {
   id: string;
-  title: string;           // 나중에 프롬프트 일부 등
+  title: string; // 나중에 프롬프트 일부 등
   status: 'queued' | 'running' | 'done' | 'error';
   progress?: number;
 }

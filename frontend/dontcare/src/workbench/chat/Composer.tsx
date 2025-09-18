@@ -4,7 +4,7 @@ import { useComposerStore } from '@/workbench/stores/useComposerStore';
 
 // 2. External libs
 import { Button } from '@/shared/components/ui/button';
-import { Textarea } from '@/shared/components/ui/textarea'
+import { Textarea } from '@/shared/components/ui/textarea';
 
 // 3. Internal modules
 // (none)
@@ -32,13 +32,24 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
 
   const [value, setValue] = useState('');
 
-  useEffect(() => { setValue(draft); }, [draft]);        // 외부 드래프트 반영
-  useEffect(() => { textareaRef.current?.focus(); }, [focusTick]); // 포커스 신호
+  useEffect(() => {
+    setValue(draft);
+  }, [draft]); // 외부 드래프트 반영
+  useEffect(() => {
+    textareaRef.current?.focus();
+  }, [focusTick]); // 포커스 신호
 
   useImperativeHandle(ref, () => ({
     focus: () => textareaRef.current?.focus(),
-    clear: () => { setValue(''); clearDraft(); },
-    insert: (v: string) => { setValue(v); setDraft(v); setTimeout(() => textareaRef.current?.focus(), 0); },
+    clear: () => {
+      setValue('');
+      clearDraft();
+    },
+    insert: (v: string) => {
+      setValue(v);
+      setDraft(v);
+      setTimeout(() => textareaRef.current?.focus(), 0);
+    },
   }));
 
   function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
@@ -72,7 +83,10 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         id="composer-textarea"
         ref={textareaRef}
         value={value}
-        onChange={(e) => { setValue(e.target.value); setDraft(e.target.value); }}
+        onChange={(e) => {
+          setValue(e.target.value);
+          setDraft(e.target.value);
+        }}
         onKeyDown={handleKeyDown}
         aria-label="프롬프트 입력창"
         className="min-h-[64px]"
