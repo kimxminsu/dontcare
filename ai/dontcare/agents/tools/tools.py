@@ -4,30 +4,12 @@ from zoneinfo import ZoneInfo
 from google.adk.tools.preload_memory_tool import PreloadMemoryTool
 
 # google adk
-from google.adk.agents import Agent
 from google.adk.tools.agent_tool import AgentTool
-from google.adk.tools import google_search
-
-# prompts
-from .. import prompts
-
-# --- Setup environment variables and load .env file ---
-from .. import config
 
 # sub agents
-from ..sub_agents.data_analyst.agent import dart_agent
+from ..sub_agents.financial_analyst.agent import financial_analyst_agent
 from ..sub_agents.market_analyst.agent import market_analyst_agent
-
-
-
-search_agent = Agent(
-    name="search_agent",
-    model=config.GEMINI,
-    instruction=prompts.SEARCH_AGENT,
-    description="구글 검색 도구를 사용하여 사용자의 질문 의도에 맞는 최신 정보를 찾아 답변합니다.",
-    tools=[google_search],
-    output_key="search_agent_output",
-)
+from ..sub_agents.news_analyst.agent import news_analyst_agent
 
 
 # --- time zone tool ---
@@ -49,8 +31,8 @@ async def tool_now_kst(dummy: str = ""):
 # --- get tools ---
 def get_tools():
     tools = []
-    tools.append(AgentTool(agent=dart_agent))
-    tools.append(AgentTool(agent=search_agent))
+    tools.append(AgentTool(financial_analyst_agent))
+    tools.append(AgentTool(news_analyst_agent))
     tools.append(AgentTool(market_analyst_agent))
     tools.append(tool_now_kst)
     tools.append(PreloadMemoryTool())

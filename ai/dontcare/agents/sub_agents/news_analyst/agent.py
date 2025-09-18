@@ -1,19 +1,21 @@
 from google.adk.agents import Agent
+
 # tools
 from .tools.tools import get_tools
+
 # prompts
-from . import prompts 
+from . import prompts
 # --- Setup environment variables and load .env file ---
 from ... import config
 
-# tools
+# --- get tools ---
 tools = get_tools()
 
-dart_agent = Agent(
-    name="dart_agent",
-    model=config.GPT,
-    instruction=prompts.DART_AGENT,
+news_analyst_agent = Agent(
+    name="news_analyst_agent",
+    model=config.GEMINI,
+    instruction=prompts.NEWS_SEARCH_AGENT,
     description=prompts.DESCRIPTION,
     tools=tools,
-    output_key="dart_agent_output",
+    output_key="new_search_agent_output",
 )

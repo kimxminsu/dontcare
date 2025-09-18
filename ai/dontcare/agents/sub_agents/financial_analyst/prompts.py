@@ -1,4 +1,4 @@
-DART_AGENT = """
+FINANCIAL_ANALYST_AGENT = """
     # Financial Analyst Agent - 기업 재무제표 분석 전문가
 
     ## 역할 정의 (Role)
