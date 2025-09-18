@@ -1,5 +1,6 @@
 import { useLogout } from '@/auth/hooks/useLogout';
 import { Button } from '@/shared/components/ui/button';
+import { Link } from 'react-router-dom';
 
 export function HomePage() {
   const { logout, isLoading, error } = useLogout();
@@ -16,7 +17,14 @@ export function HomePage() {
           <p className="mx-auto mt-4 max-w-2xl text-lg text-muted-foreground sm:text-xl">
             온보딩을 완료하고 홈페이지에 도착했습니다!
           </p>
-
+          
+          <br />
+          {/* 시작하기 버튼 */}   
+          <Button asChild className="btn-cta-primary h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg">
+            <Link to="/workbench" aria-label="시작하기">
+              시작하기
+            </Link>
+          </Button>
           {/* 로그아웃 버튼 */}
           <div className="mt-8">
             <Button
