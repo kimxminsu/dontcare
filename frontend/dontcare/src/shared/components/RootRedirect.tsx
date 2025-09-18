@@ -1,6 +1,5 @@
-import { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/auth/stores/authStore';
+import { Navigate, useLocation } from 'react-router-dom';
 
 /**
  * 루트 경로 리다이렉트 컴포넌트
@@ -14,8 +13,6 @@ import { useAuthStore } from '@/auth/stores/authStore';
 export const RootRedirect = () => {
   const { isAuthenticated, user } = useAuthStore();
   const location = useLocation();
-
-  useEffect(() => {}, [isAuthenticated, user]);
 
   // 로그인 후 돌아갈 페이지가 state에 있는 경우 해당 페이지로 리다이렉트
   const fromPath = location.state?.from;

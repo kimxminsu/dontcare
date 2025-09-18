@@ -1,7 +1,6 @@
-import { useEffect } from 'react';
-import { Navigate, useLocation } from 'react-router-dom';
 import { useAuthStore } from '@/auth/stores/authStore';
 import { HydrateFallback } from '@/shared/components/HydrateFallback';
+import { Navigate, useLocation } from 'react-router-dom';
 
 interface ProtectedRouteProps {
   children: React.ReactNode;
@@ -22,11 +21,6 @@ interface ProtectedRouteProps {
 export const ProtectedRoute = ({ children, redirectTo = '/onboarding' }: ProtectedRouteProps) => {
   const { isAuthenticated, user } = useAuthStore();
   const location = useLocation();
-
-  useEffect(() => {
-    if (!isAuthenticated && !user) {
-    }
-  }, [isAuthenticated, user, redirectTo]);
 
   // 완전 미인증 상태 (토큰도 없고 사용자도 없음)
   if (!isAuthenticated && !user) {
