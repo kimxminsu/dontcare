@@ -29,6 +29,7 @@ export function LoginForm() {
   const { mutate: login, isPending, isError, error } = useLogin();
   const location = useLocation();
   const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
+  const [showPasswordResetMessage, setShowPasswordResetMessage] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -52,6 +53,8 @@ export function LoginForm() {
   // 회원가입 성공 후 환영 메시지 표시
   useEffect(() => {
     const searchParams = new URLSearchParams(location.search);
+
+    // 회원가입 성공 메시지
     if (searchParams.get('signup') === 'success') {
       setShowWelcomeMessage(true);
       // 3초 후 환영 메시지 숨김
@@ -60,6 +63,17 @@ export function LoginForm() {
       }, 3000);
       return () => clearTimeout(timer);
     }
+
+    // 비밀번호 재설정 성공 메시지
+    if (searchParams.get('password-reset') === 'success') {
+      setShowPasswordResetMessage(true);
+      // 3초 후 메시지 숨김
+      const timer = setTimeout(() => {
+        setShowPasswordResetMessage(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+
     return undefined;
   }, [location.search]);
 
@@ -78,11 +92,19 @@ export function LoginForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
-        {/* 환영 메시지 섹션 */}
+        {/* 성공 메시지 섹션 */}
         {showWelcomeMessage && (
           <div className="mb-4 rounded-lg border border-green-500/20 bg-green-500/10 p-3">
             <p className="text-center text-sm text-green-400">
               회원가입이 완료되었습니다! 로그인해주세요.
+            </p>
+          </div>
+        )}
+
+        {showPasswordResetMessage && (
+          <div className="mb-4 rounded-lg border border-green-500/20 bg-green-500/10 p-3">
+            <p className="text-center text-sm text-green-400">
+              비밀번호 재설정했습니다! 새 비밀번호로 로그인해주세요.
             </p>
           </div>
         )}

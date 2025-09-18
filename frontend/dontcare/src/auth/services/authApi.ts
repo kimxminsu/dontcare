@@ -219,13 +219,16 @@ export const completeSignupApi = async (data: SignupCompleteRequest): Promise<Me
 
 /**
  * 비밀번호 재설정 OTP 요청
- * POST /auth/password/otp/request/
+ * POST /auth/password/reset/otp/request/
  */
 export const requestPasswordResetOtpApi = async (
   data: PasswordResetOtpRequest,
 ): Promise<MessageResponse> => {
   try {
-    const response = await apiClient.post<MessageResponse>('/auth/password/otp/request/', data);
+    const response = await apiClient.post<MessageResponse>(
+      '/auth/password/reset/otp/request/',
+      data,
+    );
     return response.data;
   } catch (error) {
     throw handleApiError(error);
@@ -234,13 +237,16 @@ export const requestPasswordResetOtpApi = async (
 
 /**
  * 비밀번호 재설정 OTP 검증
- * POST /auth/password/otp/verify/
+ * POST /auth/password/reset/otp/verify/
  */
 export const verifyPasswordResetOtpApi = async (
   data: PasswordResetOtpVerifyRequest,
 ): Promise<MessageResponse> => {
   try {
-    const response = await apiClient.post<MessageResponse>('/auth/password/otp/verify/', data);
+    const response = await apiClient.post<MessageResponse>(
+      '/auth/password/reset/otp/verify/',
+      data,
+    );
     return response.data;
   } catch (error) {
     throw handleApiError(error);
@@ -249,13 +255,16 @@ export const verifyPasswordResetOtpApi = async (
 
 /**
  * 비밀번호 재설정 완료
- * POST /auth/password/otp/reset/
+ * POST /auth/password/reset/otp/complete/
  */
 export const completePasswordResetApi = async (
   data: PasswordResetOtpCompleteRequest,
 ): Promise<MessageResponse> => {
   try {
-    const response = await apiClient.post<MessageResponse>('/auth/password/otp/reset/', data);
+    const response = await apiClient.post<MessageResponse>(
+      '/auth/password/reset/otp/complete/',
+      data,
+    );
     return response.data;
   } catch (error) {
     throw handleApiError(error);

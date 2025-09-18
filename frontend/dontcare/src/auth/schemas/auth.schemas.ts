@@ -95,7 +95,7 @@ export const signupSchema = z
 
 export type SignupFormValues = z.infer<typeof signupSchema>;
 
-// 비밀번호 재생성 폼 스키마들
+// 비밀번호 재설정 폼 스키마들
 export const passwordResetStep1Schema = z.object({
   email: emailSchema,
   emailVerification: emailVerificationSchema,
