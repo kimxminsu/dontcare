@@ -11,7 +11,7 @@ const DEFAULT_TEXTS = {
 
 interface EmailVerificationInputWithButtonProps
   extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'className'> {
-  error?: FieldError;
+  error?: FieldError | undefined;
   label?: string;
   placeholder?: string;
   description?: string | string[];

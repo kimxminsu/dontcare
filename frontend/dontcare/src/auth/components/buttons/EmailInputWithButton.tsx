@@ -10,7 +10,7 @@ const DEFAULT_TEXTS = {
 } as const;
 
 interface EmailInputWithButtonProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type'> {
-  error?: FieldError;
+  error?: FieldError | undefined;
   label?: string;
   placeholder?: string;
   description?: string | string[];

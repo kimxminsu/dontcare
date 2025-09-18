@@ -1,6 +1,7 @@
+import { useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { signupSchema, type SignupFormValues } from '@/auth/schemas/auth.schemas';
 import { Button } from '@/shared/components/ui/button';
 import {
@@ -10,12 +11,26 @@ import {
   CardHeader,
   CardTitle,
 } from '@/shared/components/ui/card';
-import { EmailInput } from '@/auth/components/inputs/EmailInput';
-import { EmailVerificationInput } from '@/auth/components/inputs/EmailVerificationInput';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/shared/components/ui/dialog';
+import { EmailInputWithButton } from '@/auth/components/buttons/EmailInputWithButton';
+import { EmailVerificationInputWithButton } from '@/auth/components/buttons/EmailVerificationInputWithButton';
 import { NameInput } from '@/auth/components/inputs/NameInput';
 import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
 import { ConfirmPasswordInput } from '@/auth/components/inputs/ConfirmPasswordInput';
 import { useFormField } from '@/shared/hooks/useFormField';
+import {
+  requestSignupEmailOtpApi,
+  verifySignupOtpApi,
+  completeSignupApi,
+} from '@/auth/services/authApi';
+import type { ApiError } from '@/auth/types/auth.api.types';
 
 const UI_TEXTS = {
   TITLE: '회원가입',
@@ -23,9 +38,28 @@ const UI_TEXTS = {
   BUTTON: '회원가입',
   HAVE_ACCOUNT_TEXT: '이미 계정이 있으신가요?',
   LOGIN_LINK: '로그인',
+  SEND_OTP: '인증번호 발송',
+  RESEND_OTP: '재발송',
+  VERIFY_OTP: '인증',
+  RESTART_MODAL_TITLE: '인증 시도 횟수 초과',
+  RESTART_MODAL_MESSAGE: '인증번호 검증을 5회 실패했습니다.\n처음부터 다시 시작해주세요.',
+  RESTART_BUTTON: '다시 시작하기',
 } as const;
 
 export const SignupForm = () => {
+  const navigate = useNavigate();
+
+  // OTP 관련 상태 관리
+  const [emailVerificationStatus, setEmailVerificationStatus] = useState<
+    'none' | 'requested' | 'verified'
+  >('none');
+  const [resendCount, setResendCount] = useState(0);
+  const [otpVerificationAttempts, setOtpVerificationAttempts] = useState(0);
+  const [isEmailOtpLoading, setIsEmailOtpLoading] = useState(false);
+  const [isOtpVerifyLoading, setIsOtpVerifyLoading] = useState(false);
+  const [isSignupLoading, setIsSignupLoading] = useState(false);
+  const [showRestartModal, setShowRestartModal] = useState(false);
+
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
     mode: 'onChange',
@@ -45,6 +79,9 @@ export const SignupForm = () => {
   const {
     handleSubmit,
     control,
+    watch,
+    setError,
+    clearErrors,
     formState: { errors },
   } = form;
 
@@ -59,8 +96,92 @@ export const SignupForm = () => {
   const passwordField = useFormField('password', control, errors.password);
   const confirmPasswordField = useFormField('confirmPassword', control, errors.confirmPassword);
 
-  const onSubmit = (): void => {
-    // 회원가입 로직을 여기에 구현하세요
+  // 현재 입력값 감시
+  const currentEmail = watch('email');
+  const currentEmailVerification = watch('emailVerification');
+
+  // 이메일 유효성 검사
+  const isEmailValid = currentEmail && !errors.email;
+
+  // 인증번호 유효성 검사 (6자리)
+  const isOtpValid =
+    currentEmailVerification && currentEmailVerification.length === 6 && !errors.emailVerification;
+
+  // 이메일 OTP 발송/재발송 핸들러
+  const handleSendOtp = async (): Promise<void> => {
+    if (!isEmailValid || resendCount >= 5) return;
+
+    setIsEmailOtpLoading(true);
+    clearErrors('email');
+
+    try {
+      await requestSignupEmailOtpApi({ email: currentEmail });
+      setEmailVerificationStatus('requested');
+      setResendCount((prev) => prev + 1);
+    } catch (error) {
+      const apiError = error as ApiError;
+      setError('email', { message: apiError.message });
+    } finally {
+      setIsEmailOtpLoading(false);
+    }
+  };
+
+  // OTP 검증 핸들러
+  const handleVerifyOtp = async (): Promise<void> => {
+    if (!isOtpValid || otpVerificationAttempts >= 5) return;
+
+    setIsOtpVerifyLoading(true);
+    clearErrors('emailVerification');
+
+    try {
+      await verifySignupOtpApi({
+        email: currentEmail,
+        code: currentEmailVerification,
+      });
+      setEmailVerificationStatus('verified');
+      setOtpVerificationAttempts(0);
+    } catch (error) {
+      const nextAttempts = otpVerificationAttempts + 1;
+      setOtpVerificationAttempts(nextAttempts);
+
+      if (nextAttempts >= 5) {
+        setShowRestartModal(true);
+      } else {
+        const apiError = error as ApiError;
+        setError('emailVerification', { message: apiError.message });
+      }
+    } finally {
+      setIsOtpVerifyLoading(false);
+    }
+  };
+
+  // 회원가입 완료 핸들러
+  const onSubmit = async (data: SignupFormValues): Promise<void> => {
+    if (emailVerificationStatus !== 'verified') return;
+
+    setIsSignupLoading(true);
+
+    try {
+      await completeSignupApi({
+        email: data.email,
+        name: data.name,
+        password1: data.password,
+        password2: data.confirmPassword,
+      });
+
+      // 회원가입 성공 시 로그인 페이지로 이동
+      navigate('/login');
+    } catch (error) {
+      const apiError = error as ApiError;
+      setError('root', { message: apiError.message });
+    } finally {
+      setIsSignupLoading(false);
+    }
+  };
+
+  // 재시작 모달 핸들러
+  const handleRestart = (): void => {
+    window.location.reload();
   };
 
   return (
@@ -79,12 +200,31 @@ export const SignupForm = () => {
           <div className="space-y-1">
             <Controller
               {...emailField.controllerProps}
-              render={({ field }) => <EmailInput {...field} error={emailField.error} />}
+              render={({ field }) => (
+                <EmailInputWithButton
+                  {...field}
+                  error={emailField.error}
+                  buttonText={
+                    emailVerificationStatus === 'none' ? UI_TEXTS.SEND_OTP : UI_TEXTS.RESEND_OTP
+                  }
+                  buttonLoading={isEmailOtpLoading}
+                  buttonDisabled={!isEmailValid || resendCount >= 5}
+                  onButtonClick={handleSendOtp}
+                />
+              )}
             />
             <Controller
               {...emailVerificationField.controllerProps}
               render={({ field }) => (
-                <EmailVerificationInput {...field} error={emailVerificationField.error} />
+                <EmailVerificationInputWithButton
+                  {...field}
+                  error={emailVerificationField.error}
+                  buttonText={UI_TEXTS.VERIFY_OTP}
+                  buttonLoading={isOtpVerifyLoading}
+                  buttonDisabled={!isOtpValid || otpVerificationAttempts >= 5}
+                  onButtonClick={handleVerifyOtp}
+                  show={emailVerificationStatus === 'requested'}
+                />
               )}
             />
             <Controller
@@ -105,8 +245,12 @@ export const SignupForm = () => {
 
           {/* 회원가입 버튼 */}
           <div className="mt-6">
-            <Button type="submit" className="btn-cta-primary h-12 w-full rounded-full text-base">
-              {UI_TEXTS.BUTTON}
+            <Button
+              type="submit"
+              className="btn-cta-primary h-12 w-full rounded-full text-base"
+              disabled={emailVerificationStatus !== 'verified' || isSignupLoading}
+            >
+              {isSignupLoading ? '회원가입 중...' : UI_TEXTS.BUTTON}
             </Button>
           </div>
         </form>
@@ -123,6 +267,23 @@ export const SignupForm = () => {
             </Link>
           </p>
         </div>
+
+        {/* 재시작 모달 */}
+        <Dialog open={showRestartModal} onOpenChange={setShowRestartModal}>
+          <DialogContent className="border border-white/10 bg-white/5 backdrop-blur-md">
+            <DialogHeader>
+              <DialogTitle className="text-white">{UI_TEXTS.RESTART_MODAL_TITLE}</DialogTitle>
+              <DialogDescription className="whitespace-pre-line text-white/80">
+                {UI_TEXTS.RESTART_MODAL_MESSAGE}
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button onClick={handleRestart} className="btn-cta-primary w-full">
+                {UI_TEXTS.RESTART_BUTTON}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </CardContent>
     </Card>
   );

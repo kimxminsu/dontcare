@@ -169,6 +169,7 @@ export interface SignupOtpVerifyRequest {
  */
 export interface SignupCompleteRequest {
   readonly email: string;
+  readonly name: string;
   readonly password1: string;
   readonly password2: string;
 }
