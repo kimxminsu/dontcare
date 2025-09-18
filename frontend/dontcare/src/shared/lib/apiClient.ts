@@ -5,7 +5,7 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from 'axios';
-import { getValidAccessToken, clearTokens } from '@/auth/utils/tokenManager';
+import { getAccessToken, clearTokens } from '@/auth/utils/tokenManager';
 
 /**
  * 커스텀 요청 설정 타입 확장
@@ -147,7 +147,7 @@ export const axiosInstance: AxiosInstance = axios.create({
  * Request 인터셉터
  */
 axiosInstance.interceptors.request.use(
-  async (config: CustomAxiosRequestConfig) => {
+  (config: CustomAxiosRequestConfig) => {
     // 인증이 필요한 엔드포인트인지 확인
     const authEndpoints = [
       '/auth/login/',
@@ -157,9 +157,9 @@ axiosInstance.interceptors.request.use(
     ];
     const isAuthEndpoint = authEndpoints.some((endpoint) => config.url?.includes(endpoint));
 
-    // 인증 엔드포인트가 아닌 경우에만 토큰 추가
+    // 인증 엔드포인트가 아닌 경우에만 토큰 추가 (동기적으로)
     if (!isAuthEndpoint) {
-      const token = await getValidAccessToken();
+      const token = getAccessToken();
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
