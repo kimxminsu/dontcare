@@ -13,7 +13,7 @@ interface EnqueueInput {
 
 interface RunsState {
   runs: RunItem[];
-  activeId?: string;
+  activeId: string | undefined;
   enqueue: (input: EnqueueInput) => string;
   update: (id: string, patch: Partial<RunItem>) => void;
   simulate: (id: string) => void;
