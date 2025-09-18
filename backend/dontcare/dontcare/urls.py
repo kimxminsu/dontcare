@@ -23,4 +23,5 @@ urlpatterns = [
     # 인증 관련(로그인/로그아웃/비번/회원가입/OTP) 모두 accounts.urls로 위임
     # dj-rest-auth의 내장 API 사용 (토큰 갱신/검증 포함)
     path('auth/', include('accounts.urls')),
+    path('portfolio/', include('portfolio.urls')),
 ]
