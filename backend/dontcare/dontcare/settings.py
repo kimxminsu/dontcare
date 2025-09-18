@@ -251,19 +251,26 @@ SESSION_COOKIE_SECURE = env.bool("SESSION_COOKIE_SECURE")
 SESSION_COOKIE_HTTPONLY = env.bool("SESSION_COOKIE_HTTPONLY")
 
 # ───────────── Redis 캐시 설정 (OTP 저장용) ─────────────
+# Redis URL 구성 (환경변수 필수)
+REDIS_URL = env("REDIS_URL")
+
 CACHES = {
     "default": {
         "BACKEND": "django_redis.cache.RedisCache",
-        "LOCATION": env("REDIS_URL"),
+        "LOCATION": REDIS_URL,
         "OPTIONS": {
             "CLIENT_CLASS": "django_redis.client.DefaultClient",
-            "SOCKET_CONNECT_TIMEOUT": 5,  # 연결 타임아웃
-            "SOCKET_TIMEOUT": 5,  # 읽기/쓰기 타임아웃
+            "SOCKET_CONNECT_TIMEOUT": env.int("REDIS_CONNECT_TIMEOUT"),
+            "SOCKET_TIMEOUT": env.int("REDIS_SOCKET_TIMEOUT"),
             "CONNECTION_POOL_KWARGS": {
-                "max_connections": 100,
+                "max_connections": env.int("REDIS_MAX_CONNECTIONS"),
                 "retry_on_timeout": True,
+                "socket_keepalive": True,
+                "socket_keepalive_options": {},
             },
-            "SERIALIZER": "django_redis.serializers.json.JSONSerializer",  # JSON 직렬화
+            "SERIALIZER": "django_redis.serializers.json.JSONSerializer",
+            "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
+            "IGNORE_EXCEPTIONS": env.bool("REDIS_IGNORE_EXCEPTIONS"),
         }
     }
 }
