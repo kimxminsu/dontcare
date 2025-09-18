@@ -162,7 +162,6 @@ export const tokenManager = TokenManager.getInstance();
 // 편의 함수들
 export const getAccessToken = () => tokenManager.getAccessToken();
 export const isTokenValid = () => tokenManager.isTokenValid();
-export const refreshAccessToken = (options?: TokenRefreshOptions) =>
-  tokenManager.refreshAccessToken(options);
+export const refreshAccessToken = () => tokenManager.refreshAccessToken();
 export const getValidAccessToken = () => tokenManager.getValidAccessToken();
 export const clearTokens = () => tokenManager.clearTokens();

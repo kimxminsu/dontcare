@@ -44,12 +44,8 @@ export function NowBar({
     >
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-base font-semibold text-[color:var(--dc-text)]">
-            {title}
-          </h2>
-          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
-            {description}
-          </p>
+          <h2 className="truncate text-base font-semibold text-[color:var(--dc-text)]">{title}</h2>
+          <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{description}</p>
         </div>
         <div className="flex shrink-0 items-center gap-2">
           <Button
@@ -61,7 +57,12 @@ export function NowBar({
           >
             {isPaused ? '재개' : '일시정지'}
           </Button>
-          <Button type="button" variant="secondary" onClick={onSkip} aria-label="현재 단계 건너뛰기">
+          <Button
+            type="button"
+            variant="secondary"
+            onClick={onSkip}
+            aria-label="현재 단계 건너뛰기"
+          >
             건너뛰기
           </Button>
           <Button type="button" variant="destructive" onClick={onCancel} aria-label="실행 취소">
@@ -77,7 +78,7 @@ export function NowBar({
           aria-valuemax={PROGRESS_MAX}
           aria-valuenow={typeof safeProgress === 'number' ? safeProgress : undefined}
         >
-          <Progress value={safeProgress} />
+          <Progress value={safeProgress ?? 0} />
         </div>
       </div>
     </header>
