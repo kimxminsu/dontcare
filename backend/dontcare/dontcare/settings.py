@@ -42,6 +42,7 @@ INSTALLED_APPS = [
     "django.contrib.sites",
     # 로컬 앱
     "accounts",
+    "portfolio",
     # REST 프레임워크 및 JWT
     "rest_framework",
     "rest_framework.authtoken",
