@@ -77,7 +77,12 @@ export function NowBar({
           aria-valuemax={PROGRESS_MAX}
           aria-valuenow={typeof safeProgress === 'number' ? safeProgress : undefined}
         >
-          <Progress value={safeProgress} />
+          {typeof safeProgress === 'number' ? (
+            <Progress value={safeProgress} />
+          ) : (
+            <Progress value={0} />
+          )}
+
         </div>
       </div>
     </header>
