@@ -1,9 +1,5 @@
-from datetime import timedelta
-import hashlib
-import secrets
 from django.db import models
 from django.contrib.auth.models import AbstractUser, BaseUserManager
-from django.utils import timezone
 
 
 class CustomUserManager(BaseUserManager):
@@ -41,60 +37,3 @@ class User(AbstractUser):
 
     objects = CustomUserManager()
 
-
-class EmailOTP(models.Model):
-    """
-    이메일 인증번호(OTP) 저장
-    - purpose로 'signup' 과 'password_reset' 을 구분
-    - 이메일+purpose 조합으로 유일한 활성 레코드 유지
-    - 코드 원문은 저장하지 않고 해시만 저장
-    - 만료, 시도횟수, 검증 상태 관리
-    """
-    PURPOSE_SIGNUP = "signup"
-    PURPOSE_PASSWORD_RESET = "password_reset"
-    PURPOSE_CHOICES = [
-        (PURPOSE_SIGNUP, "Signup"),
-        (PURPOSE_PASSWORD_RESET, "Password Reset"),
-    ]
-
-    email = models.EmailField()
-    purpose = models.CharField(max_length=32, choices=PURPOSE_CHOICES)
-    code_hash = models.CharField(max_length=128)
-    expires_at = models.DateTimeField()
-    attempts = models.PositiveIntegerField(default=0)
-    verified = models.BooleanField(default=False)
-    created_at = models.DateTimeField(default=timezone.now)
-
-    class Meta:
-        unique_together = ("email", "purpose")
-        indexes = [
-            models.Index(fields=["email", "purpose"]),
-            models.Index(fields=["expires_at"]),
-        ]
-
-    def __str__(self):
-        return f"{self.email} ({self.purpose}) - {'verified' if self.verified else 'pending'}"
-
-    @staticmethod
-    def _hash(code: str) -> str:
-        # 필요 시 salt 추가 가능
-        return hashlib.sha256(code.encode("utf-8")).hexdigest()
-
-    @classmethod
-    def issue(cls, email: str, purpose: str, ttl_minutes: int = 10):
-        """
-        새로운 6자리 코드 발급(기존 레코드 덮어쓰기)
-        반환: (obj, plain_code)
-        """
-        code = f"{secrets.randbelow(1_000_000):06d}"  # 000000~999999
-        obj, _ = cls.objects.update_or_create(
-            email=email,
-            purpose=purpose,
-            defaults={
-                "code_hash": cls._hash(code),
-                "expires_at": timezone.now() + timedelta(minutes=ttl_minutes),
-                "attempts": 0,
-                "verified": False,
-            },
-        )
-        return obj, code

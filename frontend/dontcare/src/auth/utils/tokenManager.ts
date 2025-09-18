@@ -20,6 +20,7 @@ interface TokenRefreshOptions {
 class TokenManager {
   private static instance: TokenManager;
   private refreshPromise: Promise<string> | null = null;
+  private isClearing = false;
 
   private constructor() {}
 
@@ -35,13 +36,6 @@ class TokenManager {
    */
   getAccessToken(): string | null {
     return useAuthStore.getState().getAccessToken();
-  }
-
-  /**
-   * 현재 리프레시 토큰 가져오기
-   */
-  getRefreshToken(): string | null {
-    return useAuthStore.getState().getRefreshToken();
   }
 
   /**
@@ -61,20 +55,18 @@ class TokenManager {
     }
   }
 
-  // SSR 폴백이 있는 base64url-safe JWT 페이로드 디코딩
+  // base64url-safe JWT 페이로드 디코딩
   private _decodeJwtPayload(token: string): Record<string, unknown> | null {
     const parts = token.split('.');
     if (parts.length < 2) return null;
-    let b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+
+    const payloadPart = parts[1];
+    if (!payloadPart) return null;
+
+    let b64 = payloadPart.replace(/-/g, '+').replace(/_/g, '/');
     const pad = b64.length % 4;
     if (pad) b64 += '='.repeat(4 - pad);
-    let json: string;
-    if (typeof globalThis.atob === 'function') {
-      json = globalThis.atob(b64);
-    } else {
-      // Node/SSR 폴백
-      json = Buffer.from(b64, 'base64').toString('utf8');
-    }
+    const json = globalThis.atob(b64);
     return JSON.parse(json);
   }
 
@@ -101,23 +93,30 @@ class TokenManager {
 
   /**
    * 실제 토큰 갱신 수행
+   * httpOnly 쿠키의 refresh token을 사용하여 새로운 access token 발급
    */
   private async _performTokenRefresh(retryCount: number, maxRetries: number): Promise<string> {
-    const refreshToken = this.getRefreshToken();
-
-    if (!refreshToken) {
-      throw new Error('리프레시 토큰을 사용할 수 없습니다');
-    }
-
     try {
-      const { access } = await refreshTokenApi({ refresh: refreshToken });
+      // httpOnly 쿠키의 refresh token이 자동으로 전송됨
 
-      // 새로운 액세스 토큰 반영 (리프레시 토큰은 기존 값 유지)
-      useAuthStore.getState().setTokens(access, refreshToken);
+      // API 가이드에 따르면 빈 객체 전달 (서버에서 쿠키 읽어야 함)
+      const result = await refreshTokenApi({});
+
+      const { access } = result;
+
+      // 새로운 액세스 토큰을 메모리에 저장 (refresh token은 httpOnly 쿠키에만 저장)
+      const authStore = useAuthStore.getState();
+      authStore.setAccessToken(access);
 
       return access;
     } catch (error) {
       const apiError = error as ApiError;
+      console.error('🔑 [TOKEN_MANAGER] 토큰 갱신 실패:', {
+        error: apiError.message,
+        status: apiError.status,
+        retryCount,
+        maxRetries,
+      });
 
       // 401 에러인 경우 리프레시 토큰도 만료된 것으로 간주
       if (apiError.status === 401) {
@@ -127,7 +126,8 @@ class TokenManager {
 
       // 재시도 가능한 에러인 경우 재시도
       if (retryCount < maxRetries && this._isRetryableError(apiError)) {
-        await this._delay(Math.pow(2, retryCount) * 1000); // 지수 백오프
+        const delayMs = Math.pow(2, retryCount) * 1000;
+        await this._delay(delayMs); // 지수 백오프
         return this._performTokenRefresh(retryCount + 1, maxRetries);
       }
 
@@ -155,7 +155,17 @@ class TokenManager {
    * 토큰 정리
    */
   clearTokens(): void {
+    if (this.isClearing) {
+      return; // 이미 정리 중이면 중복 실행 방지
+    }
+
+    this.isClearing = true;
     useAuthStore.getState().clearAuth();
+
+    // 정리 완료 후 플래그 리셋 (다음 정리를 위해)
+    setTimeout(() => {
+      this.isClearing = false;
+    }, 100);
   }
 
   /**
@@ -183,7 +193,6 @@ export const tokenManager = TokenManager.getInstance();
 
 // 편의 함수들
 export const getAccessToken = () => tokenManager.getAccessToken();
-export const getRefreshToken = () => tokenManager.getRefreshToken();
 export const isTokenValid = () => tokenManager.isTokenValid();
 export const refreshAccessToken = (options?: TokenRefreshOptions) =>
   tokenManager.refreshAccessToken(options);

@@ -10,7 +10,7 @@ const DEFAULT_TEXTS = {
 } as const;
 
 interface PasswordInputProps extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'className'> {
-  error?: FieldError;
+  error?: FieldError | undefined;
   label?: string;
   placeholder?: string;
   description?: string | string[];

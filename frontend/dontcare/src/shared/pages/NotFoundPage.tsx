@@ -27,8 +27,9 @@ function NotFoundPage() {
 
         {/* Description with good contrast */}
         <p className="mx-auto mt-4 max-w-xl text-sm text-muted-foreground sm:text-base">
-          요청하신 페이지가 이동되었거나 삭제되었을 수 있어요. 입력하신 주소가 정확한지 다시 확인해
-          주세요.
+          요청하신 페이지가 이동되었거나 삭제되었을 수 있어요.
+          <br />
+          입력하신 주소가 정확한지 다시 확인해 주세요.
         </p>
 
         {/* Actions */}

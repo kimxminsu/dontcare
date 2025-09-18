@@ -78,10 +78,9 @@ export interface TokenResponse {
 
 /**
  * 토큰 갱신 요청 타입
+ * httpOnly 쿠키로 refresh token이 자동 전송되므로 body는 비어있음
  */
-export interface RefreshTokenRequest {
-  readonly refresh: string;
-}
+export type RefreshTokenRequest = object;
 
 /**
  * 토큰 갱신 응답 타입

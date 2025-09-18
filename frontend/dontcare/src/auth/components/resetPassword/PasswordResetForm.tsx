@@ -39,7 +39,6 @@ type CurrentStep = 1 | 2;
 
 export const PasswordResetForm = () => {
   const [currentStep, setCurrentStep] = useState<CurrentStep>(1);
-  const [step1Data, setStep1Data] = useState<PasswordResetStep1Values | null>(null);
 
   const step1Form = useForm<PasswordResetStep1Values>({
     resolver: zodResolver(passwordResetStep1Schema),
@@ -67,9 +66,8 @@ export const PasswordResetForm = () => {
     },
   });
 
-  const handleStep1Submit = (data: PasswordResetStep1Values): void => {
+  const handleStep1Submit = (): void => {
     // 1단계 로직을 여기에 구현하세요
-    setStep1Data(data);
     setCurrentStep(2);
   };
 
@@ -144,6 +142,25 @@ export const PasswordResetForm = () => {
                 <EmailInput {...field} error={step1Form.formState.errors.email} />
               )}
             />
+            {step1Form.watch('email') && (
+              <div className="text-center">
+                <p className="text-sm text-white/80">
+                  {UI_TEXTS.EMAIL_VERIFICATION_SENT_MESSAGE.replace(
+                    '{email}',
+                    step1Form.watch('email'),
+                  )}
+                </p>
+                <Button
+                  type="button"
+                  variant="link"
+                  size="sm"
+                  onClick={handleResendVerificationCode}
+                  className="text-xs text-white hover:text-white/80"
+                >
+                  {UI_TEXTS.EMAIL_VERIFICATION_RESEND_BUTTON}
+                </Button>
+              </div>
+            )}
             <Controller
               name="emailVerification"
               control={step1Form.control}
@@ -193,22 +210,6 @@ export const PasswordResetForm = () => {
                 {UI_TEXTS.BACK_TO_PREVIOUS_STEP_BUTTON}
               </Button>
             </div>
-            {step1Data?.email && (
-              <div className="text-center">
-                <p className="text-sm text-white/80">
-                  {UI_TEXTS.EMAIL_VERIFICATION_SENT_MESSAGE.replace('{email}', step1Data.email)}
-                </p>
-                <Button
-                  type="button"
-                  variant="link"
-                  size="sm"
-                  onClick={handleResendVerificationCode}
-                  className="text-xs text-white hover:text-white/80"
-                >
-                  {UI_TEXTS.EMAIL_VERIFICATION_RESEND_BUTTON}
-                </Button>
-              </div>
-            )}
           </form>
         )}
 
