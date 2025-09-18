@@ -15,24 +15,28 @@ export const useTokenRefresh = () => {
   const timerRef = useRef<NodeJS.Timeout | null>(null);
   const refreshTokenRef = useRef<(() => Promise<void>) | null>(null);
   const setupRefreshTimerRef = useRef<(() => void) | null>(null);
+  const isRefreshingRef = useRef<boolean>(false);
+  const lastAuthStateRef = useRef<boolean | null>(null);
 
   /**
    * 토큰 갱신 수행
    */
   const refreshToken = useCallback(async () => {
-    if (!isAuthenticated) {
+    if (!isAuthenticated || isRefreshingRef.current) {
       return;
     }
+
+    isRefreshingRef.current = true;
 
     try {
       await tokenManager.refreshAccessToken();
       // 새로운 토큰을 기반으로 재스케줄링
       setupRefreshTimerRef.current?.();
     } catch (error) {
-      console.error('Token refresh failed:', error);
-      // 토큰 갱신 실패 시 로그아웃 처리
+      // 토큰 갱신 실패 시 토큰만 정리, 리다이렉트는 ProtectedRoute에서 담당
       tokenManager.clearTokens();
-      window.location.href = '/login';
+    } finally {
+      isRefreshingRef.current = false;
     }
   }, [isAuthenticated]);
 
@@ -41,7 +45,11 @@ export const useTokenRefresh = () => {
    */
   const getTokenExpirationTime = useCallback((token: string): number => {
     try {
-      const payload = JSON.parse(atob(token.split('.')[1]));
+      const parts = token.split('.');
+      const payloadPart = parts[1];
+      if (!payloadPart) return 0;
+
+      const payload = JSON.parse(atob(payloadPart));
       return payload.exp * 1000; // 밀리초로 변환
     } catch {
       return 0;
@@ -96,15 +104,34 @@ export const useTokenRefresh = () => {
   setupRefreshTimerRef.current = setupRefreshTimer;
 
   useEffect(() => {
+    // 중복 실행 방지: 인증 상태가 실제로 변경된 경우에만 로그 출력
+    const hasAuthStateChanged = lastAuthStateRef.current !== isAuthenticated;
+    lastAuthStateRef.current = isAuthenticated;
+
     if (!isAuthenticated) {
+      if (hasAuthStateChanged) {
+      }
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
       }
+      isRefreshingRef.current = false; // 인증 해제 시 갱신 상태 리셋
       return;
     }
-    setupRefreshTimer();
+
+    // 충분한 지연 후 타이머 설정 (useAuthInitialization과의 경합 방지)
+    if (hasAuthStateChanged) {
+    }
+    const initDelay = setTimeout(() => {
+      if (hasAuthStateChanged) {
+      }
+      setupRefreshTimer();
+    }, 500);
+
     return () => {
+      if (hasAuthStateChanged) {
+      }
+      clearTimeout(initDelay);
       if (timerRef.current) {
         clearTimeout(timerRef.current);
         timerRef.current = null;
@@ -119,7 +146,7 @@ export const useTokenRefresh = () => {
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible' && isAuthenticated) {
         // 페이지가 다시 보이게 되었을 때 토큰 유효성 확인
-        const accessToken = getAccessToken();
+        const accessToken = useAuthStore.getState().getAccessToken();
         if (!accessToken) return;
         if (!tokenManager.isTokenValid()) {
           refreshTokenRef.current?.();
@@ -134,7 +161,7 @@ export const useTokenRefresh = () => {
     return () => {
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [isAuthenticated, getAccessToken]);
+  }, [isAuthenticated]);
 
   return {
     refreshToken,

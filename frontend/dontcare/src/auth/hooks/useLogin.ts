@@ -22,6 +22,7 @@ export const useLogin = () => {
     retry: false,
     mutationFn: loginApi,
     onSuccess: (data) => {
+      // API 가이드: refresh token은 httpOnly 쿠키에 자동 저장됨 (응답에서는 빈 값)
       // 로그인 응답에 이미 user 정보가 포함되어 있음
       // 메모리 기반 스토어에 저장 (localStorage 사용 안함)
       setAuth(data, data.user);

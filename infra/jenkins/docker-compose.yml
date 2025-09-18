@@ -3,7 +3,7 @@ version: '3.8'
 services:
   jenkins:
     build: .
-    container_name: Dockerfile
+    container_name: Dockerfile.jenkins
     restart: unless-stopped
     ports:
       - "8080:8080"

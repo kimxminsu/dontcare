@@ -6,6 +6,8 @@ import { App } from '@/App';
 import { HydrateFallback } from '@/shared/components/HydrateFallback';
 import { QueryProvider } from '@/shared/components/QueryProvider';
 import { AppErrorBoundary } from '@/shared/components/AppErrorBoundary';
+import { ProtectedRoute } from '@/shared/components/ProtectedRoute';
+import { RootRedirect } from '@/shared/components/RootRedirect';
 
 /**
  * 라우트 생성 로직을 추상화하는 함수
@@ -20,24 +22,37 @@ function createLazyRoute(
     async lazy() {
       const module = await lazyImport();
       const Component = Object.values(module)[0]; // 첫 번째 export된 컴포넌트 사용
+      if (!Component) {
+        throw new Error('No component found in module for index route');
+      }
       return { Component };
     },
   };
 }
 
 /**
- * 인덱스 라우트 생성 함수
- * index: true를 포함한 라우트를 생성합니다.
+ * 보호된 라우트 생성 함수
+ * ProtectedRoute로 감싸진 라우트를 생성합니다.
  */
-function createIndexRoute(
+function createProtectedRoute(
+  path: string,
   lazyImport: () => Promise<{ [key: string]: React.ComponentType }>,
 ): RouteObject {
   return {
-    index: true,
+    path,
     async lazy() {
       const module = await lazyImport();
-      const Component = Object.values(module)[0]; // 첫 번째 export된 컴포넌트 사용
-      return { Component };
+      const Component = Object.values(module)[0];
+      if (!Component) {
+        throw new Error(`No component found in module for path: ${path}`);
+      }
+      return {
+        Component: () => (
+          <ProtectedRoute>
+            <Component />
+          </ProtectedRoute>
+        ),
+      };
     },
   };
 }
@@ -50,8 +65,14 @@ const router = createBrowserRouter(
       HydrateFallback: HydrateFallback,
       errorElement: <AppErrorBoundary />,
       children: [
+        // Root redirect - 인증 상태에 따라 적절한 페이지로 리다이렉트
         {
-          ...createIndexRoute(() => import('@/onboarding/OnboardingPage')),
+          index: true,
+          Component: RootRedirect,
+        },
+        // Public routes - 인증 불필요
+        {
+          ...createLazyRoute('/onboarding', () => import('@/onboarding/OnboardingPage')),
         },
         {
           ...createLazyRoute('/login', () => import('@/auth/pages/LoginPage')),
@@ -62,8 +83,13 @@ const router = createBrowserRouter(
         {
           ...createLazyRoute('/password-reset', () => import('@/auth/pages/PasswordResetPage')),
         },
+        // Protected routes - 인증 필요
         {
-          ...createLazyRoute('/home', () => import('@/home/HomePage')),
+          ...createProtectedRoute('/home', () => import('@/home/HomePage')),
+        },
+        // 404 page
+        {
+          ...createLazyRoute('/workbench', () => import('@/workbench/AgentWorkbenchPage')),
         },
         {
           path: '*',
@@ -77,9 +103,6 @@ const router = createBrowserRouter(
   ],
   {
     basename: import.meta.env.BASE_URL,
-    future: {
-      v7_partialHydration: true,
-    },
   },
 );
 

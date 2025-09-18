@@ -5,7 +5,7 @@ import axios, {
   type AxiosError,
   type AxiosRequestConfig,
 } from 'axios';
-import { getValidAccessToken, clearTokens } from '@/auth/utils/tokenManager';
+import { getAccessToken, clearTokens } from '@/auth/utils/tokenManager';
 
 /**
  * 커스텀 요청 설정 타입 확장
@@ -19,7 +19,7 @@ interface CustomAxiosRequestConfig extends InternalAxiosRequestConfig {
 /**
  * 취소 가능한 요청 설정 타입
  */
-export interface CancellableRequestConfig extends AxiosRequestConfig {
+export interface CancellableRequestConfig extends Omit<AxiosRequestConfig, 'signal'> {
   signal?: AbortSignal;
 }
 
@@ -45,7 +45,7 @@ interface ApiConfig {
 const API_CONFIG: ApiConfig = {
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
   timeout: 10000,
-  retryAttempts: 3,
+  retryAttempts: 1, // 재시도 횟수를 1회로 줄임 (과도한 재시도 방지)
   retryDelay: 1000,
 } as const;
 
@@ -64,9 +64,9 @@ export interface ApiResponse<T = unknown> {
  */
 export interface ApiError {
   readonly message: string;
-  readonly code?: string;
-  readonly status?: number;
-  readonly details?: Record<string, unknown>;
+  readonly code?: string | undefined;
+  readonly status?: number | undefined;
+  readonly details?: Record<string, unknown> | undefined;
 }
 
 /**
@@ -78,15 +78,13 @@ const RETRYABLE_STATUS_CODES = [408, 429, 500, 502, 503, 504] as const;
  * 로깅 유틸리티
  */
 const logger = {
-  info: (message: string, data?: unknown) => {
-    if (import.meta.env.DEV) {
-      console.log(`[API Client] ${message}`, data);
-    }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  info: (_message: string, _data?: unknown) => {
+    // Console logs removed for production
   },
-  error: (message: string, error?: unknown) => {
-    if (import.meta.env.DEV) {
-      console.error(`[API Client] ${message}`, error);
-    }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  error: (_message: string, _error?: unknown) => {
+    // Console logs removed for production
   },
   warn: (message: string, data?: unknown) => {
     if (import.meta.env.DEV) {
@@ -138,6 +136,7 @@ const executeWithRetry = async <T>(requestFn: () => Promise<T>, retryCount = 0):
 export const axiosInstance: AxiosInstance = axios.create({
   baseURL: API_CONFIG.baseURL,
   timeout: API_CONFIG.timeout,
+  withCredentials: true, // httpOnly 쿠키 포함을 위해 추가
   headers: {
     'Content-Type': 'application/json',
     'X-Requested-With': 'XMLHttpRequest',
@@ -148,14 +147,19 @@ export const axiosInstance: AxiosInstance = axios.create({
  * Request 인터셉터
  */
 axiosInstance.interceptors.request.use(
-  async (config: CustomAxiosRequestConfig) => {
+  (config: CustomAxiosRequestConfig) => {
     // 인증이 필요한 엔드포인트인지 확인
-    const authEndpoints = ['/auth/login/', '/auth/signup/', '/auth/password/reset/'];
+    const authEndpoints = [
+      '/auth/login/',
+      '/auth/signup/',
+      '/auth/password/reset/',
+      '/auth/token/refresh/',
+    ];
     const isAuthEndpoint = authEndpoints.some((endpoint) => config.url?.includes(endpoint));
 
-    // 인증 엔드포인트가 아닌 경우에만 토큰 추가
+    // 인증 엔드포인트가 아닌 경우에만 토큰 추가 (동기적으로)
     if (!isAuthEndpoint) {
-      const token = await getValidAccessToken();
+      const token = getAccessToken();
       if (token) {
         config.headers.Authorization = `Bearer ${token}`;
       }
@@ -220,15 +224,10 @@ axiosInstance.interceptors.response.use(
       url: error.config?.url,
     });
 
-    // 401 에러 처리 - 토큰 정리 및 로그인 페이지 리다이렉트
+    // 401 에러 처리 - 토큰 정리만 수행, 리다이렉트는 ProtectedRoute에서 담당
     if (error.response?.status === 401) {
       clearTokens();
-      logger.warn('Authentication failed, redirecting to login');
-
-      // 현재 페이지가 로그인 페이지가 아닌 경우에만 리다이렉트
-      if (!window.location.pathname.includes('/login')) {
-        window.location.href = '/login';
-      }
+      logger.warn('Authentication failed, tokens cleared');
     }
 
     // 403 에러 처리 - 권한 없음
@@ -252,14 +251,32 @@ axiosInstance.interceptors.response.use(
 );
 
 /**
+ * 인증 관련 엔드포인트인지 확인
+ */
+const isAuthEndpoint = (url: string): boolean => {
+  const authEndpoints = [
+    '/auth/login/',
+    '/auth/signup/',
+    '/auth/password/reset/',
+    '/auth/token/refresh/',
+    '/auth/user/',
+  ];
+  return authEndpoints.some((endpoint) => url.includes(endpoint));
+};
+
+/**
  * 취소 가능한 요청을 위한 유틸리티 함수
  */
 const createCancellableRequest = <T>(
   requestFn: (signal?: AbortSignal) => Promise<T>,
   signal?: AbortSignal,
+  url?: string,
 ): Promise<T> => {
+  // 인증 관련 엔드포인트는 재시도하지 않음
+  const skipRetry = url && isAuthEndpoint(url);
+
   if (!signal) {
-    return executeWithRetry(() => requestFn());
+    return skipRetry ? requestFn() : executeWithRetry(() => requestFn());
   }
 
   return new Promise((resolve, reject) => {
@@ -269,7 +286,11 @@ const createCancellableRequest = <T>(
 
     signal.addEventListener('abort', abortHandler, { once: true });
 
-    executeWithRetry(() => requestFn(signal))
+    const executeRequest = skipRetry
+      ? requestFn(signal)
+      : executeWithRetry(() => requestFn(signal));
+
+    executeRequest
       .then(resolve)
       .catch(reject)
       .finally(() => {
@@ -285,61 +306,51 @@ export const apiClient = {
   /**
    * GET 요청
    */
-  get: <T = unknown>(url: string, config?: CancellableRequestConfig): Promise<AxiosResponse<T>> =>
+  get: <T = unknown>(url: string, config?: CancellableRequestConfig) =>
     createCancellableRequest(
-      (signal) => axiosInstance.get<T>(url, { ...config, signal }),
+      (signal) => axiosInstance.get<T>(url, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
    * POST 요청
    */
-  post: <T = unknown>(
-    url: string,
-    data?: unknown,
-    config?: CancellableRequestConfig,
-  ): Promise<AxiosResponse<T>> =>
+  post: <T = unknown>(url: string, data?: unknown, config?: CancellableRequestConfig) =>
     createCancellableRequest(
-      (signal) => axiosInstance.post<T>(url, data, { ...config, signal }),
+      (signal) => axiosInstance.post<T>(url, data, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
    * PUT 요청
    */
-  put: <T = unknown>(
-    url: string,
-    data?: unknown,
-    config?: CancellableRequestConfig,
-  ): Promise<AxiosResponse<T>> =>
+  put: <T = unknown>(url: string, data?: unknown, config?: CancellableRequestConfig) =>
     createCancellableRequest(
-      (signal) => axiosInstance.put<T>(url, data, { ...config, signal }),
+      (signal) => axiosInstance.put<T>(url, data, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
    * PATCH 요청
    */
-  patch: <T = unknown>(
-    url: string,
-    data?: unknown,
-    config?: CancellableRequestConfig,
-  ): Promise<AxiosResponse<T>> =>
+  patch: <T = unknown>(url: string, data?: unknown, config?: CancellableRequestConfig) =>
     createCancellableRequest(
-      (signal) => axiosInstance.patch<T>(url, data, { ...config, signal }),
+      (signal) => axiosInstance.patch<T>(url, data, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**
    * DELETE 요청
    */
-  delete: <T = unknown>(
-    url: string,
-    config?: CancellableRequestConfig,
-  ): Promise<AxiosResponse<T>> =>
+  delete: <T = unknown>(url: string, config?: CancellableRequestConfig) =>
     createCancellableRequest(
-      (signal) => axiosInstance.delete<T>(url, { ...config, signal }),
+      (signal) => axiosInstance.delete<T>(url, signal ? { ...config, signal } : config),
       config?.signal,
+      url,
     ),
 
   /**

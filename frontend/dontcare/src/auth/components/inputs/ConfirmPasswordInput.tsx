@@ -10,7 +10,7 @@ const DEFAULT_TEXTS = {
 
 interface ConfirmPasswordInputProps
   extends Omit<ComponentPropsWithoutRef<'input'>, 'type' | 'autoComplete' | 'className'> {
-  error?: FieldError;
+  error?: FieldError | undefined;
   label?: string;
   placeholder?: string;
   description?: string | string[];
