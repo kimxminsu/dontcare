@@ -1,1 +1,1 @@
-from .agent import news_search_agent
+from .agent import news_analyst_agent

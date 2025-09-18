@@ -1,1 +1,1 @@
-from .agent import financial_agent
+from .agent import financial_analyst_agent
