@@ -37,8 +37,8 @@ export function useLogout(): UseLogoutReturn {
       clearTokens();
       setStatus('success');
 
-      // 로그인 페이지로 리다이렉트
-      navigate('/login');
+      // 온보딩 페이지로 리다이렉트
+      navigate('/');
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : '로그아웃 중 오류가 발생했습니다.';
       setError(errorMessage);
@@ -47,7 +47,7 @@ export function useLogout(): UseLogoutReturn {
       // 에러가 발생해도 로컬에서는 로그아웃 처리
       clearAuth();
       clearTokens();
-      navigate('/login');
+      navigate('/');
     } finally {
       setIsLoading(false);
     }

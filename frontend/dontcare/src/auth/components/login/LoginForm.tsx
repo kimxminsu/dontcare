@@ -1,6 +1,7 @@
+import { useEffect, useState } from 'react';
 import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { loginSchema, type LoginFormValues } from '@/auth/schemas/auth.schemas';
 import { useLogin } from '@/auth/hooks/useLogin';
 import { Button } from '@/shared/components/ui/button';
@@ -26,6 +27,8 @@ const UI_TEXTS = {
 
 export function LoginForm() {
   const { mutate: login, isPending, isError, error } = useLogin();
+  const location = useLocation();
+  const [showWelcomeMessage, setShowWelcomeMessage] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -46,6 +49,20 @@ export function LoginForm() {
     formState: { errors },
   } = form;
 
+  // 회원가입 성공 후 환영 메시지 표시
+  useEffect(() => {
+    const searchParams = new URLSearchParams(location.search);
+    if (searchParams.get('signup') === 'success') {
+      setShowWelcomeMessage(true);
+      // 3초 후 환영 메시지 숨김
+      const timer = setTimeout(() => {
+        setShowWelcomeMessage(false);
+      }, 3000);
+      return () => clearTimeout(timer);
+    }
+    return undefined;
+  }, [location.search]);
+
   const onSubmit = (data: LoginFormValues): void => {
     login(data);
   };
@@ -61,6 +78,15 @@ export function LoginForm() {
         </CardDescription>
       </CardHeader>
       <CardContent>
+        {/* 환영 메시지 섹션 */}
+        {showWelcomeMessage && (
+          <div className="mb-4 rounded-lg border border-green-500/20 bg-green-500/10 p-3">
+            <p className="text-center text-sm text-green-400">
+              회원가입이 완료되었습니다! 로그인해주세요.
+            </p>
+          </div>
+        )}
+
         <form onSubmit={handleSubmit(onSubmit)}>
           {/* 입력 필드 섹션 */}
           <div className="space-y-1">

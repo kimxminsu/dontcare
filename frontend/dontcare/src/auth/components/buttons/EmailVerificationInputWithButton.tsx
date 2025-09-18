@@ -3,6 +3,7 @@ import type { FieldError } from 'react-hook-form';
 import { Label } from '@/shared/components/ui/label';
 import { Input } from '@/shared/components/ui/input';
 import { Button } from '@/shared/components/ui/button';
+import { LoadingSpinner } from '@/shared/components/ui/loading-spinner';
 
 const DEFAULT_TEXTS = {
   LABEL: '이메일 인증번호',
@@ -26,6 +27,8 @@ interface EmailVerificationInputWithButtonProps
   buttonDisabled?: boolean;
   onButtonClick: () => void;
   show?: boolean;
+  successMessage?: string;
+  showSuccessMessage?: boolean;
 }
 
 export const EmailVerificationInputWithButton = forwardRef<
@@ -49,6 +52,8 @@ export const EmailVerificationInputWithButton = forwardRef<
       buttonDisabled = false,
       onButtonClick,
       show = true,
+      successMessage,
+      showSuccessMessage = false,
       ...props
     },
     ref,
@@ -76,14 +81,17 @@ export const EmailVerificationInputWithButton = forwardRef<
             disabled={buttonDisabled || buttonLoading}
             className="btn-cta-primary whitespace-nowrap px-4 py-2 text-sm"
           >
-            {buttonLoading ? '확인 중...' : buttonText}
+            {buttonLoading ? <LoadingSpinner size="sm" /> : buttonText}
           </Button>
         </div>
         <div className="min-h-[1rem] space-y-1">
-          {error && (
+          {showSuccessMessage && successMessage && (
+            <p className={`text-sm text-green-400 ${errorClassName || ''}`}>{successMessage}</p>
+          )}
+          {error && !showSuccessMessage && (
             <p className={`text-sm text-red-400 ${errorClassName || ''}`}>{error.message}</p>
           )}
-          {description && (persistentDescription || !error) && (
+          {description && (persistentDescription || (!error && !showSuccessMessage)) && (
             <div className={`text-sm text-white/80 ${descriptionClassName || ''}`}>
               {Array.isArray(description) ? (
                 <ul className="list-inside list-disc space-y-1">

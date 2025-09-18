@@ -144,7 +144,7 @@ class TokenManager {
     // 토큰이 만료된 경우 갱신 시도
     try {
       return await this.refreshAccessToken();
-    } catch (error) {
+    } catch {
       this.clearTokens();
       return null;
     }

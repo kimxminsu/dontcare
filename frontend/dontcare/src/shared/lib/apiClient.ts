@@ -360,18 +360,63 @@ export const apiClient = {
 };
 
 /**
+ * 백엔드 응답에서 에러 메시지 추출
+ */
+const extractErrorMessage = (data: unknown): string => {
+  // Type guard for object with detail property
+  const hasDetail = (obj: unknown): obj is { detail: unknown } => {
+    return obj !== null && typeof obj === 'object' && 'detail' in obj;
+  };
+
+  // Type guard for object with message property
+  const hasMessage = (obj: unknown): obj is { message: unknown } => {
+    return obj !== null && typeof obj === 'object' && 'message' in obj;
+  };
+
+  // 1. detail 필드가 배열인 경우: { "detail": ["이메일이 이미 사용 중입니다"] }
+  if (hasDetail(data) && Array.isArray(data.detail) && data.detail.length > 0) {
+    return data.detail[0];
+  }
+
+  // 2. detail 필드가 문자열인 경우: { "detail": "에러 메시지" }
+  if (hasDetail(data) && typeof data.detail === 'string') {
+    return data.detail;
+  }
+
+  // 3. 필드별 에러 메시지가 배열인 경우: { "email": ["올바른 이메일 형식이 아닙니다"] }
+  if (data && typeof data === 'object') {
+    for (const [, value] of Object.entries(data)) {
+      if (Array.isArray(value) && value.length > 0 && typeof value[0] === 'string') {
+        return value[0];
+      }
+    }
+  }
+
+  // 4. message 필드 확인
+  if (hasMessage(data) && typeof data.message === 'string') {
+    return data.message;
+  }
+
+  return '';
+};
+
+/**
  * 에러 처리 유틸리티
  */
 export const handleApiError = (error: unknown): ApiError => {
   if (axios.isAxiosError(error)) {
     const axiosError = error as AxiosError;
-    const errorData = axiosError.response?.data as ApiErrorResponse | undefined;
+    const errorData = axiosError.response?.data;
+
+    // 백엔드 응답에서 구체적인 에러 메시지 추출
+    const extractedMessage = extractErrorMessage(errorData);
+    const fallbackMessage = axiosError.message || 'Unknown error occurred';
 
     return {
-      message: errorData?.message || axiosError.message || 'Unknown error occurred',
-      code: errorData?.code || axiosError.code,
+      message: extractedMessage || fallbackMessage,
+      code: (errorData as ApiErrorResponse)?.code || axiosError.code,
       status: axiosError.response?.status,
-      details: errorData?.details,
+      details: (errorData as ApiErrorResponse)?.details,
     };
   }
 

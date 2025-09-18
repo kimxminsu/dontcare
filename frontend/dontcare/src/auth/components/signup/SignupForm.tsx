@@ -60,6 +60,12 @@ export const SignupForm = () => {
   const [isSignupLoading, setIsSignupLoading] = useState(false);
   const [showRestartModal, setShowRestartModal] = useState(false);
 
+  // 성공 메시지 상태 관리
+  const [emailSuccessMessage, setEmailSuccessMessage] = useState('');
+  const [showEmailSuccess, setShowEmailSuccess] = useState(false);
+  const [otpSuccessMessage, setOtpSuccessMessage] = useState('');
+  const [showOtpSuccess, setShowOtpSuccess] = useState(false);
+
   const form = useForm<SignupFormValues>({
     resolver: zodResolver(signupSchema),
     mode: 'onChange',
@@ -109,18 +115,24 @@ export const SignupForm = () => {
 
   // 이메일 OTP 발송/재발송 핸들러
   const handleSendOtp = async (): Promise<void> => {
-    if (!isEmailValid || resendCount >= 5) return;
+    if (!isEmailValid || resendCount >= 5 || emailVerificationStatus === 'verified') return;
 
     setIsEmailOtpLoading(true);
     clearErrors('email');
+    setShowEmailSuccess(false);
 
     try {
       await requestSignupEmailOtpApi({ email: currentEmail });
       setEmailVerificationStatus('requested');
       setResendCount((prev) => prev + 1);
+
+      // 성공 메시지 표시
+      setEmailSuccessMessage('메일을 발송했습니다!');
+      setShowEmailSuccess(true);
     } catch (error) {
       const apiError = error as ApiError;
       setError('email', { message: apiError.message });
+      setShowEmailSuccess(false);
     } finally {
       setIsEmailOtpLoading(false);
     }
@@ -132,14 +144,24 @@ export const SignupForm = () => {
 
     setIsOtpVerifyLoading(true);
     clearErrors('emailVerification');
+    setShowOtpSuccess(false);
 
     try {
       await verifySignupOtpApi({
         email: currentEmail,
         code: currentEmailVerification,
       });
-      setEmailVerificationStatus('verified');
-      setOtpVerificationAttempts(0);
+
+      // 성공 메시지 표시
+      setOtpSuccessMessage('인증 완료했습니다!');
+      setShowOtpSuccess(true);
+
+      // 0.5초 후 입력창 숨김
+      setTimeout(() => {
+        setEmailVerificationStatus('verified');
+        setOtpVerificationAttempts(0);
+        setShowOtpSuccess(false);
+      }, 500);
     } catch (error) {
       const nextAttempts = otpVerificationAttempts + 1;
       setOtpVerificationAttempts(nextAttempts);
@@ -150,6 +172,7 @@ export const SignupForm = () => {
         const apiError = error as ApiError;
         setError('emailVerification', { message: apiError.message });
       }
+      setShowOtpSuccess(false);
     } finally {
       setIsOtpVerifyLoading(false);
     }
@@ -169,8 +192,8 @@ export const SignupForm = () => {
         password2: data.confirmPassword,
       });
 
-      // 회원가입 성공 시 로그인 페이지로 이동
-      navigate('/login');
+      // 회원가입 성공 시 성공 플래그와 함께 로그인 페이지로 이동
+      navigate('/login?signup=success');
     } catch (error) {
       const apiError = error as ApiError;
       setError('root', { message: apiError.message });
@@ -208,8 +231,12 @@ export const SignupForm = () => {
                     emailVerificationStatus === 'none' ? UI_TEXTS.SEND_OTP : UI_TEXTS.RESEND_OTP
                   }
                   buttonLoading={isEmailOtpLoading}
-                  buttonDisabled={!isEmailValid || resendCount >= 5}
+                  buttonDisabled={
+                    !isEmailValid || resendCount >= 5 || emailVerificationStatus === 'verified'
+                  }
                   onButtonClick={handleSendOtp}
+                  successMessage={emailSuccessMessage}
+                  showSuccessMessage={showEmailSuccess}
                 />
               )}
             />
@@ -224,6 +251,8 @@ export const SignupForm = () => {
                   buttonDisabled={!isOtpValid || otpVerificationAttempts >= 5}
                   onButtonClick={handleVerifyOtp}
                   show={emailVerificationStatus === 'requested'}
+                  successMessage={otpSuccessMessage}
+                  showSuccessMessage={showOtpSuccess}
                 />
               )}
             />
@@ -269,7 +298,14 @@ export const SignupForm = () => {
         </div>
 
         {/* 재시작 모달 */}
-        <Dialog open={showRestartModal} onOpenChange={setShowRestartModal}>
+        <Dialog
+          open={showRestartModal}
+          onOpenChange={(open) => {
+            // 5회 실패 모달은 바깥 클릭으로 닫히지 않도록 방지
+            if (!open) return;
+            setShowRestartModal(open);
+          }}
+        >
           <DialogContent className="border border-white/10 bg-white/5 backdrop-blur-md">
             <DialogHeader>
               <DialogTitle className="text-white">{UI_TEXTS.RESTART_MODAL_TITLE}</DialogTitle>

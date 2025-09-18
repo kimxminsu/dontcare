@@ -32,7 +32,7 @@ export const useTokenRefresh = () => {
       await tokenManager.refreshAccessToken();
       // 새로운 토큰을 기반으로 재스케줄링
       setupRefreshTimerRef.current?.();
-    } catch (error) {
+    } catch {
       // 토큰 갱신 실패 시 토큰만 정리, 리다이렉트는 ProtectedRoute에서 담당
       tokenManager.clearTokens();
     } finally {

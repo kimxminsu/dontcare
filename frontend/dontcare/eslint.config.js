@@ -61,6 +61,7 @@ export default [
       ...typescript.configs.recommended.rules,
       ...react.configs.recommended.rules,
       'react/react-in-jsx-scope': 'off',
+      'react/prop-types': 'off', // TypeScript handles type checking
       'react-hooks/rules-of-hooks': 'error',
       'react-hooks/exhaustive-deps': 'warn',
       ...query.configs.recommended.rules,
