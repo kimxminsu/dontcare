@@ -1,4 +1,4 @@
-import { useEffect, useState, useCallback, useRef } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useAuthStore } from '@/auth/stores/authStore';
 import { getUserApi } from '@/auth/services/authApi';
 import { tokenManager } from '@/auth/utils/tokenManager';
@@ -26,18 +26,16 @@ export const useAuthInitialization = () => {
     isLoading: true,
     error: null,
   });
-  const [, setInitializationAttempted] = useState(false);
   const isInitializingRef = useRef(false);
 
   /**
    * 재시도 함수
    */
-  const retry = useCallback(() => {
+  const retry = () => {
     if (!state.isLoading && !isInitializingRef.current) {
-      setInitializationAttempted(false); // 재시도 시 플래그 리셋
       isInitializingRef.current = false;
     }
-  }, [state.isLoading]);
+  };
 
   /**
    * 컴포넌트 마운트 시 초기화 실행 (한 번만)
@@ -60,12 +58,10 @@ export const useAuthInitialization = () => {
           isLoading: false,
           error: null,
         });
-        setInitializationAttempted(true);
         return;
       }
 
       isInitializingRef.current = true;
-      setInitializationAttempted(true);
 
       try {
         setState((prev) => ({ ...prev, isLoading: true, error: null }));
@@ -84,9 +80,8 @@ export const useAuthInitialization = () => {
           isLoading: false,
           error: null,
         });
-      } catch (error) {
+      } catch {
         // 모든 초기화 실패를 정상적인 "로그인 필요" 상태로 처리
-        console.warn('🔄 [AUTH_INIT] 인증 초기화 실패:', error);
         useAuthStore.getState().clearAuth();
         setState({
           isInitialized: true,
