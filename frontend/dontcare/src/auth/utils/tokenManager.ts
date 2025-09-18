@@ -103,10 +103,6 @@ class TokenManager {
       return access;
     } catch (error) {
       const apiError = error as ApiError;
-      console.error('🔑 [TOKEN_MANAGER] 토큰 갱신 실패:', {
-        error: apiError.message,
-        status: apiError.status,
-      });
 
       // 401 에러나 네트워크 에러 모두 즉시 실패 처리 (재시도 없음)
       if (apiError.status === 401) {
@@ -149,7 +145,6 @@ class TokenManager {
     try {
       return await this.refreshAccessToken();
     } catch (error) {
-      console.error('토큰 갱신 실패:', error);
       this.clearTokens();
       return null;
     }
@@ -165,4 +160,3 @@ export const isTokenValid = () => tokenManager.isTokenValid();
 export const refreshAccessToken = () => tokenManager.refreshAccessToken();
 export const getValidAccessToken = () => tokenManager.getValidAccessToken();
 export const clearTokens = () => tokenManager.clearTokens();
-  

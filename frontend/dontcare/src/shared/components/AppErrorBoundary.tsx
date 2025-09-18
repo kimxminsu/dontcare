@@ -61,11 +61,6 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
   componentDidCatch(error: unknown, errorInfo: ErrorInfo) {
     const normalized = toError(error);
 
-    // 에러 로깅 (개발 환경에서만)
-    if (process.env.NODE_ENV === 'development') {
-      console.error('App error caught by boundary:', normalized, errorInfo);
-    }
-
     // 외부 에러 리포팅 서비스에 전송 (예: Sentry)
     this.props.onError?.(normalized, errorInfo);
 

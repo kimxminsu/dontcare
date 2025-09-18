@@ -40,7 +40,6 @@ export function useLogout(): UseLogoutReturn {
       // 로그인 페이지로 리다이렉트
       navigate('/login');
     } catch (err) {
-      console.error('🚪 [LOGOUT] 서버 로그아웃 API 실패:', err);
       const errorMessage = err instanceof Error ? err.message : '로그아웃 중 오류가 발생했습니다.';
       setError(errorMessage);
       setStatus('error');

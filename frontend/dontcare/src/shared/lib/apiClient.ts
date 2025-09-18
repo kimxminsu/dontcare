@@ -82,10 +82,9 @@ const logger = {
   info: (_message: string, _data?: unknown) => {
     // Console logs removed for production
   },
-  error: (message: string, error?: unknown) => {
-    if (import.meta.env.DEV) {
-      console.error(`[API Client] ${message}`, error);
-    }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  error: (_message: string, _error?: unknown) => {
+    // Console logs removed for production
   },
   warn: (message: string, data?: unknown) => {
     if (import.meta.env.DEV) {
