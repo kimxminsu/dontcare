@@ -89,6 +89,9 @@ const router = createBrowserRouter(
         },
         // 404 page
         {
+          ...createLazyRoute('/workbench', () => import('@/workbench/AgentWorkbenchPage')),
+        },
+        {
           path: '*',
           async lazy() {
             const { NotFoundPage } = await import('@/shared/pages/NotFoundPage');
