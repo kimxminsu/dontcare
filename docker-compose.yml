@@ -24,7 +24,6 @@ services:
     ports:
       - "6379:6379"
     volumes:
-      - ./infra/redis/redis.conf:/usr/local/etc/redis/redis.conf
       - /home/ubuntu/redis-data:/data
     networks:
       - backend-net
@@ -45,8 +44,6 @@ services:
       dockerfile: Dockerfile.fastapi
     ports:
       - "9000:9000"
-    volumes:
-      - ./ai/dontcare:/app
     restart: unless-stopped
 
   django:
