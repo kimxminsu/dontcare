@@ -1,13 +1,13 @@
 // 1. React & built-ins
 import { forwardRef, useImperativeHandle, useRef, useEffect, useState } from 'react';
+import type { KeyboardEvent } from 'react';
 import { useComposerStore } from '@/workbench/stores/useComposerStore';
 
 // 2. External libs
 import { Button } from '@/shared/components/ui/button';
-import { Textarea } from '@/shared/components/ui/textarea';
+import { Textarea } from '@/shared/components/ui/textarea'
 
 // 3. Internal modules
-// (none)
 
 export interface ComposerHandle {
   focus: () => void;
@@ -17,10 +17,11 @@ export interface ComposerHandle {
 
 interface ComposerProps {
   onSubmit?: (value: string) => void;
+  disabled?: boolean;
 }
 
 export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Composer(
-  { onSubmit },
+  { onSubmit, disabled },
   ref,
 ) {
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
@@ -32,27 +33,16 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
 
   const [value, setValue] = useState('');
 
-  useEffect(() => {
-    setValue(draft);
-  }, [draft]); // 외부 드래프트 반영
-  useEffect(() => {
-    textareaRef.current?.focus();
-  }, [focusTick]); // 포커스 신호
+  useEffect(() => { setValue(draft); }, [draft]);        // 외부 드래프트 반영
+  useEffect(() => { textareaRef.current?.focus(); }, [focusTick]); // 포커스 신호
 
   useImperativeHandle(ref, () => ({
     focus: () => textareaRef.current?.focus(),
-    clear: () => {
-      setValue('');
-      clearDraft();
-    },
-    insert: (v: string) => {
-      setValue(v);
-      setDraft(v);
-      setTimeout(() => textareaRef.current?.focus(), 0);
-    },
+    clear: () => { setValue(''); clearDraft(); },
+    insert: (v: string) => { setValue(v); setDraft(v); setTimeout(() => textareaRef.current?.focus(), 0); },
   }));
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLTextAreaElement>) {
+  function handleKeyDown(e: KeyboardEvent<HTMLTextAreaElement>) {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       (e.currentTarget.form as HTMLFormElement | null)?.requestSubmit();
@@ -83,16 +73,15 @@ export const Composer = forwardRef<ComposerHandle, ComposerProps>(function Compo
         id="composer-textarea"
         ref={textareaRef}
         value={value}
-        onChange={(e) => {
-          setValue(e.target.value);
-          setDraft(e.target.value);
-        }}
+        onChange={(e) => { setValue(e.target.value); setDraft(e.target.value); }}
         onKeyDown={handleKeyDown}
         aria-label="프롬프트 입력창"
         className="min-h-[64px]"
+        disabled={disabled}
       />
+      
       <div className="mt-2 flex items-center justify-end gap-2">
-        <Button type="submit">실행</Button>
+        <Button type="submit" disabled={disabled}>실행</Button>
       </div>
     </form>
   );

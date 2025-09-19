@@ -17,7 +17,7 @@ export function MessageList({ messages }: MessageListProps) {
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     return () => {
-      // cleanup 없음
+      // cleanup noop
     };
   }, [messages]);
 
@@ -28,27 +28,35 @@ export function MessageList({ messages }: MessageListProps) {
       role="feed"
     >
       <ul role="list" className="space-y-3">
-        {messages.map((m) => (
-          <li
-            key={m.id}
-            role="listitem"
-            aria-label={m.role === 'user' ? '사용자 메시지' : '에이전트 메시지'}
-          >
-            <article
-              className={[
-                'rounded-xl border p-3',
-                m.role === 'assistant' ? 'bg-background/20' : 'bg-background/5',
-              ].join(' ')}
-            >
-              <header className="mb-1 text-xs text-muted-foreground">
-                {m.role === 'user' ? '사용자' : m.role === 'assistant' ? '에이전트' : '시스템'}
-              </header>
-              <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</p>
-            </article>
-          </li>
-        ))}
+        {messages.map((m) => {
+          const label =
+            m.role === 'user' ? '사용자' :
+            m.role === 'assistant' ? '어시스턴트' : '시스템';
+
+          const looksJson = /^\s*[\[{]/.test(m.content); // simple JSON-ish check
+          return (
+            <li key={m.id} role="listitem" aria-label={`${label} 메시지`}>
+              <article
+                className={[
+                  'rounded-xl border p-3',
+                  m.role === 'assistant' ? 'bg-background/20' : 'bg-background/5',
+                ].join(' ')}
+              >
+                <header className="mb-1 text-xs text-muted-foreground">{label}</header>
+                {looksJson ? (
+                  <pre className="whitespace-pre-wrap text-xs leading-relaxed overflow-auto">
+                    {m.content}
+                  </pre>
+                ) : (
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed">{m.content}</p>
+                )}
+              </article>
+            </li>
+          );
+        })}
       </ul>
       <div ref={endRef} />
     </section>
   );
 }
+
