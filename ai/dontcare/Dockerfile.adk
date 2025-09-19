@@ -7,20 +7,13 @@ RUN apt-get update && apt-get install -y \
 WORKDIR /app
 
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements.txt
 
-COPY agents/ /agents/
+COPY agents/ ./agents/
 
-RUN touch /agents/__init__.py
-
-COPY .env* ./
-COPY *.py ./
-COPY *.json ./
+ENV PYTHONPATH="/app"
 
 EXPOSE 9000
-
-HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost:9000/docs || exit 1
 
 CMD ["adk", "api_server", "--host=0.0.0.0", "--port=9000"]
