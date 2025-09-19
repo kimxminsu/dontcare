@@ -38,13 +38,40 @@ services:
       - /etc/letsencrypt:/etc/letsencrypt
     restart: unless-stopped
 
-  fastapi:
-    build:
+  # fastapi:
+  #   build:
+  #     context: ./ai/dontcare
+  #     dockerfile: Dockerfile.fastapi
+  #   ports:
+  #     - "9000:9000"
+  #   restart: unless-stopped
+
+  adk:
+    build: 
       context: ./ai/dontcare
-      dockerfile: Dockerfile.fastapi
+      dockerfile: Dockerfile.adk
+    image: my-adk-server:latest
+    container_name: adk
     ports:
       - "9000:9000"
+    volumes:
+      - ./ai/dontcare/sa.json:/secrets/sa.json:ro 
+    environment:
+      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/sa.json
+      - GOOGLE_CLOUD_PROJECT=gen-lang-client-0695899591
+      - GOOGLE_CLOUD_LOCATION=us-central1
+      - MEMORY_URI=agentengine://4441714714912751616
+      - SESSION_URI=agentengine://4441714714912751616
+      - ALLOW_ORIGINS=http://j13e107.p.ssafy.io,*
+      - PORT=9000
+      - PYTHONPATH=/agents
     restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/docs"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
 
   django:
     build:
