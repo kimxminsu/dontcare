@@ -1,3 +1,7 @@
+networks:
+  backend-net:
+    driver: bridge
+
 services:
 
   db:
@@ -10,6 +14,20 @@ services:
       - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
+    networks:
+      - backend-net
+
+  redis:
+    build:
+      context: ./infra/redis
+      dockerfile: Dockerfile.redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - ./infra/redis/redis.conf:/usr/local/etc/redis/redis.conf
+      - /home/ubuntu/redis-data:/data
+    networks:
+      - backend-net
 
   react:
     build:
@@ -47,6 +65,9 @@ services:
     restart: unless-stopped
     depends_on:
       - db
+      - redis
+    networks:
+      - backend-net
 
 volumes:
   postgres_data:
