@@ -1,7 +1,7 @@
 import { useAuthStore } from '@/auth/stores/authStore';
 import { Background } from '@/onboarding/components/Background';
 import { Hero } from '@/onboarding/components/Hero';
-import { Legal } from '@/onboarding/components/Legal';
+import { Footer } from '@/onboarding/components/Footer';
 import { ServiceIntro } from '@/onboarding/components/ServiceIntro';
 import { UsageGuide } from '@/onboarding/components/UsageGuide';
 import '@/onboarding/styles/onboarding.css';
@@ -54,7 +54,7 @@ export function OnboardingPage() {
           </SwiperSlide>
           <SwiperSlide data-hash="legal">
             <section id="legal" className="flex min-h-dvh items-center justify-center">
-              <Legal />
+              <Footer />
             </section>
           </SwiperSlide>
         </Swiper>
