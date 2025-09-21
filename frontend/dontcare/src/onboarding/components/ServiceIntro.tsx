@@ -1,8 +1,8 @@
 const FEATURES: ReadonlyArray<{ title: string; desc: string }> = [
-  { title: '시그널 에이전트', desc: '관심 종목의 추세·뉴스·거래대금을 종합하여 타이밍을 포착.' },
-  { title: '리스크 가드', desc: '급락·변동성 확대를 조기 감지하고 규칙 기반 알림 제공.' },
-  { title: '포트폴리오 코치', desc: '수익/손실 드라이버를 분석하고 리밸런싱 아이디어 제안.' },
-  { title: '리서치 요약', desc: '긴 리포트와 공시를 한 번에 핵심만 요약.' },
+  { title: '뉴스 비서', desc: '질문 의도를 파악해 관련 뉴스를 실시간 수집·요약하고, 출처를 함께 제시합니다.' },
+  { title: '재무 비서', desc: '기업의 재무제표·밸류에이션을 구조화해 핵심 지표를 비교·검증합니다.' },
+  { title: '기술 비서', desc: '실시간 주가의 추세·변동성·거래대금 등 기술 시그널을 결합해 구간별 리스크/기회 구간을 분석합니다.' },
+  { title: '백테스트 비서', desc: '전략 룰을 시뮬레이션해 수익률·MDD·샤프지수 등 성과를 검증하고 개선 포인트를 제안합니다.' },
 ];
 
 export function ServiceIntro() {
@@ -15,12 +15,12 @@ export function ServiceIntro() {
             <span className="inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-xs text-white/80">
               에이전트 소개
             </span>
-            <h2 className="text-glow gradient-text mt-4 text-[clamp(28px,4.5vw,56px)] font-semibold leading-tight">
-              시장의 노이즈를 정리하고 다음 한 수를 제안합니다.
+            <h2 className="text-glow gradient-text mt-4 text-[clamp(28px,4.5vw,44px)] font-semibold leading-tight">
+              투자 질문의 의도를 파악하고, 전문 비서로 라우팅합니다.
             </h2>
             <p className="mt-4 max-w-xl text-base text-white/80 sm:text-lg">
-              실시간 시그널, 리스크 알림, 포트폴리오 인사이트까지. 복잡한 흐름을 맥락으로 묶어
-              당신의 결정을 빠르고 간결하게 만듭니다.
+              돈케어는 뉴스·재무·기술·백테스트 4개의 에이전트가 협업해 <span className="whitespace-nowrap"> 실시간 수집 → 분석/검증 → 요약/시뮬레이션</span>을
+            한 번에 제공합니다. ‘감’이 아닌, 근거 있는 투자 결정을 돕습니다.
             </p>
           </div>
 

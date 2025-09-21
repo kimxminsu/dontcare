@@ -33,7 +33,7 @@ export function Hero() {
           당신을 위한 주식 투자 비서
         </p>
         <p className="mt-2 max-w-2xl animate-fadeup text-sm text-white/70 sm:text-base">
-          주식 투자 이제 신경 안 써도 된다. 에이전트가 다 해준다.
+          주식 투자 이제 신경 쓰지 마세요. 돈케어가 대신 관리해 드립니다.
         </p>
 
         <div className="mt-10 flex items-center gap-3">
