@@ -2,7 +2,7 @@ import { useLogout } from '@/auth/hooks/useLogout';
 import { Button } from '@/shared/components/ui/button';
 import { Link } from 'react-router-dom';
 
-export function HomePage() {
+export function MainPage() {
   const { logout, isLoading, error } = useLogout();
 
   const handleLogout = () => {

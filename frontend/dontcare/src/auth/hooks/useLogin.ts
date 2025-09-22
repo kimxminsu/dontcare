@@ -27,8 +27,8 @@ export const useLogin = () => {
       // 메모리 기반 스토어에 저장 (localStorage 사용 안함)
       setAuth(data, data.user);
 
-      // 홈페이지로 리다이렉트
-      navigate('/home');
+      // 메인페이지로 리다이렉트
+      navigate('/main');
     },
     onError: () => {
       // 에러는 LoginForm에서 처리됨 (UI에 표시)
