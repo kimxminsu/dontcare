@@ -16,5 +16,5 @@ ENV PYTHONPATH="/app"
 
 EXPOSE 9000
 
-CMD ["adk", "api_server", "--host=0.0.0.0", "--port=9000", "--allow_origins='*'", "--root-path=/ai"]
+CMD ["adk", "api_server", "--host=0.0.0.0", "--port=9000", "--allow_origins='*'"]
 
