@@ -1,5 +1,5 @@
 // src/services/adkClient.ts
-export const API_BASE = (import.meta as any)?.env?.VITE_API_BASE ?? "http://127.0.0.1:8000";
+export const API_BASE = (import.meta as any)?.env?.VITE_API_BASE ?? "https://j13e107.p.ssafy.io/ai";
 export const APP_NAME  = (import.meta as any)?.env?.VITE_APP_NAME  ?? "agents";
 
 export function makeUserId() {
