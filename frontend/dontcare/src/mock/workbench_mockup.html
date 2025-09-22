@@ -1,0 +1,1339 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Don't Care - AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-primary: #0a0b0d;
+            --bg-secondary: #141518;
+            --bg-tertiary: #1a1b1f;
+            --bg-chat: #1e1f24;
+            --bg-user-message: #7c3aed;
+            --text-primary: #ffffff;
+            --text-secondary: #9ca3af;
+            --text-muted: #6b7280;
+            --accent-primary: #7c3aed;
+            --accent-secondary: #a855f7;
+            --accent-gradient: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
+            --border-color: #2d2e33;
+            --success: #10b981;
+            --error: #ef4444;
+            --warning: #f59e0b;
+            --info: #3b82f6;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            height: 100vh;
+            overflow: hidden;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            position: relative;
+        }
+
+        /* Sidebar Toggle Button */
+        .sidebar-toggle {
+            position: fixed;
+            left: 20px;
+            top: 20px;
+            z-index: 1000;
+            width: 36px;
+            height: 36px;
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-secondary);
+            transition: all 0.2s;
+        }
+
+        .sidebar-toggle:hover {
+            background: var(--bg-chat);
+            border-color: var(--accent-primary);
+            color: var(--text-primary);
+        }
+
+        .sidebar.collapsed ~ .main-content .sidebar-toggle {
+            left: 20px;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            transition: margin-left 0.3s ease;
+            position: relative;
+            z-index: 100;
+        }
+
+        .sidebar.collapsed {
+            margin-left: -280px;
+        }
+
+        .sidebar-header {
+            padding: 70px 24px 24px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gradient);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            font-size: 18px;
+        }
+
+        .new-chat-btn {
+            width: 100%;
+            padding: 12px 20px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 8px;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 16px;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .new-chat-btn:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(168, 85, 247, 0.3);
+        }
+
+        .chat-history {
+            flex: 1;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .history-section {
+            margin-bottom: 24px;
+        }
+
+        .history-title {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            padding: 0 8px;
+        }
+
+        .history-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 2px;
+            font-size: 14px;
+            color: var(--text-secondary);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .history-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .history-item.active {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        /* User Profile Section */
+        .user-profile {
+            padding: 16px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-secondary);
+            position: relative;
+        }
+
+        .user-profile-btn {
+            width: 100%;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px;
+            background: transparent;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.2s;
+            color: var(--text-primary);
+        }
+
+        .user-profile-btn:hover {
+            background: var(--bg-tertiary);
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .user-info {
+            flex: 1;
+            text-align: left;
+        }
+
+        .user-name {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .user-email {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        /* Profile Dropdown Menu */
+        .profile-dropdown {
+            position: absolute;
+            bottom: 100%;
+            left: 16px;
+            right: 16px;
+            background: var(--bg-chat);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 8px;
+            margin-bottom: 8px;
+            display: none;
+            box-shadow: 0 -4px 12px rgba(0,0,0,0.3);
+        }
+
+        .profile-dropdown.show {
+            display: block;
+        }
+
+        .dropdown-item {
+            padding: 10px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-size: 14px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .dropdown-item:hover {
+            background: var(--bg-tertiary);
+            color: var(--text-primary);
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background: var(--border-color);
+            margin: 8px 0;
+        }
+
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-primary);
+            transition: margin-left 0.3s ease;
+        }
+
+        /* Right Sidebar - Agents */
+        .agents-sidebar {
+            width: 280px;
+            background: var(--bg-secondary);
+            border-left: 1px solid var(--border-color);
+            padding: 24px 16px;
+            overflow-y: auto;
+        }
+
+        .agents-header {
+            margin-bottom: 20px;
+            padding: 0 8px;
+        }
+
+        .agents-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .agents-subtitle {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .agent-card {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .agent-card:hover {
+            background: var(--bg-chat);
+            transform: translateX(-4px);
+        }
+
+        .agent-card.selected {
+            background: var(--bg-chat);
+            border-color: var(--accent-primary);
+        }
+
+        .agent-card.active {
+            animation: borderGlow 2s linear infinite;
+            background: var(--bg-chat);
+        }
+
+        .agent-card.active::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #7c3aed, #a855f7, #7c3aed, #a855f7);
+            background-size: 300% 300%;
+            border-radius: 12px;
+            z-index: -1;
+            animation: gradientRotate 3s linear infinite;
+        }
+
+        @keyframes gradientRotate {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .agent-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-secondary);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .agent-card.selected .agent-icon,
+        .agent-card.active .agent-icon {
+            background: var(--accent-gradient);
+        }
+
+        .agent-name {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .agent-description {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        .agent-status {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            font-size: 11px;
+            color: var(--text-muted);
+        }
+
+        .status-indicator {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-muted);
+        }
+
+        .agent-card.active .status-indicator {
+            background: var(--success);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .chat-container {
+            flex: 1;
+            overflow-y: auto;
+            padding: 80px 24px 32px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .welcome-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            text-align: center;
+            padding: 40px;
+            animation: fadeInUp 0.6s ease;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .welcome-icon {
+            width: 80px;
+            height: 80px;
+            background: var(--accent-gradient);
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 900;
+            margin-bottom: 24px;
+            box-shadow: 0 8px 32px rgba(168, 85, 247, 0.2);
+        }
+
+        .welcome-title {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 12px;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .welcome-subtitle {
+            font-size: 16px;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            width: 100%;
+            max-width: 600px;
+        }
+
+        .suggestion-card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: left;
+        }
+
+        .suggestion-card:hover {
+            background: var(--bg-tertiary);
+            border-color: var(--accent-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .suggestion-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--bg-chat);
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 12px;
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .suggestion-title {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--text-primary);
+        }
+
+        .suggestion-desc {
+            font-size: 12px;
+            color: var(--text-muted);
+            line-height: 1.4;
+        }
+
+        /* Messages */
+        .messages-wrapper {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            width: 100%;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: slideUp 0.4s ease;
+        }
+
+        .message.user {
+            flex-direction: row-reverse;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .message-bubble {
+            max-width: 70%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        .message.ai .message-bubble {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-bottom-left-radius: 4px;
+        }
+
+        .message.user .message-bubble {
+            background: var(--bg-user-message);
+            color: white;
+            border-bottom-right-radius: 4px;
+        }
+
+        .ai-avatar-small {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 14px;
+            flex-shrink: 0;
+        }
+
+        /* Input Area */
+        .input-container {
+            padding: 0 24px 24px;
+            background: var(--bg-primary);
+        }
+
+        .input-wrapper {
+            max-width: 800px;
+            margin: 0 auto;
+            position: relative;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 12px 16px;
+            transition: border-color 0.2s;
+        }
+
+        .input-wrapper:focus-within {
+            border-color: var(--accent-primary);
+        }
+
+        .selected-agent-tag {
+            display: none;
+            background: var(--accent-gradient);
+            color: white;
+            font-size: 11px;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 12px;
+            margin-bottom: 8px;
+            width: fit-content;
+        }
+
+        .selected-agent-tag.show {
+            display: inline-block;
+        }
+
+        .input-box {
+            width: 100%;
+            background: transparent;
+            border: none;
+            padding: 4px 40px 4px 0;
+            color: var(--text-primary);
+            font-size: 15px;
+            resize: none;
+            outline: none;
+            font-family: inherit;
+            line-height: 1.5;
+            min-height: 24px;
+            max-height: 200px;
+        }
+
+        .input-box::placeholder {
+            color: var(--text-muted);
+        }
+
+        .send-btn {
+            position: absolute;
+            right: 12px;
+            bottom: 50%;
+            transform: translateY(50%);
+            width: 32px;
+            height: 32px;
+            background: var(--accent-gradient);
+            border: none;
+            border-radius: 50%;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .send-btn:hover:not(:disabled) {
+            transform: translateY(50%) scale(1.1);
+            box-shadow: 0 2px 8px rgba(168, 85, 247, 0.3);
+        }
+
+        .send-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* Loading Animation */
+        .typing-indicator {
+            display: flex;
+            gap: 4px;
+            padding: 8px 0;
+        }
+
+        .typing-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--text-muted);
+            border-radius: 50%;
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-secondary);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--border-color);
+        }
+
+        /* Market Widget */
+        .market-widget {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .market-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .market-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .market-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+        }
+
+        .market-item {
+            background: var(--bg-chat);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .market-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .market-symbol {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .market-price {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .market-change {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--error);
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .agents-sidebar {
+                position: absolute;
+                right: 0;
+                height: 100%;
+                z-index: 99;
+                transform: translateX(100%);
+                transition: transform 0.3s ease;
+            }
+
+            .agents-sidebar.show {
+                transform: translateX(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                position: absolute;
+                height: 100%;
+                z-index: 999;
+            }
+
+            .suggestion-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .market-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Left Sidebar -->
+        <div class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">D</div>
+                    <span>Don't Care</span>
+                </div>
+                <button class="new-chat-btn">+ New Chat</button>
+            </div>
+            <div class="chat-history">
+                <div class="history-section">
+                    <div class="history-title">Today</div>
+                    <div class="history-item active">Portfolio Analysis Request</div>
+                    <div class="history-item">Market Trends Discussion</div>
+                    <div class="history-item">Investment Strategy</div>
+                </div>
+                <div class="history-section">
+                    <div class="history-title">Yesterday</div>
+                    <div class="history-item">Tech Stocks Research</div>
+                    <div class="history-item">Risk Assessment</div>
+                    <div class="history-item">Earnings Report Analysis</div>
+                </div>
+                <div class="history-section">
+                    <div class="history-title">Previous 7 Days</div>
+                    <div class="history-item">Crypto Market Overview</div>
+                    <div class="history-item">Bond Portfolio Review</div>
+                    <div class="history-item">ETF Recommendations</div>
+                    <div class="history-item">Tax Strategy Planning</div>
+                </div>
+            </div>
+
+            <!-- User Profile Section -->
+            <div class="user-profile">
+                <div class="profile-dropdown" id="profileDropdown">
+                    <div class="dropdown-item" onclick="showMyInfo()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                            <circle cx="12" cy="7" r="4"/>
+                        </svg>
+                        My Information
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <div class="dropdown-item" onclick="logout()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                            <polyline points="16 17 21 12 16 7"/>
+                            <line x1="21" y1="12" x2="9" y2="12"/>
+                        </svg>
+                        Log Out
+                    </div>
+                </div>
+                <button class="user-profile-btn" onclick="toggleProfileMenu()">
+                    <div class="user-avatar">JK</div>
+                    <div class="user-info">
+                        <div class="user-name">John Kim</div>
+                        <div class="user-email">john.kim@example.com</div>
+                    </div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Sidebar Toggle Button -->
+            <button class="sidebar-toggle" onclick="toggleSidebar()">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <line x1="3" y1="12" x2="21" y2="12"/>
+                    <line x1="3" y1="6" x2="21" y2="6"/>
+                    <line x1="3" y1="18" x2="21" y2="18"/>
+                </svg>
+            </button>
+
+            <div class="chat-container" id="chatContainer">
+                <!-- Welcome Screen -->
+                <div class="welcome-screen" id="welcomeScreen">
+                    <div class="welcome-icon">DC</div>
+                    <h1 class="welcome-title">Multi-Agent Investment Platform</h1>
+                    <p class="welcome-subtitle">
+                        Select an agent or let our system automatically route your query to the most suitable specialist
+                    </p>
+
+                    <!-- Market Widget -->
+                    <div class="market-widget" style="max-width: 600px; width: 100%; margin-bottom: 30px;">
+                        <div class="market-header">
+                            <span class="market-title">MARKET OVERVIEW</span>
+                            <span class="market-time">Live Data</span>
+                        </div>
+                        <div class="market-grid">
+                            <div class="market-item">
+                                <div class="market-symbol">S&P 500</div>
+                                <div class="market-price">4,783.45</div>
+                                <div class="market-change positive">+0.82%</div>
+                            </div>
+                            <div class="market-item">
+                                <div class="market-symbol">NASDAQ</div>
+                                <div class="market-price">15,123.68</div>
+                                <div class="market-change positive">+1.24%</div>
+                            </div>
+                            <div class="market-item">
+                                <div class="market-symbol">DOW</div>
+                                <div class="market-price">37,863.80</div>
+                                <div class="market-change negative">-0.15%</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="suggestion-grid">
+                        <div class="suggestion-card" onclick="sendSuggestion('What are the latest market news?')">
+                            <div class="suggestion-icon">N</div>
+                            <div class="suggestion-title">Market News</div>
+                            <div class="suggestion-desc">Get real-time market updates and news analysis</div>
+                        </div>
+                        <div class="suggestion-card" onclick="sendSuggestion('Analyze my portfolio performance')">
+                            <div class="suggestion-icon">F</div>
+                            <div class="suggestion-title">Financial Analysis</div>
+                            <div class="suggestion-desc">Deep dive into financial metrics and valuations</div>
+                        </div>
+                        <div class="suggestion-card" onclick="sendSuggestion('Technical analysis of AAPL')">
+                            <div class="suggestion-icon">T</div>
+                            <div class="suggestion-title">Technical Charts</div>
+                            <div class="suggestion-desc">Chart patterns and technical indicators</div>
+                        </div>
+                        <div class="suggestion-card" onclick="sendSuggestion('Backtest my strategy')">
+                            <div class="suggestion-icon">B</div>
+                            <div class="suggestion-title">Strategy Backtesting</div>
+                            <div class="suggestion-desc">Test and optimize trading strategies</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Messages will appear here -->
+                <div class="messages-wrapper" id="messagesContainer" style="display: none;"></div>
+            </div>
+
+            <!-- Input Area -->
+            <div class="input-container">
+                <div class="input-wrapper">
+                    <div class="selected-agent-tag" id="selectedAgentTag"></div>
+                    <textarea 
+                        class="input-box" 
+                        id="messageInput"
+                        placeholder="Ask anything about markets, stocks, or investment strategies..."
+                        rows="1"
+                    ></textarea>
+                    <button class="send-btn" id="sendBtn" onclick="sendMessage()">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="22" y1="2" x2="11" y2="13"/>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar - Agents -->
+        <div class="agents-sidebar">
+            <div class="agents-header">
+                <h2 class="agents-title">AI Agents</h2>
+                <p class="agents-subtitle">Select an agent or let the system auto-route your query</p>
+            </div>
+
+            <div class="agent-card" data-agent="news" onclick="selectAgent('news')">
+                <div class="agent-icon">N</div>
+                <div class="agent-name">News Secretary</div>
+                <div class="agent-description">Real-time market news, events, and sentiment analysis</div>
+                <div class="agent-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="finance" onclick="selectAgent('finance')">
+                <div class="agent-icon">F</div>
+                <div class="agent-name">Finance Secretary</div>
+                <div class="agent-description">Financial statements, valuations, and fundamental analysis</div>
+                <div class="agent-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="technical" onclick="selectAgent('technical')">
+                <div class="agent-icon">T</div>
+                <div class="agent-name">Technical Secretary</div>
+                <div class="agent-description">Chart patterns, indicators, and technical trading signals</div>
+                <div class="agent-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+
+            <div class="agent-card" data-agent="backtest" onclick="selectAgent('backtest')">
+                <div class="agent-icon">B</div>
+                <div class="agent-name">Backtest Secretary</div>
+                <div class="agent-description">Strategy testing, optimization, and historical performance</div>
+                <div class="agent-status">
+                    <span class="status-indicator"></span>
+                    <span class="status-text">Ready</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let isFirstMessage = true;
+        let selectedAgent = null;
+        let activeAgent = null;
+
+        // Agent configurations
+        const agents = {
+            news: {
+                name: 'News Secretary',
+                keywords: ['news', 'market', 'event', 'announcement', 'sentiment', 'latest', 'today', 'update'],
+                color: '#3b82f6'
+            },
+            finance: {
+                name: 'Finance Secretary',
+                keywords: ['financial', 'earnings', 'revenue', 'profit', 'valuation', 'fundamental', 'balance', 'income', 'cash flow', 'portfolio'],
+                color: '#10b981'
+            },
+            technical: {
+                name: 'Technical Secretary',
+                keywords: ['technical', 'chart', 'pattern', 'indicator', 'rsi', 'macd', 'moving average', 'support', 'resistance', 'trend'],
+                color: '#f59e0b'
+            },
+            backtest: {
+                name: 'Backtest Secretary',
+                keywords: ['backtest', 'strategy', 'historical', 'performance', 'optimization', 'test', 'simulate'],
+                color: '#ef4444'
+            }
+        };
+
+        // Toggle Sidebar
+        function toggleSidebar() {
+            const sidebar = document.getElementById('sidebar');
+            sidebar.classList.toggle('collapsed');
+        }
+
+        // Toggle Profile Menu
+        function toggleProfileMenu() {
+            const dropdown = document.getElementById('profileDropdown');
+            dropdown.classList.toggle('show');
+        }
+
+        // Close profile menu when clicking outside
+        document.addEventListener('click', function(e) {
+            const profileBtn = document.querySelector('.user-profile-btn');
+            const dropdown = document.getElementById('profileDropdown');
+            
+            if (!profileBtn.contains(e.target) && !dropdown.contains(e.target)) {
+                dropdown.classList.remove('show');
+            }
+        });
+
+        // Profile Menu Actions
+        function showMyInfo() {
+            alert('My Information: John Kim\nEmail: john.kim@example.com\nAccount Type: Premium\nMember Since: 2023');
+            toggleProfileMenu();
+        }
+
+        function logout() {
+            if (confirm('Are you sure you want to log out?')) {
+                alert('Logging out...');
+            }
+            toggleProfileMenu();
+        }
+
+        // Agent Selection
+        function selectAgent(agentId) {
+            // Remove previous selection
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+
+            // Toggle selection
+            if (selectedAgent === agentId) {
+                selectedAgent = null;
+                document.getElementById('selectedAgentTag').classList.remove('show');
+            } else {
+                selectedAgent = agentId;
+                const card = document.querySelector(`[data-agent="${agentId}"]`);
+                card.classList.add('selected');
+                
+                // Show selected agent tag
+                const tag = document.getElementById('selectedAgentTag');
+                tag.textContent = `Agent: ${agents[agentId].name}`;
+                tag.classList.add('show');
+            }
+        }
+
+        // Determine which agent to use based on message content
+        function determineAgent(message) {
+            if (selectedAgent) {
+                return selectedAgent;
+            }
+
+            // Auto-routing based on keywords
+            const lowerMessage = message.toLowerCase();
+            for (const [agentId, config] of Object.entries(agents)) {
+                if (config.keywords.some(keyword => lowerMessage.includes(keyword))) {
+                    return agentId;
+                }
+            }
+
+            // Default to finance agent
+            return 'finance';
+        }
+
+        // Activate agent card animation
+        function activateAgent(agentId) {
+            // Deactivate all agents
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('active');
+                const statusText = card.querySelector('.status-text');
+                statusText.textContent = 'Ready';
+            });
+
+            // Activate specific agent
+            const card = document.querySelector(`[data-agent="${agentId}"]`);
+            card.classList.add('active');
+            const statusText = card.querySelector('.status-text');
+            statusText.textContent = 'Processing...';
+            
+            activeAgent = agentId;
+        }
+
+        // Deactivate all agents
+        function deactivateAgents() {
+            document.querySelectorAll('.agent-card').forEach(card => {
+                card.classList.remove('active');
+                const statusText = card.querySelector('.status-text');
+                statusText.textContent = 'Ready';
+            });
+            activeAgent = null;
+        }
+
+        // Auto-resize textarea
+        const messageInput = document.getElementById('messageInput');
+        messageInput.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = Math.min(this.scrollHeight, 200) + 'px';
+        });
+
+        // Enter key handling
+        messageInput.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        });
+
+        function sendMessage() {
+            const input = document.getElementById('messageInput');
+            const message = input.value.trim();
+            
+            if (!message) return;
+
+            if (isFirstMessage) {
+                document.getElementById('welcomeScreen').style.display = 'none';
+                document.getElementById('messagesContainer').style.display = 'block';
+                isFirstMessage = false;
+            }
+
+            // Determine and activate agent
+            const agentToUse = determineAgent(message);
+            activateAgent(agentToUse);
+
+            addMessage(message, 'user');
+            input.value = '';
+            input.style.height = 'auto';
+            
+            // Clear selected agent after sending
+            if (selectedAgent) {
+                selectAgent(selectedAgent); // This will deselect
+            }
+            
+            // Simulate AI response
+            setTimeout(() => {
+                addTypingIndicator();
+                setTimeout(() => {
+                    removeTypingIndicator();
+                    const aiResponse = generateAIResponse(message, agentToUse);
+                    addMessage(aiResponse, 'ai');
+                    deactivateAgents();
+                }, 2000);
+            }, 500);
+        }
+
+        function sendSuggestion(text) {
+            document.getElementById('messageInput').value = text;
+            sendMessage();
+        }
+
+        function addMessage(text, role) {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${role}`;
+            
+            if (role === 'ai') {
+                const avatarDiv = document.createElement('div');
+                avatarDiv.className = 'ai-avatar-small';
+                avatarDiv.textContent = activeAgent ? agents[activeAgent].name.charAt(0) : 'R';
+                messageDiv.appendChild(avatarDiv);
+            }
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            bubbleDiv.textContent = text;
+            
+            messageDiv.appendChild(bubbleDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function addTypingIndicator() {
+            const messagesContainer = document.getElementById('messagesContainer');
+            const messageDiv = document.createElement('div');
+            messageDiv.id = 'typingIndicator';
+            messageDiv.className = 'message ai';
+            
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'ai-avatar-small';
+            avatarDiv.textContent = activeAgent ? agents[activeAgent].name.charAt(0) : 'R';
+            
+            const bubbleDiv = document.createElement('div');
+            bubbleDiv.className = 'message-bubble';
+            
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.className = 'typing-indicator';
+            indicatorDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+            
+            bubbleDiv.appendChild(indicatorDiv);
+            messageDiv.appendChild(avatarDiv);
+            messageDiv.appendChild(bubbleDiv);
+            messagesContainer.appendChild(messageDiv);
+            
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+
+        function removeTypingIndicator() {
+            const indicator = document.getElementById('typingIndicator');
+            if (indicator) {
+                indicator.remove();
+            }
+        }
+
+        function generateAIResponse(message, agentId) {
+            const responses = {
+                news: {
+                    default: "Based on today's market news: Major indices are showing mixed signals with S&P 500 up 0.3% following Fed comments. Tech sector leads gains with NASDAQ climbing 1.2%. Key headlines include Apple's new product announcement and Tesla's Q4 delivery numbers exceeding expectations.",
+                    market: "Breaking market news: Federal Reserve maintains hawkish stance, signaling potential rate holds through Q2. Dollar strengthens against major currencies. European markets closed higher on positive economic data from Germany."
+                },
+                finance: {
+                    default: "Financial analysis complete: Based on the latest quarterly reports, revenue growth across S&P 500 companies averaged 7.3% YoY. Profit margins compressed slightly to 11.2% due to rising operational costs. Valuation metrics suggest market trading at 18.5x forward P/E.",
+                    portfolio: "Portfolio analysis: Your current allocation shows 65% equities, 25% bonds, 10% alternatives. Year-to-date return of 14.2% outperforms benchmark by 2.8%. Suggest rebalancing tech exposure from 35% to 30% to reduce concentration risk."
+                },
+                technical: {
+                    default: "Technical analysis indicates: Major support level at 4,750 on S&P 500 with resistance at 4,820. RSI at 58 suggests neutral momentum. MACD showing potential bullish crossover. 50-day MA acting as dynamic support.",
+                    chart: "Chart pattern identified: Ascending triangle formation on daily timeframe suggesting bullish continuation. Volume confirms pattern validity. Target price projects 5% upside from current levels. Stop-loss recommended at -2% below support."
+                },
+                backtest: {
+                    default: "Backtest results: Strategy generated 18.7% annual return over 5-year period with 12.3% volatility. Sharpe ratio of 1.52 outperforms buy-and-hold. Maximum drawdown of -15.2% occurred during March 2020. Win rate: 58% with 1.8:1 profit factor.",
+                    strategy: "Strategy optimization complete: Enhanced parameters show 22.4% potential annual return with reduced drawdown to -12.8%. Optimal position sizing: 2% risk per trade. Suggested improvements include adding volatility filter and trend confirmation indicators."
+                }
+            };
+
+            const lowerMessage = message.toLowerCase();
+            const agentResponses = responses[agentId] || responses.finance;
+            
+            // Check for specific keywords in message
+            if (lowerMessage.includes('portfolio')) return agentResponses.portfolio || agentResponses.default;
+            if (lowerMessage.includes('chart') || lowerMessage.includes('technical')) return responses.technical.chart || responses.technical.default;
+            if (lowerMessage.includes('strategy')) return agentResponses.strategy || agentResponses.default;
+            if (lowerMessage.includes('market') || lowerMessage.includes('news')) return responses.news.market || responses.news.default;
+            
+            return agentResponses.default;
+        }
+
+        // Simulate real-time market updates
+        setInterval(() => {
+            const marketItems = document.querySelectorAll('.market-price');
+            marketItems.forEach(item => {
+                const currentPrice = parseFloat(item.textContent.replace(',', ''));
+                const change = (Math.random() - 0.5) * 10;
+                const newPrice = currentPrice + change;
+                item.textContent = newPrice.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+                
+                const changeElement = item.nextElementSibling;
+                const changePercent = (change / currentPrice * 100).toFixed(2);
+                changeElement.textContent = (change >= 0 ? '+' : '') + changePercent + '%';
+                changeElement.className = 'market-change ' + (change >= 0 ? 'positive' : 'negative');
+            });
+        }, 5000);
+    </script>
+</body>
+</html>
