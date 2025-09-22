@@ -83,6 +83,7 @@
             transition: margin-left 0.3s ease;
             position: relative;
             z-index: 100;
+            flex-shrink: 0;
         }
 
         .sidebar.collapsed {
@@ -138,6 +139,7 @@
             flex: 1;
             overflow-y: auto;
             padding: 16px;
+            min-height: 0;
         }
 
         .history-section {
@@ -279,6 +281,7 @@
             flex-direction: column;
             background: var(--bg-primary);
             transition: margin-left 0.3s ease;
+            min-width: 0;
         }
 
         /* Right Sidebar - Agents */
@@ -288,6 +291,7 @@
             border-left: 1px solid var(--border-color);
             padding: 24px 16px;
             overflow-y: auto;
+            flex-shrink: 0;
         }
 
         .agents-header {
@@ -312,14 +316,13 @@
 
         .agent-card {
             background: var(--bg-tertiary);
-            border: 2px solid var(--border-color);
+            border: 3px solid var(--border-color);
             border-radius: 12px;
             padding: 16px;
             margin-bottom: 12px;
             cursor: pointer;
             transition: all 0.3s;
             position: relative;
-            overflow: hidden;
         }
 
         .agent-card:hover {
@@ -327,34 +330,39 @@
             transform: translateX(-4px);
         }
 
-        .agent-card.selected {
+        .agent-card.processing {
             background: var(--bg-chat);
-            border-color: var(--accent-primary);
+            border: 3px solid transparent;
+            background-clip: padding-box;
         }
 
-        .agent-card.active {
-            animation: borderGlow 2s linear infinite;
-            background: var(--bg-chat);
-        }
-
-        .agent-card.active::before {
+        .agent-card.processing::before {
             content: '';
             position: absolute;
-            top: -2px;
-            left: -2px;
-            right: -2px;
-            bottom: -2px;
-            background: linear-gradient(45deg, #7c3aed, #a855f7, #7c3aed, #a855f7);
-            background-size: 300% 300%;
+            top: -3px;
+            left: -3px;
+            right: -3px;
+            bottom: -3px;
+            background: linear-gradient(90deg, 
+                #7c3aed 0%,
+                #a855f7 25%,
+                #7c3aed 50%,
+                #a855f7 75%,
+                #7c3aed 100%
+            );
+            background-size: 200% auto;
             border-radius: 12px;
             z-index: -1;
-            animation: gradientRotate 3s linear infinite;
+            animation: borderFlow 2s linear infinite;
         }
 
-        @keyframes gradientRotate {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+        @keyframes borderFlow {
+            0% { 
+                background-position: 0% center;
+            }
+            100% { 
+                background-position: 200% center;
+            }
         }
 
         .agent-icon {
@@ -368,11 +376,17 @@
             margin-bottom: 12px;
             font-size: 20px;
             font-weight: 700;
+            transition: all 0.3s;
         }
 
-        .agent-card.selected .agent-icon,
-        .agent-card.active .agent-icon {
+        .agent-card.processing .agent-icon {
             background: var(--accent-gradient);
+            animation: pulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
         }
 
         .agent-name {
@@ -401,16 +415,17 @@
             height: 6px;
             border-radius: 50%;
             background: var(--text-muted);
+            transition: all 0.3s;
         }
 
-        .agent-card.active .status-indicator {
+        .agent-card.processing .status-indicator {
             background: var(--success);
-            animation: pulse 1.5s infinite;
+            animation: blink 1s infinite;
         }
 
-        @keyframes pulse {
+        @keyframes blink {
             0%, 100% { opacity: 1; }
-            50% { opacity: 0.5; }
+            50% { opacity: 0.3; }
         }
 
         .chat-container {
@@ -420,17 +435,19 @@
             display: flex;
             flex-direction: column;
             gap: 16px;
+            min-height: 0;
         }
 
         .welcome-screen {
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
-            height: 100%;
+            justify-content: flex-start;
+            min-height: 100%;
             text-align: center;
-            padding: 40px;
+            padding: 40px 20px;
             animation: fadeInUp 0.6s ease;
+            overflow-y: auto;
         }
 
         @keyframes fadeInUp {
@@ -459,7 +476,7 @@
         }
 
         .welcome-title {
-            font-size: 32px;
+            font-size: clamp(24px, 5vw, 32px);
             font-weight: 700;
             margin-bottom: 12px;
             background: var(--accent-gradient);
@@ -468,82 +485,207 @@
         }
 
         .welcome-subtitle {
-            font-size: 16px;
+            font-size: clamp(14px, 2vw, 16px);
             color: var(--text-secondary);
             margin-bottom: 40px;
             max-width: 500px;
             line-height: 1.6;
         }
 
-        .suggestion-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 16px;
-            width: 100%;
-            max-width: 600px;
-        }
-
-        .suggestion-card {
+        /* Market Widget */
+        .market-widget {
             background: var(--bg-secondary);
             border: 1px solid var(--border-color);
             border-radius: 12px;
             padding: 20px;
+            animation: fadeInUp 0.8s ease;
+            width: 100%;
+            max-width: 600px;
+            margin-bottom: 30px;
+        }
+
+        .market-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .market-title {
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-secondary);
+        }
+
+        .market-time {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .market-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 16px;
+        }
+
+        .market-item {
+            background: var(--bg-chat);
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .market-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .market-symbol {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .market-price {
+            font-size: 18px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .market-change {
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .positive {
+            color: var(--success);
+        }
+
+        .negative {
+            color: var(--error);
+        }
+
+        /* News Headlines */
+        .news-section {
+            width: 100%;
+            max-width: 700px;
+            margin-top: 30px;
+            animation: fadeInUp 1s ease;
+        }
+
+        .news-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 16px;
+            padding: 0 4px;
+        }
+
+        .news-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .news-refresh {
+            font-size: 11px;
+            color: var(--text-muted);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .news-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .news-item {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 14px 16px;
             cursor: pointer;
             transition: all 0.3s;
             text-align: left;
         }
 
-        .suggestion-card:hover {
+        .news-item:hover {
             background: var(--bg-tertiary);
             border-color: var(--accent-primary);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            transform: translateX(4px);
         }
 
-        .suggestion-icon {
-            width: 40px;
-            height: 40px;
-            background: var(--bg-chat);
-            border-radius: 8px;
+        .news-meta {
             display: flex;
             align-items: center;
-            justify-content: center;
-            margin-bottom: 12px;
-            font-size: 18px;
-            font-weight: 700;
-        }
-
-        .suggestion-title {
-            font-size: 14px;
-            font-weight: 600;
+            gap: 8px;
             margin-bottom: 8px;
-            color: var(--text-primary);
+            flex-wrap: wrap;
         }
 
-        .suggestion-desc {
-            font-size: 12px;
+        .news-source {
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--accent-primary);
+        }
+
+        .news-time {
+            font-size: 11px;
             color: var(--text-muted);
+        }
+
+        .news-headline {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
             line-height: 1.4;
+            margin-bottom: 6px;
+        }
+
+        .news-impact {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            background: var(--bg-chat);
+        }
+
+        .news-impact.bullish {
+            color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+        }
+
+        .news-impact.bearish {
+            color: var(--error);
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .news-impact.neutral {
+            color: var(--text-muted);
+            background: var(--bg-chat);
         }
 
         /* Messages */
         .messages-wrapper {
             display: flex;
             flex-direction: column;
-            gap: 16px;
+            gap: 24px;
             width: 100%;
             max-width: 800px;
             margin: 0 auto;
         }
 
-        .message {
+        .message-group {
             display: flex;
+            flex-direction: column;
             gap: 12px;
             animation: slideUp 0.4s ease;
-        }
-
-        .message.user {
-            flex-direction: row-reverse;
         }
 
         @keyframes slideUp {
@@ -557,25 +699,26 @@
             }
         }
 
+        .message.user {
+            display: flex;
+            justify-content: flex-end;
+        }
+
         .message-bubble {
             max-width: 70%;
             padding: 12px 16px;
+            background: var(--bg-user-message);
+            color: white;
             border-radius: 16px;
+            border-bottom-right-radius: 4px;
             font-size: 15px;
             line-height: 1.6;
         }
 
-        .message.ai .message-bubble {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            color: var(--text-primary);
-            border-bottom-left-radius: 4px;
-        }
-
-        .message.user .message-bubble {
-            background: var(--bg-user-message);
-            color: white;
-            border-bottom-right-radius: 4px;
+        .ai-response {
+            display: flex;
+            gap: 12px;
+            padding: 16px 0;
         }
 
         .ai-avatar-small {
@@ -589,6 +732,88 @@
             font-weight: 600;
             font-size: 14px;
             flex-shrink: 0;
+        }
+
+        .ai-content {
+            flex: 1;
+            color: var(--text-primary);
+            font-size: 15px;
+            line-height: 1.7;
+        }
+
+        /* Markdown Styles for AI Response */
+        .ai-content h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin: 20px 0 12px;
+            color: var(--text-primary);
+        }
+
+        .ai-content h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 18px 0 10px;
+            color: var(--text-primary);
+        }
+
+        .ai-content h3 {
+            font-size: 17px;
+            font-weight: 600;
+            margin: 16px 0 8px;
+            color: var(--text-primary);
+        }
+
+        .ai-content p {
+            margin: 12px 0;
+        }
+
+        .ai-content ul, .ai-content ol {
+            margin: 12px 0;
+            padding-left: 24px;
+        }
+
+        .ai-content li {
+            margin: 6px 0;
+        }
+
+        .ai-content code {
+            background: var(--bg-tertiary);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 14px;
+            color: var(--accent-secondary);
+        }
+
+        .ai-content pre {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            overflow-x: auto;
+            margin: 16px 0;
+        }
+
+        .ai-content pre code {
+            background: transparent;
+            padding: 0;
+            color: var(--text-primary);
+        }
+
+        .ai-content strong {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .ai-content em {
+            font-style: italic;
+        }
+
+        .ai-content blockquote {
+            border-left: 3px solid var(--accent-primary);
+            padding-left: 16px;
+            margin: 16px 0;
+            color: var(--text-secondary);
         }
 
         /* Input Area */
@@ -610,22 +835,6 @@
 
         .input-wrapper:focus-within {
             border-color: var(--accent-primary);
-        }
-
-        .selected-agent-tag {
-            display: none;
-            background: var(--accent-gradient);
-            color: white;
-            font-size: 11px;
-            font-weight: 600;
-            padding: 4px 10px;
-            border-radius: 12px;
-            margin-bottom: 8px;
-            width: fit-content;
-        }
-
-        .selected-agent-tag.show {
-            display: inline-block;
         }
 
         .input-box {
@@ -726,111 +935,105 @@
             background: var(--border-color);
         }
 
-        /* Market Widget */
-        .market-widget {
-            background: var(--bg-secondary);
-            border: 1px solid var(--border-color);
-            border-radius: 12px;
-            padding: 20px;
-            animation: fadeInUp 0.8s ease;
-        }
-
-        .market-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 16px;
-        }
-
-        .market-title {
-            font-size: 14px;
-            font-weight: 600;
-            color: var(--text-secondary);
-        }
-
-        .market-time {
-            font-size: 12px;
-            color: var(--text-muted);
-        }
-
-        .market-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
-        }
-
-        .market-item {
-            background: var(--bg-chat);
-            padding: 12px;
-            border-radius: 8px;
-            border: 1px solid var(--border-color);
-            transition: transform 0.2s, box-shadow 0.2s;
-        }
-
-        .market-item:hover {
-            transform: translateY(-2px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        }
-
-        .market-symbol {
-            font-size: 12px;
-            font-weight: 600;
-            color: var(--text-muted);
-            margin-bottom: 4px;
-        }
-
-        .market-price {
-            font-size: 18px;
-            font-weight: 700;
-            margin-bottom: 4px;
-        }
-
-        .market-change {
-            font-size: 12px;
-            font-weight: 500;
-        }
-
-        .positive {
-            color: var(--success);
-        }
-
-        .negative {
-            color: var(--error);
-        }
-
         /* Responsive */
-        @media (max-width: 1024px) {
-            .agents-sidebar {
-                position: absolute;
-                right: 0;
-                height: 100%;
-                z-index: 99;
-                transform: translateX(100%);
-                transition: transform 0.3s ease;
+        @media (max-width: 1200px) {
+            .container {
+                flex-direction: column;
             }
 
-            .agents-sidebar.show {
-                transform: translateX(0);
+            .sidebar, .agents-sidebar {
+                width: 100%;
+                border: none;
+            }
+
+            .sidebar {
+                display: none;
+            }
+
+            .agents-sidebar {
+                position: fixed;
+                bottom: 0;
+                height: auto;
+                max-height: 200px;
+                border-top: 1px solid var(--border-color);
+                display: flex;
+                flex-direction: row;
+                padding: 12px;
+                overflow-x: auto;
+                overflow-y: hidden;
+                gap: 12px;
+            }
+
+            .agents-header {
+                display: none;
+            }
+
+            .agent-card {
+                min-width: 140px;
+                margin: 0;
+            }
+
+            .chat-container {
+                padding: 24px 16px 220px;
             }
         }
 
         @media (max-width: 768px) {
-            .sidebar {
-                position: absolute;
-                height: 100%;
-                z-index: 999;
+            .sidebar-toggle {
+                display: none;
             }
 
-            .suggestion-grid {
-                grid-template-columns: 1fr;
+            .welcome-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 28px;
             }
 
             .market-grid {
                 grid-template-columns: 1fr;
             }
 
+            .news-section {
+                margin-top: 20px;
+            }
+
             .message-bubble {
                 max-width: 85%;
+            }
+
+            .ai-content {
+                font-size: 14px;
+            }
+
+            .input-container {
+                padding: 0 16px 16px;
+            }
+        }
+
+        @media (max-height: 600px) {
+            .welcome-screen {
+                justify-content: flex-start;
+                padding: 20px;
+            }
+
+            .welcome-icon {
+                width: 50px;
+                height: 50px;
+                font-size: 24px;
+                margin-bottom: 16px;
+            }
+
+            .welcome-title {
+                margin-bottom: 8px;
+            }
+
+            .welcome-subtitle {
+                margin-bottom: 20px;
+            }
+
+            .market-widget {
+                margin-bottom: 20px;
+                padding: 16px;
             }
         }
     </style>
@@ -915,11 +1118,11 @@
                     <div class="welcome-icon">DC</div>
                     <h1 class="welcome-title">Multi-Agent Investment Platform</h1>
                     <p class="welcome-subtitle">
-                        Select an agent or let our system automatically route your query to the most suitable specialist
+                        Click on any agent to get started or type your question directly
                     </p>
 
                     <!-- Market Widget -->
-                    <div class="market-widget" style="max-width: 600px; width: 100%; margin-bottom: 30px;">
+                    <div class="market-widget">
                         <div class="market-header">
                             <span class="market-title">MARKET OVERVIEW</span>
                             <span class="market-time">Live Data</span>
@@ -943,26 +1146,81 @@
                         </div>
                     </div>
 
-                    <div class="suggestion-grid">
-                        <div class="suggestion-card" onclick="sendSuggestion('What are the latest market news?')">
-                            <div class="suggestion-icon">N</div>
-                            <div class="suggestion-title">Market News</div>
-                            <div class="suggestion-desc">Get real-time market updates and news analysis</div>
+                    <!-- News Headlines Section -->
+                    <div class="news-section">
+                        <div class="news-header">
+                            <h3 class="news-title">Latest Market Headlines</h3>
+                            <span class="news-refresh">
+                                <span class="status-indicator" style="background: var(--success);"></span>
+                                Live updates
+                            </span>
                         </div>
-                        <div class="suggestion-card" onclick="sendSuggestion('Analyze my portfolio performance')">
-                            <div class="suggestion-icon">F</div>
-                            <div class="suggestion-title">Financial Analysis</div>
-                            <div class="suggestion-desc">Deep dive into financial metrics and valuations</div>
-                        </div>
-                        <div class="suggestion-card" onclick="sendSuggestion('Technical analysis of AAPL')">
-                            <div class="suggestion-icon">T</div>
-                            <div class="suggestion-title">Technical Charts</div>
-                            <div class="suggestion-desc">Chart patterns and technical indicators</div>
-                        </div>
-                        <div class="suggestion-card" onclick="sendSuggestion('Backtest my strategy')">
-                            <div class="suggestion-icon">B</div>
-                            <div class="suggestion-title">Strategy Backtesting</div>
-                            <div class="suggestion-desc">Test and optimize trading strategies</div>
+                        <div class="news-list">
+                            <div class="news-item" onclick="askAboutNews('Fed signals potential rate pause in Q2 2025')">
+                                <div class="news-meta">
+                                    <span class="news-source">Reuters</span>
+                                    <span class="news-time">2 minutes ago</span>
+                                </div>
+                                <div class="news-headline">Fed Signals Potential Rate Pause in Q2 2025 After Strong Economic Data</div>
+                                <span class="news-impact bullish">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                                    </svg>
+                                    Bullish for Equities
+                                </span>
+                            </div>
+                            <div class="news-item" onclick="askAboutNews('Apple announces breakthrough in AI chip development')">
+                                <div class="news-meta">
+                                    <span class="news-source">Bloomberg</span>
+                                    <span class="news-time">15 minutes ago</span>
+                                </div>
+                                <div class="news-headline">Apple Announces Breakthrough in AI Chip Development, Stock Surges 3.5%</div>
+                                <span class="news-impact bullish">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                                    </svg>
+                                    Tech Sector Rally
+                                </span>
+                            </div>
+                            <div class="news-item" onclick="askAboutNews('European markets close mixed amid geopolitical tensions')">
+                                <div class="news-meta">
+                                    <span class="news-source">Financial Times</span>
+                                    <span class="news-time">1 hour ago</span>
+                                </div>
+                                <div class="news-headline">European Markets Close Mixed Amid Rising Geopolitical Tensions</div>
+                                <span class="news-impact neutral">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <line x1="5" y1="12" x2="19" y2="12"></line>
+                                    </svg>
+                                    Neutral Impact
+                                </span>
+                            </div>
+                            <div class="news-item" onclick="askAboutNews('Tesla Q4 deliveries exceed analyst expectations')">
+                                <div class="news-meta">
+                                    <span class="news-source">CNBC</span>
+                                    <span class="news-time">2 hours ago</span>
+                                </div>
+                                <div class="news-headline">Tesla Q4 Deliveries Beat Expectations, EV Market Shows Strong Recovery</div>
+                                <span class="news-impact bullish">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                                    </svg>
+                                    EV Sector Boost
+                                </span>
+                            </div>
+                            <div class="news-item" onclick="askAboutNews('Oil prices fall on unexpected inventory build')">
+                                <div class="news-meta">
+                                    <span class="news-source">WSJ</span>
+                                    <span class="news-time">3 hours ago</span>
+                                </div>
+                                <div class="news-headline">Oil Prices Drop 2% on Unexpected US Inventory Build</div>
+                                <span class="news-impact bearish">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
+                                    </svg>
+                                    Energy Sector Pressure
+                                </span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -974,7 +1232,6 @@
             <!-- Input Area -->
             <div class="input-container">
                 <div class="input-wrapper">
-                    <div class="selected-agent-tag" id="selectedAgentTag"></div>
                     <textarea 
                         class="input-box" 
                         id="messageInput"
@@ -995,10 +1252,10 @@
         <div class="agents-sidebar">
             <div class="agents-header">
                 <h2 class="agents-title">AI Agents</h2>
-                <p class="agents-subtitle">Select an agent or let the system auto-route your query</p>
+                <p class="agents-subtitle">Click any agent to start with a specialized question</p>
             </div>
 
-            <div class="agent-card" data-agent="news" onclick="selectAgent('news')">
+            <div class="agent-card" data-agent="news" onclick="insertAgentQuestion('news')">
                 <div class="agent-icon">N</div>
                 <div class="agent-name">News Secretary</div>
                 <div class="agent-description">Real-time market news, events, and sentiment analysis</div>
@@ -1008,7 +1265,7 @@
                 </div>
             </div>
 
-            <div class="agent-card" data-agent="finance" onclick="selectAgent('finance')">
+            <div class="agent-card" data-agent="finance" onclick="insertAgentQuestion('finance')">
                 <div class="agent-icon">F</div>
                 <div class="agent-name">Finance Secretary</div>
                 <div class="agent-description">Financial statements, valuations, and fundamental analysis</div>
@@ -1018,7 +1275,7 @@
                 </div>
             </div>
 
-            <div class="agent-card" data-agent="technical" onclick="selectAgent('technical')">
+            <div class="agent-card" data-agent="technical" onclick="insertAgentQuestion('technical')">
                 <div class="agent-icon">T</div>
                 <div class="agent-name">Technical Secretary</div>
                 <div class="agent-description">Chart patterns, indicators, and technical trading signals</div>
@@ -1028,7 +1285,7 @@
                 </div>
             </div>
 
-            <div class="agent-card" data-agent="backtest" onclick="selectAgent('backtest')">
+            <div class="agent-card" data-agent="backtest" onclick="insertAgentQuestion('backtest')">
                 <div class="agent-icon">B</div>
                 <div class="agent-name">Backtest Secretary</div>
                 <div class="agent-description">Strategy testing, optimization, and historical performance</div>
@@ -1042,29 +1299,32 @@
 
     <script>
         let isFirstMessage = true;
-        let selectedAgent = null;
         let activeAgent = null;
 
-        // Agent configurations
+        // Agent configurations with sample questions
         const agents = {
             news: {
                 name: 'News Secretary',
-                keywords: ['news', 'market', 'event', 'announcement', 'sentiment', 'latest', 'today', 'update'],
+                keywords: ['news', 'market', 'event', 'announcement', 'sentiment', 'latest', 'today', 'update', 'headline'],
+                sampleQuestion: "What are the most important market news and events happening today?",
                 color: '#3b82f6'
             },
             finance: {
                 name: 'Finance Secretary',
                 keywords: ['financial', 'earnings', 'revenue', 'profit', 'valuation', 'fundamental', 'balance', 'income', 'cash flow', 'portfolio'],
+                sampleQuestion: "Analyze the financial health and valuation metrics of my portfolio holdings",
                 color: '#10b981'
             },
             technical: {
                 name: 'Technical Secretary',
                 keywords: ['technical', 'chart', 'pattern', 'indicator', 'rsi', 'macd', 'moving average', 'support', 'resistance', 'trend'],
+                sampleQuestion: "Show me the technical analysis and chart patterns for major indices",
                 color: '#f59e0b'
             },
             backtest: {
                 name: 'Backtest Secretary',
                 keywords: ['backtest', 'strategy', 'historical', 'performance', 'optimization', 'test', 'simulate'],
+                sampleQuestion: "Backtest a momentum strategy with 20-day moving average crossover",
                 color: '#ef4444'
             }
         };
@@ -1104,43 +1364,45 @@
             toggleProfileMenu();
         }
 
-        // Agent Selection
-        function selectAgent(agentId) {
-            // Remove previous selection
-            document.querySelectorAll('.agent-card').forEach(card => {
-                card.classList.remove('selected');
-            });
+        // Insert agent question into input
+        function insertAgentQuestion(agentId) {
+            const input = document.getElementById('messageInput');
+            input.value = agents[agentId].sampleQuestion;
+            input.focus();
+            
+            // Auto-resize textarea
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 200) + 'px';
+            
+            // Add a subtle highlight effect to input
+            const wrapper = document.querySelector('.input-wrapper');
+            wrapper.style.borderColor = 'var(--accent-primary)';
+            setTimeout(() => {
+                wrapper.style.borderColor = '';
+            }, 1000);
+        }
 
-            // Toggle selection
-            if (selectedAgent === agentId) {
-                selectedAgent = null;
-                document.getElementById('selectedAgentTag').classList.remove('show');
-            } else {
-                selectedAgent = agentId;
-                const card = document.querySelector(`[data-agent="${agentId}"]`);
-                card.classList.add('selected');
-                
-                // Show selected agent tag
-                const tag = document.getElementById('selectedAgentTag');
-                tag.textContent = `Agent: ${agents[agentId].name}`;
-                tag.classList.add('show');
-            }
+        // Ask about news headline
+        function askAboutNews(headline) {
+            const input = document.getElementById('messageInput');
+            input.value = `Tell me more about: ${headline}`;
+            input.focus();
+            
+            // Auto-resize textarea
+            input.style.height = 'auto';
+            input.style.height = Math.min(input.scrollHeight, 200) + 'px';
         }
 
         // Determine which agent to use based on message content
         function determineAgent(message) {
-            if (selectedAgent) {
-                return selectedAgent;
-            }
-
-            // Auto-routing based on keywords
             const lowerMessage = message.toLowerCase();
+            
             for (const [agentId, config] of Object.entries(agents)) {
                 if (config.keywords.some(keyword => lowerMessage.includes(keyword))) {
                     return agentId;
                 }
             }
-
+            
             // Default to finance agent
             return 'finance';
         }
@@ -1149,14 +1411,14 @@
         function activateAgent(agentId) {
             // Deactivate all agents
             document.querySelectorAll('.agent-card').forEach(card => {
-                card.classList.remove('active');
+                card.classList.remove('processing');
                 const statusText = card.querySelector('.status-text');
                 statusText.textContent = 'Ready';
             });
 
             // Activate specific agent
             const card = document.querySelector(`[data-agent="${agentId}"]`);
-            card.classList.add('active');
+            card.classList.add('processing');
             const statusText = card.querySelector('.status-text');
             statusText.textContent = 'Processing...';
             
@@ -1166,7 +1428,7 @@
         // Deactivate all agents
         function deactivateAgents() {
             document.querySelectorAll('.agent-card').forEach(card => {
-                card.classList.remove('active');
+                card.classList.remove('processing');
                 const statusText = card.querySelector('.status-text');
                 statusText.textContent = 'Ready';
             });
@@ -1204,117 +1466,132 @@
             const agentToUse = determineAgent(message);
             activateAgent(agentToUse);
 
-            addMessage(message, 'user');
+            // Create message group
+            const messageGroup = document.createElement('div');
+            messageGroup.className = 'message-group';
+            
+            // Add user message
+            const userMessage = document.createElement('div');
+            userMessage.className = 'message user';
+            const bubble = document.createElement('div');
+            bubble.className = 'message-bubble';
+            bubble.textContent = message;
+            userMessage.appendChild(bubble);
+            messageGroup.appendChild(userMessage);
+            
+            document.getElementById('messagesContainer').appendChild(messageGroup);
+            
             input.value = '';
             input.style.height = 'auto';
             
-            // Clear selected agent after sending
-            if (selectedAgent) {
-                selectAgent(selectedAgent); // This will deselect
-            }
+            // Scroll to bottom
+            const chatContainer = document.getElementById('chatContainer');
+            chatContainer.scrollTop = chatContainer.scrollHeight;
             
-            // Simulate AI response
+            // Simulate AI response with streaming effect
             setTimeout(() => {
-                addTypingIndicator();
+                addTypingIndicator(messageGroup);
+                
+                // Keep agent active during response generation
                 setTimeout(() => {
-                    removeTypingIndicator();
+                    removeTypingIndicator(messageGroup);
                     const aiResponse = generateAIResponse(message, agentToUse);
-                    addMessage(aiResponse, 'ai');
-                    deactivateAgents();
-                }, 2000);
-            }, 500);
+                    addAIResponse(messageGroup, aiResponse, agentToUse);
+                    
+                    // Deactivate agent after response is complete
+                    setTimeout(() => {
+                        deactivateAgents();
+                    }, 500);
+                }, 2500);
+            }, 300);
         }
 
-        function sendSuggestion(text) {
-            document.getElementById('messageInput').value = text;
-            sendMessage();
-        }
-
-        function addMessage(text, role) {
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.className = `message ${role}`;
+        function addAIResponse(messageGroup, text, agentId) {
+            const responseDiv = document.createElement('div');
+            responseDiv.className = 'ai-response';
             
-            if (role === 'ai') {
-                const avatarDiv = document.createElement('div');
-                avatarDiv.className = 'ai-avatar-small';
-                avatarDiv.textContent = activeAgent ? agents[activeAgent].name.charAt(0) : 'R';
-                messageDiv.appendChild(avatarDiv);
-            }
+            const avatarDiv = document.createElement('div');
+            avatarDiv.className = 'ai-avatar-small';
+            avatarDiv.textContent = agents[agentId].name.charAt(0);
             
-            const bubbleDiv = document.createElement('div');
-            bubbleDiv.className = 'message-bubble';
-            bubbleDiv.textContent = text;
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'ai-content';
+            contentDiv.innerHTML = parseMarkdown(text);
             
-            messageDiv.appendChild(bubbleDiv);
-            messagesContainer.appendChild(messageDiv);
+            responseDiv.appendChild(avatarDiv);
+            responseDiv.appendChild(contentDiv);
+            messageGroup.appendChild(responseDiv);
             
             // Scroll to bottom
             const chatContainer = document.getElementById('chatContainer');
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
-        function addTypingIndicator() {
-            const messagesContainer = document.getElementById('messagesContainer');
-            const messageDiv = document.createElement('div');
-            messageDiv.id = 'typingIndicator';
-            messageDiv.className = 'message ai';
+        function addTypingIndicator(messageGroup) {
+            const responseDiv = document.createElement('div');
+            responseDiv.className = 'ai-response';
+            responseDiv.id = 'typingIndicator';
             
             const avatarDiv = document.createElement('div');
             avatarDiv.className = 'ai-avatar-small';
             avatarDiv.textContent = activeAgent ? agents[activeAgent].name.charAt(0) : 'R';
             
-            const bubbleDiv = document.createElement('div');
-            bubbleDiv.className = 'message-bubble';
+            const contentDiv = document.createElement('div');
+            contentDiv.className = 'ai-content';
             
             const indicatorDiv = document.createElement('div');
             indicatorDiv.className = 'typing-indicator';
             indicatorDiv.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
             
-            bubbleDiv.appendChild(indicatorDiv);
-            messageDiv.appendChild(avatarDiv);
-            messageDiv.appendChild(bubbleDiv);
-            messagesContainer.appendChild(messageDiv);
+            contentDiv.appendChild(indicatorDiv);
+            responseDiv.appendChild(avatarDiv);
+            responseDiv.appendChild(contentDiv);
+            messageGroup.appendChild(responseDiv);
             
             const chatContainer = document.getElementById('chatContainer');
             chatContainer.scrollTop = chatContainer.scrollHeight;
         }
 
-        function removeTypingIndicator() {
-            const indicator = document.getElementById('typingIndicator');
+        function removeTypingIndicator(messageGroup) {
+            const indicator = messageGroup.querySelector('#typingIndicator');
             if (indicator) {
                 indicator.remove();
             }
         }
 
+        function parseMarkdown(text) {
+            // Simple markdown parser for demonstration
+            return text
+                .replace(/### (.*?)(\n|$)/g, '<h3>$1</h3>')
+                .replace(/## (.*?)(\n|$)/g, '<h2>$1</h2>')
+                .replace(/# (.*?)(\n|$)/g, '<h1>$1</h1>')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\*(.*?)\*/g, '<em>$1</em>')
+                .replace(/`(.*?)`/g, '<code>$1</code>')
+                .replace(/\n\n/g, '</p><p>')
+                .replace(/^/, '<p>')
+                .replace(/$/, '</p>')
+                .replace(/• /g, '• ');
+        }
+
         function generateAIResponse(message, agentId) {
             const responses = {
                 news: {
-                    default: "Based on today's market news: Major indices are showing mixed signals with S&P 500 up 0.3% following Fed comments. Tech sector leads gains with NASDAQ climbing 1.2%. Key headlines include Apple's new product announcement and Tesla's Q4 delivery numbers exceeding expectations.",
-                    market: "Breaking market news: Federal Reserve maintains hawkish stance, signaling potential rate holds through Q2. Dollar strengthens against major currencies. European markets closed higher on positive economic data from Germany."
+                    default: "## Market News Summary\n\nBased on today's market developments:\n\n**Key Headlines:**\n• S&P 500 up 0.3% following Fed comments\n• Tech sector leads gains with NASDAQ climbing 1.2%\n• Apple's AI chip announcement causes 3.5% surge\n• Tesla Q4 deliveries exceed expectations\n\n### Federal Reserve Update\nThe Fed's signal of potential rate pause in Q2 2025 is creating **bullish sentiment** across equity markets. This dovish pivot suggests:\n\n1. **Strong economic data** supporting the pause decision\n2. **Moderating inflation** trends\n3. **Positive outlook** for rate-sensitive sectors\n\n### Sector Performance\n`Technology (+1.8%)` and `Consumer Discretionary (+1.2%)` are today's top performers, while `Energy (-0.5%)` faces pressure from declining oil prices.",
                 },
                 finance: {
-                    default: "Financial analysis complete: Based on the latest quarterly reports, revenue growth across S&P 500 companies averaged 7.3% YoY. Profit margins compressed slightly to 11.2% due to rising operational costs. Valuation metrics suggest market trading at 18.5x forward P/E.",
-                    portfolio: "Portfolio analysis: Your current allocation shows 65% equities, 25% bonds, 10% alternatives. Year-to-date return of 14.2% outperforms benchmark by 2.8%. Suggest rebalancing tech exposure from 35% to 30% to reduce concentration risk."
+                    default: "## Financial Analysis Report\n\n### Market Valuation Metrics\nBased on the latest quarterly reports:\n\n**Revenue Growth:** 7.3% YoY average across S&P 500\n**Profit Margins:** 11.2% (slight compression from 11.8%)\n**Forward P/E:** 18.5x (above 10-year average of 16.2x)\n\n### Portfolio Performance\nYour current allocation breakdown:\n• **Equities:** 65% (overweight tech at 35%)\n• **Bonds:** 25% (duration risk moderate)\n• **Alternatives:** 10% (REITs and commodities)\n\n**YTD Return:** 14.2% vs benchmark 11.4%\n**Sharpe Ratio:** 1.35\n**Beta:** 1.15\n\n### Recommendations\n1. Consider **rebalancing** tech exposure from 35% to 30%\n2. Increase international allocation for diversification\n3. Add defensive positions given elevated valuations",
                 },
                 technical: {
-                    default: "Technical analysis indicates: Major support level at 4,750 on S&P 500 with resistance at 4,820. RSI at 58 suggests neutral momentum. MACD showing potential bullish crossover. 50-day MA acting as dynamic support.",
-                    chart: "Chart pattern identified: Ascending triangle formation on daily timeframe suggesting bullish continuation. Volume confirms pattern validity. Target price projects 5% upside from current levels. Stop-loss recommended at -2% below support."
+                    default: "## Technical Analysis Overview\n\n### S&P 500 Index Analysis\n**Current Level:** 4,783.45\n**Trend:** Bullish (above all major moving averages)\n\n**Key Technical Indicators:**\n• **RSI (14):** 58 - Neutral, room for upside\n• **MACD:** Bullish crossover confirmed\n• **50-day MA:** 4,695 (acting as support)\n• **200-day MA:** 4,520 (strong support)\n\n### Chart Patterns Identified\n1. **Ascending Triangle** on daily timeframe\n   - Breakout target: 4,950 (+3.2%)\n   - Volume confirms pattern validity\n\n2. **Bull Flag** forming on NASDAQ\n   - Measured move: +5% potential\n\n### Support & Resistance Levels\n**Immediate Resistance:** 4,820\n**Key Support:** 4,750\n**Major Support:** 4,695 (50-day MA)\n\n*Recommendation:* Bullish bias maintained above 4,750",
                 },
                 backtest: {
-                    default: "Backtest results: Strategy generated 18.7% annual return over 5-year period with 12.3% volatility. Sharpe ratio of 1.52 outperforms buy-and-hold. Maximum drawdown of -15.2% occurred during March 2020. Win rate: 58% with 1.8:1 profit factor.",
-                    strategy: "Strategy optimization complete: Enhanced parameters show 22.4% potential annual return with reduced drawdown to -12.8%. Optimal position sizing: 2% risk per trade. Suggested improvements include adding volatility filter and trend confirmation indicators."
+                    default: "## Backtest Results: Momentum Strategy\n\n### Strategy Parameters\n**System:** 20-day Moving Average Crossover\n**Period:** 5 Years (2019-2024)\n**Initial Capital:** $100,000\n\n### Performance Metrics\n```\nAnnual Return:      18.7%\nVolatility:         12.3%\nSharpe Ratio:       1.52\nMax Drawdown:       -15.2%\nWin Rate:           58%\nProfit Factor:      1.8\n```\n\n### Optimization Results\nEnhanced parameters using **15/45-day MA crossover**:\n• **Annual Return:** 22.4% (+3.7% improvement)\n• **Max Drawdown:** -12.8% (reduced risk)\n• **Win Rate:** 63% with volume filter\n\n### Risk Management\n**Optimal Position Sizing:** 2% risk per trade\n**Max Concurrent Positions:** 5\n**Stop Loss:** -8% from entry\n\n*Note: Past performance does not guarantee future results*",
                 }
             };
 
             const lowerMessage = message.toLowerCase();
             const agentResponses = responses[agentId] || responses.finance;
-            
-            // Check for specific keywords in message
-            if (lowerMessage.includes('portfolio')) return agentResponses.portfolio || agentResponses.default;
-            if (lowerMessage.includes('chart') || lowerMessage.includes('technical')) return responses.technical.chart || responses.technical.default;
-            if (lowerMessage.includes('strategy')) return agentResponses.strategy || agentResponses.default;
-            if (lowerMessage.includes('market') || lowerMessage.includes('news')) return responses.news.market || responses.news.default;
             
             return agentResponses.default;
         }
@@ -1334,6 +1611,21 @@
                 changeElement.className = 'market-change ' + (change >= 0 ? 'positive' : 'negative');
             });
         }, 5000);
+
+        // Simulate news updates
+        setInterval(() => {
+            const newsItems = document.querySelectorAll('.news-time');
+            newsItems.forEach(item => {
+                const currentText = item.textContent;
+                if (currentText.includes('minute')) {
+                    const minutes = parseInt(currentText) + 1;
+                    item.textContent = minutes === 60 ? '1 hour ago' : `${minutes} minutes ago`;
+                } else if (currentText.includes('hour')) {
+                    const hours = parseInt(currentText) + 1;
+                    item.textContent = hours === 1 ? '1 hour ago' : `${hours} hours ago`;
+                }
+            });
+        }, 60000); // Update every minute
     </script>
 </body>
 </html>
