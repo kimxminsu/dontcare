@@ -53,6 +53,22 @@ export default {
           DEFAULT: 'hsl(var(--card))',
           foreground: 'hsl(var(--card-foreground))',
         },
+        // AI Platform specific colors
+        'bg-primary': '#0a0b0d',
+        'bg-secondary': '#141518',
+        'bg-tertiary': '#1a1b1f',
+        'bg-chat': '#1e1f24',
+        'bg-user-message': '#7c3aed',
+        'text-primary': '#ffffff',
+        'text-secondary': '#9ca3af',
+        'text-muted': '#6b7280',
+        'accent-primary': '#7c3aed',
+        'accent-secondary': '#a855f7',
+        'border-color': '#2d2e33',
+        'success': '#10b981',
+        'error': '#ef4444',
+        'warning': '#f59e0b',
+        'info': '#3b82f6',
       },
       borderRadius: {
         lg: 'var(--radius)',
@@ -67,6 +83,7 @@ export default {
           'repeating-linear-gradient(90deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 120px), repeating-linear-gradient(0deg, rgba(255,255,255,0.06) 0 1px, transparent 1px 120px)',
         aurora:
           'linear-gradient(120deg, rgba(124,58,237,.35), rgba(34,211,238,.35), rgba(16,185,129,.35))',
+        'accent-gradient': 'linear-gradient(135deg, #7c3aed 0%, #a855f7 100%)',
       },
       boxShadow: {
         'soft-2xl': '0 10px 40px rgba(0,0,0,.25)',
@@ -85,6 +102,31 @@ export default {
         },
         shine: { '0%': { transform:'translateX(-100%)' }, '100%': { transform:'translateX(200%)' } },
         fadeup: { '0%': { opacity:'0', transform:'translateY(12px)' }, '100%': { opacity:'1', transform:'translateY(0)' } },
+        // AI Platform specific animations
+        borderFlow: {
+          '0%': { backgroundPosition: '0% center' },
+          '100%': { backgroundPosition: '200% center' }
+        },
+        typing: {
+          '0%, 60%, 100%': { transform: 'translateY(0)' },
+          '30%': { transform: 'translateY(-10px)' }
+        },
+        fadeInUp: {
+          'from': { opacity: '0', transform: 'translateY(20px)' },
+          'to': { opacity: '1', transform: 'translateY(0)' }
+        },
+        slideUp: {
+          'from': { opacity: '0', transform: 'translateY(30px)' },
+          'to': { opacity: '1', transform: 'translateY(0)' }
+        },
+        pulse: {
+          '0%, 100%': { transform: 'scale(1)' },
+          '50%': { transform: 'scale(1.05)' }
+        },
+        blink: {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.3' }
+        }
       },
       animation: {
         'float-slow': 'float 9s ease-in-out infinite',
@@ -94,6 +136,13 @@ export default {
         gridpan: 'gridpan 18s linear infinite',
         shine: 'shine 1.8s cubic-bezier(.2,.7,.3,1) forwards',
         fadeup: 'fadeup .6s cubic-bezier(.2,.8,.2,1) both',
+        // AI Platform specific animations
+        'border-flow': 'borderFlow 2s linear infinite',
+        'typing': 'typing 1.4s infinite',
+        'fade-in-up': 'fadeInUp 0.6s ease',
+        'slide-up': 'slideUp 0.4s ease',
+        'pulse': 'pulse 1.5s ease-in-out infinite',
+        'blink': 'blink 1s infinite'
       },
     },
   },
