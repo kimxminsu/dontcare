@@ -28,8 +28,8 @@ export function AgentsSidebar() {
   };
 
   return (
-    <div className="w-80 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-6 max-xl:fixed max-xl:bottom-0 max-xl:flex max-xl:h-auto max-xl:max-h-48 max-xl:w-full max-xl:flex-row max-xl:gap-3 max-xl:overflow-x-auto max-xl:overflow-y-hidden max-xl:border-l-0 max-xl:border-t max-xl:border-border-color max-xl:p-3">
-      <div className="mb-5 px-2 max-xl:hidden">
+    <div className="w-70 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-6 max-[1200px]:fixed max-[1200px]:bottom-0 max-[1200px]:flex max-[1200px]:h-auto max-[1200px]:max-h-48 max-[1200px]:w-full max-[1200px]:flex-row max-[1200px]:gap-3 max-[1200px]:overflow-x-auto max-[1200px]:overflow-y-hidden max-[1200px]:border-l-0 max-[1200px]:border-t max-[1200px]:border-border-color max-[1200px]:p-3">
+      <div className="mb-5 px-2 max-[1200px]:hidden">
         <h2 className="mb-2 bg-accent-gradient bg-clip-text text-lg font-bold text-transparent">
           AI Agents
         </h2>
@@ -41,7 +41,7 @@ export function AgentsSidebar() {
       {agents.map((agent) => (
         <div
           key={agent.id}
-          className={`relative mb-3 cursor-pointer rounded-xl border-2 border-border-color bg-bg-tertiary p-4 transition-all duration-300 max-xl:m-0 max-xl:min-w-[140px] ${
+          className={`relative mb-3 cursor-pointer rounded-xl border-2 border-border-color bg-bg-tertiary p-4 transition-all duration-300 max-[1200px]:m-0 max-[1200px]:min-w-[140px] ${
             activeAgent === agent.id
               ? 'animate-border-flow border-transparent bg-bg-chat before:absolute before:-inset-0.5 before:-z-10 before:animate-border-flow before:rounded-xl before:bg-gradient-to-r before:from-accent-primary before:via-accent-secondary before:to-accent-primary before:bg-[length:200%_auto]'
               : 'hover:-translate-x-1 hover:bg-bg-chat'

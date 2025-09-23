@@ -29,9 +29,9 @@ export function Sidebar({ isCollapsed }: SidebarProps) {
 
   return (
     <div
-      className={`z-100 relative flex w-80 flex-shrink-0 flex-col border-r border-border-color bg-bg-secondary transition-all duration-300 ${
-        isCollapsed ? '-ml-80' : ''
-      } max-xl:hidden`}
+      className={`z-100 relative flex w-70 flex-shrink-0 flex-col border-r border-border-color bg-bg-secondary transition-all duration-300 ${
+        isCollapsed ? '-ml-70' : ''
+      } max-[1200px]:hidden`}
     >
       {/* 사이드바 헤더 */}
       <div className="border-b border-border-color px-6 pb-6 pt-[70px]">

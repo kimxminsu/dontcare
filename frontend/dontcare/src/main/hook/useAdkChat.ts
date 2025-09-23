@@ -1,12 +1,18 @@
 // src/main/hook/useAdkChat.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ChatMessage } from '@/workbench/types/chatTypes';
 import { APP_NAME, createManagedSession, makeUserId, runSSEStream } from '@/main/lib/adkClient';
+
+interface AdkChatMessage {
+  id: string;
+  role: 'user' | 'assistant' | 'system';
+  content: string;
+  createdAt: number;
+}
 
 const uid = () => crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2);
 
 export function useAdkChat() {
-  const [messages, setMessages] = useState<ChatMessage[]>([
+  const [messages, setMessages] = useState<AdkChatMessage[]>([
     { id: uid(), role: 'system', content: 'Connecting to server...', createdAt: Date.now() },
   ]);
   const [isReady, setIsReady] = useState(false);
@@ -58,11 +64,11 @@ export function useAdkChat() {
     };
   }, []);
 
-  const append = useCallback((m: Omit<ChatMessage, 'createdAt'> & { createdAt?: number }) => {
-    const withTimestamp: ChatMessage = {
+  const append = useCallback((m: Omit<AdkChatMessage, 'createdAt'> & { createdAt?: number }) => {
+    const withTimestamp: AdkChatMessage = {
       createdAt: m.createdAt ?? Date.now(),
       ...m,
-    } as ChatMessage;
+    } as AdkChatMessage;
     setMessages((prev) => [...prev, withTimestamp]);
   }, []);
 
@@ -75,7 +81,7 @@ export function useAdkChat() {
       const target = prev[idx];
       if (!target) return prev;
 
-      const merged: ChatMessage = {
+      const merged: AdkChatMessage = {
         id: target.id,
         role: target.role,
         content: target.content + delta,

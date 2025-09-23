@@ -14,7 +14,7 @@ export function MainContent({ onToggleSidebar }: MainContentProps) {
     <div className="flex min-w-0 flex-1 flex-col bg-bg-primary transition-all duration-300">
       {/* 사이드바 토글 버튼 */}
       <button
-        className="fixed left-5 top-5 z-[1000] flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border-color bg-bg-tertiary text-text-secondary transition-all duration-200 hover:border-accent-primary hover:bg-bg-chat hover:text-text-primary max-xl:hidden"
+        className="fixed left-5 top-5 z-[1000] flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-border-color bg-bg-tertiary text-text-secondary transition-all duration-200 hover:border-accent-primary hover:bg-bg-chat hover:text-text-primary max-[1200px]:hidden"
         onClick={onToggleSidebar}
       >
         <svg
@@ -31,7 +31,7 @@ export function MainContent({ onToggleSidebar }: MainContentProps) {
         </svg>
       </button>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-8 pt-20">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-8 pt-20 max-[1200px]:pb-[220px]">
         {isFirstMessage ? (
           <WelcomeScreen />
         ) : (
