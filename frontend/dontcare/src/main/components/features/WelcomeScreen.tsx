@@ -3,21 +3,21 @@ import { NewsSection } from './NewsSection';
 
 export function WelcomeScreen() {
   return (
-    <div className="flex flex-col items-center justify-start min-h-full text-center py-10 animate-fade-in-up overflow-y-auto">
-      <div className="w-20 h-20 bg-accent-gradient rounded-[20px] flex items-center justify-center text-4xl font-black mb-6 shadow-lg shadow-accent-primary/20">
+    <div className="flex min-h-full animate-fade-in-up flex-col items-center justify-start overflow-y-auto py-10 text-center">
+      <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-[20px] bg-accent-gradient text-4xl font-black shadow-lg shadow-accent-primary/20">
         DC
       </div>
-      <h1 className="text-2xl md:text-4xl font-bold mb-3 bg-accent-gradient bg-clip-text text-transparent">
+      <h1 className="mb-3 bg-accent-gradient bg-clip-text text-2xl font-bold text-transparent md:text-4xl">
         Multi-Agent Investment Platform
       </h1>
-      <p className="text-sm md:text-base text-text-secondary mb-10 max-w-lg leading-relaxed">
+      <p className="mb-10 max-w-lg text-sm leading-relaxed text-text-secondary md:text-base">
         Click on any agent to get started or type your question directly
       </p>
 
-      {/* Market Widget */}
+      {/* 시장 위젯 */}
       <MarketWidget />
 
-      {/* News Headlines Section */}
+      {/* 뉴스 헤드라인 섹션 */}
       <NewsSection />
     </div>
   );

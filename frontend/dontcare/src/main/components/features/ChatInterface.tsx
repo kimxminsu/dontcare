@@ -4,28 +4,25 @@ import type { ChatMessage } from '../../types/main.types';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
-  const {
-    agents,
-    setActiveAgent,
-    addMessage,
-    setIsTyping,
-    setIsFirstMessage,
-    isTyping
-  } = useMainStore();
+  const { agents, setActiveAgent, addMessage, setIsTyping, setIsFirstMessage, isTyping } =
+    useMainStore();
 
-  const determineAgent = useCallback((message: string) => {
-    const lowerMessage = message.toLowerCase();
+  const determineAgent = useCallback(
+    (message: string) => {
+      const lowerMessage = message.toLowerCase();
 
-    for (const agent of agents) {
-      if (agent.keywords.some(keyword => lowerMessage.includes(keyword))) {
-        return agent.id;
+      for (const agent of agents) {
+        if (agent.keywords.some((keyword) => lowerMessage.includes(keyword))) {
+          return agent.id;
+        }
       }
-    }
 
-    return 'finance'; // Default agent
-  }, [agents]);
+      return 'finance'; // Default agent
+    },
+    [agents],
+  );
 
-  const generateAIResponse = useCallback((message: string, agentId: string) => {
+  const generateAIResponse = useCallback((agentId: string) => {
     const responses = {
       news: `## Market News Summary
 
@@ -126,7 +123,7 @@ Enhanced parameters using **15/45-day MA crossover**:
 **Max Concurrent Positions:** 5
 **Stop Loss:** -8% from entry
 
-*Note: Past performance does not guarantee future results*`
+*Note: Past performance does not guarantee future results*`,
     };
 
     return responses[agentId as keyof typeof responses] || responses.finance;
@@ -135,41 +132,49 @@ Enhanced parameters using **15/45-day MA crossover**:
   const sendMessage = useCallback(async () => {
     if (!inputValue.trim()) return;
 
-    // Hide welcome screen on first message
+    // 첫 메시지에서 환영 화면 숨기기
     setIsFirstMessage(false);
 
-    // Determine and activate agent
+    // 에이전트 결정 및 활성화
     const agentId = determineAgent(inputValue);
     setActiveAgent(agentId);
 
-    // Add user message
+    // 사용자 메시지 추가
     const userMessage: ChatMessage = {
       id: Date.now().toString(),
       content: inputValue,
       type: 'user',
-      timestamp: new Date()
+      timestamp: new Date(),
     };
     addMessage(userMessage);
 
-    // Clear input
+    // 입력창 초기화
     setInputValue('');
 
-    // Simulate AI response
+    // AI 응답 시뮬레이션
     setIsTyping(true);
     setTimeout(() => {
       setIsTyping(false);
-      const aiResponse = generateAIResponse(inputValue, agentId);
+      const aiResponse = generateAIResponse(agentId);
       const aiMessage: ChatMessage = {
         id: (Date.now() + 1).toString(),
         content: aiResponse,
         type: 'ai',
         timestamp: new Date(),
-        agentId
+        agentId,
       };
       addMessage(aiMessage);
       setActiveAgent(null);
     }, 2500);
-  }, [inputValue, determineAgent, setIsFirstMessage, setActiveAgent, addMessage, setIsTyping, generateAIResponse]);
+  }, [
+    inputValue,
+    determineAgent,
+    setIsFirstMessage,
+    setActiveAgent,
+    addMessage,
+    setIsTyping,
+    generateAIResponse,
+  ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
@@ -188,42 +193,49 @@ Enhanced parameters using **15/45-day MA crossover**:
 
   return (
     <>
-      {/* Typing Indicator */}
+      {/* 타이핑 표시기 */}
       {isTyping && (
-        <div className="w-full max-w-3xl mx-0 px-6">
+        <div className="mx-0 w-full max-w-3xl px-6">
           <div className="flex gap-3 py-4">
-            <div className="w-8 h-8 bg-accent-gradient rounded-full flex items-center justify-center font-semibold text-sm flex-shrink-0">
+            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-sm font-semibold">
               AI
             </div>
             <div className="flex gap-1 py-2">
-              <div className="w-2 h-2 bg-text-muted rounded-full animate-typing"></div>
-              <div className="w-2 h-2 bg-text-muted rounded-full animate-typing [animation-delay:0.2s]"></div>
-              <div className="w-2 h-2 bg-text-muted rounded-full animate-typing [animation-delay:0.4s]"></div>
+              <div className="h-2 w-2 animate-typing rounded-full bg-text-muted"></div>
+              <div className="h-2 w-2 animate-typing rounded-full bg-text-muted [animation-delay:0.2s]"></div>
+              <div className="h-2 w-2 animate-typing rounded-full bg-text-muted [animation-delay:0.4s]"></div>
             </div>
           </div>
         </div>
       )}
 
-      {/* Input Area */}
-      <div className="p-6 bg-bg-primary">
-        <div className="max-w-3xl mx-0 relative input-wrapper bg-bg-secondary border border-border-color rounded-3xl py-3 px-4 transition-all duration-200 focus-within:border-accent-primary">
+      {/* 입력 영역 */}
+      <div className="bg-bg-primary p-6">
+        <div className="input-wrapper relative mx-0 max-w-3xl rounded-3xl border border-border-color bg-bg-secondary px-4 py-3 transition-all duration-200 focus-within:border-accent-primary">
           <textarea
             id="messageInput"
             value={inputValue}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            className="w-full bg-transparent border-none pr-10 py-1 text-text-primary text-[15px] resize-none outline-none font-inherit leading-relaxed min-h-6 max-h-48 placeholder:text-text-muted"
+            className="font-inherit max-h-48 min-h-6 w-full resize-none border-none bg-transparent py-1 pr-10 text-[15px] leading-relaxed text-text-primary outline-none placeholder:text-text-muted"
             placeholder="Ask anything about markets, stocks, or investment strategies..."
             rows={1}
           />
           <button
             onClick={sendMessage}
             disabled={!inputValue.trim()}
-            className="absolute right-3 bottom-1/2 transform translate-y-1/2 w-8 h-8 bg-accent-gradient border-none rounded-full text-white cursor-pointer flex items-center justify-center transition-all duration-200 hover:scale-110 hover:shadow-lg hover:shadow-accent-primary/30 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100"
+            className="absolute bottom-1/2 right-3 flex h-8 w-8 translate-y-1/2 transform cursor-pointer items-center justify-center rounded-full border-none bg-accent-gradient text-white transition-all duration-200 hover:scale-110 hover:shadow-lg hover:shadow-accent-primary/30 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="22" y1="2" x2="11" y2="13"/>
-              <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            <svg
+              width="16"
+              height="16"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+            >
+              <line x1="22" y1="2" x2="11" y2="13" />
+              <polygon points="22 2 15 22 11 13 2 9 22 2" />
             </svg>
           </button>
         </div>

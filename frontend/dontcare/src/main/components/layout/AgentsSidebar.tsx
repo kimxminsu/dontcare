@@ -4,18 +4,18 @@ export function AgentsSidebar() {
   const { agents, activeAgent } = useMainStore();
 
   const insertAgentQuestion = (agentId: string) => {
-    const agent = agents.find(a => a.id === agentId);
+    const agent = agents.find((a) => a.id === agentId);
     if (agent) {
       const input = document.getElementById('messageInput') as HTMLTextAreaElement;
       if (input) {
         input.value = agent.sampleQuestion;
         input.focus();
 
-        // Auto-resize textarea
+        // 텍스트 영역 자동 크기 조정
         input.style.height = 'auto';
         input.style.height = Math.min(input.scrollHeight, 200) + 'px';
 
-        // Add highlight effect
+        // 하이라이트 효과 추가
         const wrapper = input.closest('.input-wrapper');
         if (wrapper) {
           (wrapper as HTMLElement).style.borderColor = 'var(--accent-primary)';
@@ -28,12 +28,12 @@ export function AgentsSidebar() {
   };
 
   return (
-    <div className="w-80 bg-bg-secondary border-l border-border-color p-6 overflow-y-auto flex-shrink-0 max-xl:fixed max-xl:bottom-0 max-xl:w-full max-xl:h-auto max-xl:max-h-48 max-xl:border-l-0 max-xl:border-t max-xl:border-border-color max-xl:flex max-xl:flex-row max-xl:p-3 max-xl:overflow-x-auto max-xl:overflow-y-hidden max-xl:gap-3">
+    <div className="w-80 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-6 max-xl:fixed max-xl:bottom-0 max-xl:flex max-xl:h-auto max-xl:max-h-48 max-xl:w-full max-xl:flex-row max-xl:gap-3 max-xl:overflow-x-auto max-xl:overflow-y-hidden max-xl:border-l-0 max-xl:border-t max-xl:border-border-color max-xl:p-3">
       <div className="mb-5 px-2 max-xl:hidden">
-        <h2 className="text-lg font-bold mb-2 bg-accent-gradient bg-clip-text text-transparent">
+        <h2 className="mb-2 bg-accent-gradient bg-clip-text text-lg font-bold text-transparent">
           AI Agents
         </h2>
-        <p className="text-xs text-text-muted leading-relaxed">
+        <p className="text-xs leading-relaxed text-text-muted">
           Click any agent to start with a specialized question
         </p>
       </div>
@@ -41,24 +41,28 @@ export function AgentsSidebar() {
       {agents.map((agent) => (
         <div
           key={agent.id}
-          className={`bg-bg-tertiary border-2 border-border-color rounded-xl p-4 mb-3 cursor-pointer transition-all duration-300 relative max-xl:min-w-[140px] max-xl:m-0 ${
+          className={`relative mb-3 cursor-pointer rounded-xl border-2 border-border-color bg-bg-tertiary p-4 transition-all duration-300 max-xl:m-0 max-xl:min-w-[140px] ${
             activeAgent === agent.id
-              ? 'bg-bg-chat border-transparent animate-border-flow before:absolute before:-inset-0.5 before:bg-gradient-to-r before:from-accent-primary before:via-accent-secondary before:to-accent-primary before:rounded-xl before:-z-10 before:animate-border-flow before:bg-[length:200%_auto]'
-              : 'hover:bg-bg-chat hover:-translate-x-1'
+              ? 'animate-border-flow border-transparent bg-bg-chat before:absolute before:-inset-0.5 before:-z-10 before:animate-border-flow before:rounded-xl before:bg-gradient-to-r before:from-accent-primary before:via-accent-secondary before:to-accent-primary before:bg-[length:200%_auto]'
+              : 'hover:-translate-x-1 hover:bg-bg-chat'
           }`}
           onClick={() => insertAgentQuestion(agent.id)}
         >
-          <div className={`w-10 h-10 bg-bg-secondary rounded-lg flex items-center justify-center mb-3 text-xl font-bold transition-all duration-300 ${
-            activeAgent === agent.id ? 'bg-accent-gradient animate-pulse' : ''
-          }`}>
+          <div
+            className={`mb-3 flex h-10 w-10 items-center justify-center rounded-lg bg-bg-secondary text-xl font-bold transition-all duration-300 ${
+              activeAgent === agent.id ? 'animate-pulse bg-accent-gradient' : ''
+            }`}
+          >
             {agent.icon}
           </div>
-          <div className="text-sm font-semibold mb-1.5">{agent.name}</div>
-          <div className="text-xs text-text-muted leading-relaxed">{agent.description}</div>
-          <div className="flex items-center gap-1.5 mt-2.5 text-xs text-text-muted">
-            <span className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${
-              activeAgent === agent.id ? 'bg-success animate-blink' : 'bg-text-muted'
-            }`}></span>
+          <div className="mb-1.5 text-sm font-semibold">{agent.name}</div>
+          <div className="text-xs leading-relaxed text-text-muted">{agent.description}</div>
+          <div className="mt-2.5 flex items-center gap-1.5 text-xs text-text-muted">
+            <span
+              className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${
+                activeAgent === agent.id ? 'animate-blink bg-success' : 'bg-text-muted'
+              }`}
+            ></span>
             <span>{activeAgent === agent.id ? 'Processing...' : 'Ready'}</span>
           </div>
         </div>
