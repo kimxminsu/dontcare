@@ -62,7 +62,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
 
   return (
     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto scroll-smooth p-4 md:p-6">
-      <div className="mx-0 flex w-full max-w-2xl flex-col gap-4 md:gap-5 lg:max-w-4xl lg:gap-6 xl:max-w-5xl">
+      <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 md:gap-5 lg:max-w-4xl lg:gap-6 xl:max-w-5xl">
         {messages.map((message) => (
           <div key={message.id} className="flex animate-slide-up flex-col gap-3">
             {message.type === 'user' ? (
