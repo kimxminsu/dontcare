@@ -1,7 +1,13 @@
 // src/main/lib/adkClient.ts
+
 export const API_BASE =
   (import.meta as { env?: { VITE_API_BASE?: string } })?.env?.VITE_API_BASE ??
   'https://j13e107.p.ssafy.io/ai';
+
+export const SESSIONS_BASE =
+  (import.meta as { env?: { VITE_SESSIONS_BASE?: string } })?.env?.VITE_SESSIONS_BASE ??
+  'http://j13e107.p.ssafy.io:9000';
+
 export const APP_NAME =
   (import.meta as { env?: { VITE_APP_NAME?: string } })?.env?.VITE_APP_NAME ?? 'agents';
 
@@ -9,17 +15,28 @@ export function makeUserId() {
   return 'u_' + Math.random().toString(36).slice(2, 8);
 }
 
+// ✅ 세션 생성: POST /sessions
 export async function createManagedSession(appName: string, userId: string) {
-  const url = `${API_BASE}/apps/${appName}/users/${userId}/sessions`;
+  const url = `${SESSIONS_BASE}/sessions`;
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ state: {} }),
+    // 백엔드가 user/app 정보를 받도록 포함(무시돼도 무해)
+    body: JSON.stringify({ user_id: userId, app_name: appName }),
   });
-  if (!res.ok) throw new Error(`Session create failed: ${res.status}`);
-  return (await res.json()) as { id: string };
-}
+  if (!res.ok) {
+    const txt = await res.text().catch(() => '');
+    throw new Error(`Session create failed: ${res.status} ${txt}`);
+  }
+  const data = await res.json().catch(() => ({}));
+  const id =
+    data?.session_id ??
+    data?.id ??
+    data?.sessionId;
 
+  if (!id) throw new Error('Session create failed: missing session id in response');
+  return { id: String(id) };
+}
 export type RunEvent =
   | { type: 'label'; author?: string }
   | { type: 'delta'; author?: string; text: string }
