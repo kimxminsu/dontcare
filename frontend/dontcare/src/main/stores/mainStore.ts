@@ -10,8 +10,8 @@ import type {
 const defaultAgents: Agent[] = [
   {
     id: 'news',
-    name: 'News Secretary',
-    description: 'Real-time market news, events, and sentiment analysis',
+    name: '뉴스 비서',
+    description: '실시간 뉴스 정보 수집 및 요약',
     icon: 'N',
     status: 'ready',
     sampleQuestion: 'What are the most important market news and events happening today?',
@@ -30,8 +30,8 @@ const defaultAgents: Agent[] = [
   },
   {
     id: 'finance',
-    name: 'Finance Secretary',
-    description: 'Financial statements, valuations, and fundamental analysis',
+    name: '재무 비서',
+    description: '기업 재무제표 및 밸류에이션 분석',
     icon: 'F',
     status: 'ready',
     sampleQuestion: 'Analyze the financial health and valuation metrics of my portfolio holdings',
@@ -51,7 +51,7 @@ const defaultAgents: Agent[] = [
   },
   {
     id: 'technical',
-    name: 'Technical Secretary',
+    name: '기술 비서',
     description: 'Chart patterns, indicators, and technical trading signals',
     icon: 'T',
     status: 'ready',
@@ -72,7 +72,7 @@ const defaultAgents: Agent[] = [
   },
   {
     id: 'backtest',
-    name: 'Backtest Secretary',
+    name: '백테스트 비서',
     description: 'Strategy testing, optimization, and historical performance',
     icon: 'B',
     status: 'ready',
