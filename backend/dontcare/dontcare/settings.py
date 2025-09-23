@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     # 로컬 앱
     "accounts",
     "portfolio",
+    "crawlings",
     # REST 프레임워크 및 JWT
     "rest_framework",
     "rest_framework.authtoken",
@@ -272,7 +273,7 @@ CACHES = {
             "SERIALIZER": "django_redis.serializers.json.JSONSerializer",
             "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
             "IGNORE_EXCEPTIONS": env.bool("REDIS_IGNORE_EXCEPTIONS"),
-        }
+        },
     }
 }
 

@@ -24,4 +24,5 @@ urlpatterns = [
     # dj-rest-auth의 내장 API 사용 (토큰 갱신/검증 포함)
     path('auth/', include('accounts.urls')),
     path('portfolio/', include('portfolio.urls')),
+    path('crawlings/', include('crawlings.urls')),
 ]
