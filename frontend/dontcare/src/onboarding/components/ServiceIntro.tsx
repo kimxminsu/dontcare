@@ -51,7 +51,7 @@ const FEATURES: ReadonlyArray<Feature> = [
 
 export function ServiceIntro() {
   const [openId, setOpenId] = useState<Feature['id'] | null>(null);
-  const active = FEATURES.find(f => f.id === openId) ?? null;
+  const active = FEATURES.find((f) => f.id === openId) ?? null;
 
   const open = useCallback((id: Feature['id']) => setOpenId(id), []);
   const close = useCallback(() => setOpenId(null), []);
@@ -62,7 +62,7 @@ export function ServiceIntro() {
         <div className="grid w-full items-center gap-12 lg:grid-cols-2">
           {/* Left: Big statement */}
           <div>
-            <span className="font-head inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-xm text-white/120">
+            <span className="font-head text-xm text-white/120 inline-flex items-center rounded-full border border-white/15 px-3 py-1">
               에이전트 소개
             </span>
             <h2 className="text-glow gradient-text mt-4 text-[clamp(28px,4.5vw,48px)] font-semibold leading-tight tracking-tight">
@@ -70,14 +70,14 @@ export function ServiceIntro() {
             </h2>
             <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
               돈케어는 뉴스·재무·기술·백테스트 4개의 에이전트가 협업해
-              <span className="whitespace-nowrap"> 실시간 수집 → 분석/검증 → 요약/시뮬레이션</span>을 한 번에 제공합니다.
-              ‘감’이 아닌, 근거 있는 투자 결정을 돕습니다.
+              <span className="whitespace-nowrap"> 실시간 수집 → 분석/검증 → 요약/시뮬레이션</span>
+              을 한 번에 제공합니다. ‘감’이 아닌, 근거 있는 투자 결정을 돕습니다.
             </p>
           </div>
 
           {/* Right: Feature cards */}
           <div className="grid gap-6 sm:grid-cols-2">
-            {FEATURES.map(f => (
+            {FEATURES.map((f) => (
               <Card key={f.id} feature={f} onOpen={() => open(f.id)} />
             ))}
           </div>
@@ -97,8 +97,8 @@ export function ServiceIntro() {
               />
             </div>
             <div className="space-y-3">
-              <h4 className="text-white text-base font-semibold">{active.title}</h4>
-              <p className="text-sm text-white/80 leading-relaxed">{active.longDesc}</p>
+              <h4 className="text-base font-semibold text-white">{active.title}</h4>
+              <p className="text-sm leading-relaxed text-white/80">{active.longDesc}</p>
             </div>
           </div>
         </Modal>
@@ -125,12 +125,7 @@ function Card({ feature, onOpen }: { feature: Feature; onOpen: () => void }) {
       onClick={onOpen}
       onKeyDown={handleKey}
       aria-label={`${title} 자세히 보기`}
-      className="
-        group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-7
-        shadow-soft-2xl backdrop-blur-md transition
-        hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg
-        focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40
-      "
+      className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-6 shadow-soft-2xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:p-7"
     >
       {/* 캐릭터 썸네일 */}
       <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-white/5">
