@@ -146,11 +146,19 @@ async def ai_stream(request: Request):
         "Content-Type": "application/json",
         "x-goog-user-project": PROJECT_ID,
     }
+
+    input_payload = {
+        "message": body.get("message",""),
+        "user_id": body.get("user_id"),
+    }
+
+    if "session_id" in body and body["session_id"]:
+        input_payload["session_id"] = body["session_id"]:
+
     payload = {
         "class_method": "async_stream_query",
         "input": {
-            "message": body.get("message",""),
-            "user_id": body.get("user_id"),
+            input_payload
         }
     }
 
