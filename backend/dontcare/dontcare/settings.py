@@ -151,6 +151,10 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# 미디어 파일 (업로드된 파일)
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 
 # 기본 기본 키 필드 타입
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

@@ -5,9 +5,19 @@ import pandas as pd
 import json
 import requests
 import re
+import hashlib
 from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_http_methods
+from .utils import (
+    ImageExtractor,
+    extract_publisher_from_naver_api,
+    generate_content_hash,
+)
+from .models import NewsArticle
+import logging
+
+logger = logging.getLogger(__name__)
 
 client_id = os.getenv("CLIENT_ID")
 client_secret = os.getenv("CLIENT_SECRET")
@@ -17,10 +27,10 @@ idx = 0
 display = 100
 start = 1
 end = 1000
-sort = "sim"
+sort = "date"
 
 
-def crawl_news(query, display=10, start=1, sort="sim", end=None):
+def crawl_news(query, display=10, start=1, sort="date", end=None, extract_images=True):
     """
     네이버 뉴스 검색 API를 사용해 뉴스 데이터를 DataFrame으로 반환합니다.
 
@@ -30,21 +40,34 @@ def crawl_news(query, display=10, start=1, sort="sim", end=None):
         start (int): 검색 시작 위치
         sort (str): 정렬 방식("sim", "date")
         end (int): 검색 종료 인덱스 (None이면 start+display 범위만)
+        extract_images (bool): 이미지 추출 여부
 
     Returns:
-        pd.DataFrame: 뉴스 데이터 (Title, Original Link, Link, Description, Publication Date)
+        pd.DataFrame: 뉴스 데이터
     """
     if end is None:
         end = start + display
 
     # 결과를 담을 DataFrame 생성
     news_df = pd.DataFrame(
-        columns=["Title", "Original Link", "Link", "Description", "Publication Date"]
+        columns=[
+            "Title",
+            "Original Link",
+            "Link",
+            "Description",
+            "Publication Date",
+            "Publisher",
+            "Image URL",
+            "Thumbnail Path",
+        ]
     )
     idx = 0
 
     # HTML 태그 제거를 위한 정규식
     remove_tag = re.compile(r"<.*?>")
+
+    # 이미지 추출기 초기화
+    image_extractor = ImageExtractor() if extract_images else None
 
     for start_index in range(start, end, display):
         # URL 인코딩
@@ -83,7 +106,46 @@ def crawl_news(query, display=10, start=1, sort="sim", end=None):
                 description = re.sub(remove_tag, "", item.get("description", ""))
                 pub_date = re.sub(remove_tag, "", item.get("pubDate", ""))
 
-                news_df.loc[idx] = [title, original_link, link, description, pub_date]
+                # 발행처 정보 추출
+                publisher = extract_publisher_from_naver_api(item)
+
+                # 이미지 관련 변수 초기화
+                image_url = ""
+                thumbnail_path = ""
+
+                # 이미지 추출 및 저장
+                if extract_images and image_extractor and original_link:
+                    try:
+                        logger.info(f"이미지 추출 시작: {title[:30]}...")
+                        image_urls = image_extractor.extract_images_from_url(
+                            original_link, max_images=1
+                        )
+
+                        if image_urls:
+                            image_url = image_urls[0]
+                            thumbnail_path = image_extractor.download_and_save_image(
+                                image_url, title
+                            )
+                            if thumbnail_path:
+                                logger.info(f"이미지 저장 완료: {thumbnail_path}")
+                            else:
+                                logger.warning(f"이미지 저장 실패: {image_url}")
+                        else:
+                            logger.info(f"추출된 이미지 없음: {original_link}")
+
+                    except Exception as e:
+                        logger.error(f"이미지 처리 중 오류: {str(e)}")
+
+                news_df.loc[idx] = [
+                    title,
+                    original_link,
+                    link,
+                    description,
+                    pub_date,
+                    publisher,
+                    image_url,
+                    thumbnail_path,
+                ]
                 idx += 1
         else:
             print("Error Code:" + str(rescode))
@@ -97,7 +159,7 @@ def crawl_news(query, display=10, start=1, sort="sim", end=None):
 def crawl_news_api(request):
     """
     네이버 뉴스 크롤링 API 엔드포인트
-    GET/POST 요청을 통해 "오늘의 증권" 뉴스를 크롤링합니다.
+    GET/POST 요청을 통해 "오늘의 증권" 뉴스를 크롤링하고 이미지도 추출합니다.
     """
     try:
         # 파라미터 가져오기 (GET과 POST 모두 지원)
@@ -105,11 +167,13 @@ def crawl_news_api(request):
             display = int(request.GET.get("display", 10))
             start = int(request.GET.get("start", 1))
             sort_param = request.GET.get("sort", "sim")
+            extract_images = request.GET.get("extract_images", "true").lower() == "true"
         else:  # POST
             data = json.loads(request.body) if request.body else {}
             display = int(data.get("display", 10))
             start = int(data.get("start", 1))
             sort_param = data.get("sort", "sim")
+            extract_images = data.get("extract_images", True)
 
         # 파라미터 검증
         display = min(max(display, 1), 100)  # 1~100 사이로 제한
@@ -128,14 +192,18 @@ def crawl_news_api(request):
                 status=500,
             )
 
-        print(f"크롤링 시작 - display: {display}, start: {start}, sort: {sort_param}")
+        print(
+            f"크롤링 시작 - display: {display}, start: {start}, sort: {sort_param}, extract_images: {extract_images}"
+        )
         print(
             f"API 키 확인 - Client ID: {client_id[:4]}***{client_id[-4:] if len(client_id) > 8 else '***'}"
         )
 
         # 크롤링 실행
         query = "오늘의 증권"
-        news_df = crawl_news(query, display, start, sort_param)
+        news_df = crawl_news(
+            query, display, start, sort_param, extract_images=extract_images
+        )
 
         # DataFrame을 JSON으로 변환
         if news_df.empty:
@@ -148,26 +216,85 @@ def crawl_news_api(request):
                 status=404,
             )
 
-        # DataFrame을 dict 리스트로 변환
+        # 뉴스 데이터를 DB에 저장하고 응답용 리스트 생성
         news_list = []
+        saved_count = 0
+        duplicate_count = 0
+
         for index, row in news_df.iterrows():
-            news_list.append(
-                {
-                    "title": row["Title"],
-                    "original_link": row["Original Link"],
-                    "link": row["Link"],
-                    "description": row["Description"],
-                    "publication_date": row["Publication Date"],
+            try:
+                # 중복 방지를 위한 해시 생성
+                content_hash = generate_content_hash(row["Title"], row["Link"])
+
+                # 중복 확인
+                if NewsArticle.objects.filter(content_hash=content_hash).exists():
+                    duplicate_count += 1
+                    logger.info(f"중복 뉴스 건너뛰기: {row['Title'][:30]}...")
+                    continue
+
+                # 새 뉴스 기사 생성
+                news_article = NewsArticle(
+                    title=row["Title"],
+                    description=row["Description"],
+                    link=row["Link"],
+                    original_link=row["Original Link"],
+                    pub_date=row["Publication Date"],
+                    publisher=row["Publisher"] or "",
+                    image_url=row["Image URL"] or "",
+                    content_hash=content_hash,
+                )
+
+                # 썸네일 이미지가 있으면 설정
+                if row["Thumbnail Path"]:
+                    news_article.thumbnail_image = row["Thumbnail Path"]
+
+                news_article.save()
+                saved_count += 1
+
+                # 응답용 데이터 추가
+                news_item = {
+                    "id": news_article.id,
+                    "title": news_article.title,
+                    "original_link": news_article.original_link,
+                    "link": news_article.link,
+                    "description": news_article.description,
+                    "publication_date": news_article.pub_date,
+                    "publisher": news_article.publisher,
+                    "image_url": news_article.image_url,
+                    "thumbnail_image": (
+                        news_article.thumbnail_image.url
+                        if news_article.thumbnail_image
+                        else None
+                    ),
                 }
-            )
+                news_list.append(news_item)
+
+            except Exception as e:
+                logger.error(f"뉴스 저장 중 오류: {str(e)}")
+                # 저장 실패해도 크롤링된 데이터는 응답에 포함
+                news_list.append(
+                    {
+                        "title": row["Title"],
+                        "original_link": row["Original Link"],
+                        "link": row["Link"],
+                        "description": row["Description"],
+                        "publication_date": row["Publication Date"],
+                        "publisher": row["Publisher"] or "",
+                        "image_url": row["Image URL"] or "",
+                        "thumbnail_image": None,
+                    }
+                )
 
         return JsonResponse(
             {
                 "success": True,
-                "total_count": len(news_list),
+                "total_count": len(news_df),
+                "saved_count": saved_count,
+                "duplicate_count": duplicate_count,
                 "display": display,
                 "start": start,
                 "sort": sort_param,
+                "extract_images": extract_images,
                 "items": news_list,
             }
         )

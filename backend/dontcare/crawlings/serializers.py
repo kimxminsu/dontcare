@@ -19,6 +19,8 @@ class NewsArticleSerializer(serializers.ModelSerializer):
             "description",
             "pub_date",
             "publisher",
+            "thumbnail_image",
+            "image_url",
             "created_at",
             "updated_at",
         ]
@@ -28,7 +30,7 @@ class NewsArticleSerializer(serializers.ModelSerializer):
         """
         출력 형식을 커스터마이즈
         - ISO 형식의 날짜 문자열로 변환
-        - 필요한 경우 추가 데이터 변환 로직 적용
+        - 이미지 URL을 절대 경로로 변환
         """
         data = super().to_representation(instance)
 
@@ -37,6 +39,16 @@ class NewsArticleSerializer(serializers.ModelSerializer):
             data["created_at"] = instance.created_at.isoformat()
         if instance.updated_at:
             data["updated_at"] = instance.updated_at.isoformat()
+
+        # 이미지 URL을 절대 경로로 변환
+        if instance.thumbnail_image:
+            request = self.context.get("request")
+            if request:
+                data["thumbnail_image"] = request.build_absolute_uri(
+                    instance.thumbnail_image.url
+                )
+            else:
+                data["thumbnail_image"] = instance.thumbnail_image.url
 
         return data
 
@@ -179,6 +191,8 @@ class NewsArticleCreateSerializer(serializers.ModelSerializer):
             "original_link",
             "pub_date",
             "publisher",
+            "thumbnail_image",
+            "image_url",
             "content_hash",
         ]
 
