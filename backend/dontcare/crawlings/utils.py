@@ -1,6 +1,6 @@
 """
 뉴스 크롤링 관련 유틸리티 함수들
-- 이미지 추출 및 저장
+- 이미지 URL 추출 (저장하지 않음)
 - 뉴스 데이터 처리
 """
 
@@ -9,18 +9,15 @@ import re
 import requests
 import hashlib
 from urllib.parse import urljoin, urlparse
-from django.core.files.base import ContentFile
-from django.core.files.storage import default_storage
-from django.conf import settings
-from PIL import Image
-from io import BytesIO
 import logging
+# BeautifulSoup으로 HTML 파싱
+from bs4 import BeautifulSoup
 
 logger = logging.getLogger(__name__)
 
 
 class ImageExtractor:
-    """뉴스 기사에서 이미지를 추출하고 저장하는 클래스"""
+    """뉴스 기사에서 이미지 URL을 추출하는 클래스 (저장하지 않음)"""
 
     def __init__(self):
         self.session = requests.Session()
@@ -33,15 +30,9 @@ class ImageExtractor:
         # 허용할 이미지 확장자
         self.allowed_extensions = [".jpg", ".jpeg", ".png", ".gif", ".webp"]
 
-        # 최대 이미지 크기 (5MB)
-        self.max_image_size = 5 * 1024 * 1024
-
-        # 최소 이미지 크기 (가로x세로)
-        self.min_image_dimension = (100, 100)
-
     def extract_images_from_url(self, news_url, max_images=3):
         """
-        뉴스 URL에서 이미지를 추출합니다.
+        뉴스 URL에서 이미지 URL을 추출합니다. (저장하지 않음)
 
         Args:
             news_url (str): 뉴스 기사 URL
@@ -54,8 +45,6 @@ class ImageExtractor:
             response = self.session.get(news_url, timeout=10)
             response.raise_for_status()
 
-            # BeautifulSoup으로 HTML 파싱
-            from bs4 import BeautifulSoup
 
             soup = BeautifulSoup(response.content, "html.parser")
 
@@ -101,86 +90,6 @@ class ImageExtractor:
             logger.error(f"이미지 추출 중 오류 발생: {news_url} - {str(e)}")
             return []
 
-    def download_and_save_image(self, image_url, news_title="", max_size=(800, 600)):
-        """
-        이미지를 다운로드하고 저장합니다.
-
-        Args:
-            image_url (str): 이미지 URL
-            news_title (str): 뉴스 제목 (파일명 생성용)
-            max_size (tuple): 최대 이미지 크기 (width, height)
-
-        Returns:
-            str: 저장된 이미지의 상대 경로, 실패시 None
-        """
-        try:
-            # 이미지 다운로드
-            response = self.session.get(image_url, timeout=15, stream=True)
-            response.raise_for_status()
-
-            # 콘텐츠 타입 확인
-            content_type = response.headers.get("content-type", "").lower()
-            if not content_type.startswith("image/"):
-                logger.warning(f"올바르지 않은 이미지 타입: {content_type}")
-                return None
-
-            # 크기 확인
-            content_length = int(response.headers.get("content-length", 0))
-            if content_length > self.max_image_size:
-                logger.warning(f"이미지 크기가 너무 큼: {content_length} bytes")
-                return None
-
-            # 이미지 데이터 읽기
-            image_data = response.content
-            if len(image_data) > self.max_image_size:
-                logger.warning(
-                    f"다운로드된 이미지 크기가 너무 큼: {len(image_data)} bytes"
-                )
-                return None
-
-            # PIL로 이미지 검증 및 처리
-            try:
-                image = Image.open(BytesIO(image_data))
-
-                # 최소 크기 확인
-                if (
-                    image.size[0] < self.min_image_dimension[0]
-                    or image.size[1] < self.min_image_dimension[1]
-                ):
-                    logger.warning(f"이미지 크기가 너무 작음: {image.size}")
-                    return None
-
-                # 이미지 리사이즈 (필요한 경우)
-                if image.size[0] > max_size[0] or image.size[1] > max_size[1]:
-                    image.thumbnail(max_size, Image.Resampling.LANCZOS)
-
-                # RGB 모드로 변환 (JPEG 저장을 위해)
-                if image.mode in ("RGBA", "P"):
-                    image = image.convert("RGB")
-
-                # 이미지를 BytesIO로 저장
-                output = BytesIO()
-                image.save(output, format="JPEG", quality=85, optimize=True)
-                output.seek(0)
-
-                # 파일명 생성
-                filename = self._generate_filename(image_url, news_title)
-
-                # Django 파일 시스템에 저장
-                file_content = ContentFile(output.getvalue())
-                saved_path = default_storage.save(filename, file_content)
-
-                logger.info(f"이미지 저장 완료: {saved_path}")
-                return saved_path
-
-            except Exception as e:
-                logger.error(f"이미지 처리 중 오류: {str(e)}")
-                return None
-
-        except Exception as e:
-            logger.error(f"이미지 다운로드 중 오류: {image_url} - {str(e)}")
-            return None
-
     def _is_valid_image_url(self, url):
         """이미지 URL이 유효한지 확인"""
         if not url:
@@ -217,45 +126,6 @@ class ImageExtractor:
             return 0
         except Exception:
             return 0
-
-    def _generate_filename(self, image_url, news_title):
-        """고유한 파일명 생성"""
-        try:
-            # URL에서 확장자 추출
-            parsed_url = urlparse(image_url)
-            path = parsed_url.path
-
-            # 확장자 찾기
-            ext = ".jpg"  # 기본값
-            for allowed_ext in self.allowed_extensions:
-                if path.lower().endswith(allowed_ext):
-                    ext = allowed_ext
-                    break
-
-            # 뉴스 제목에서 안전한 문자만 추출
-            safe_title = re.sub(r"[^\w\s-]", "", news_title)
-            safe_title = re.sub(r"\s+", "_", safe_title.strip())
-
-            # 제목이 너무 길면 자르기
-            if len(safe_title) > 50:
-                safe_title = safe_title[:50]
-
-            # URL 해시 생성 (중복 방지)
-            url_hash = hashlib.md5(image_url.encode()).hexdigest()[:8]
-
-            # 파일명 조합
-            if safe_title:
-                filename = f"news_images/thumbnails/{safe_title}_{url_hash}{ext}"
-            else:
-                filename = f"news_images/thumbnails/image_{url_hash}{ext}"
-
-            return filename
-
-        except Exception as e:
-            logger.error(f"파일명 생성 중 오류: {str(e)}")
-            # 안전한 기본 파일명
-            url_hash = hashlib.md5(image_url.encode()).hexdigest()[:8]
-            return f"news_images/thumbnails/image_{url_hash}.jpg"
 
 
 def extract_publisher_from_naver_api(item):
@@ -329,8 +199,6 @@ def extract_publisher_from_naver_api(item):
         link = item.get("link", "")
         if "news.naver.com" in link:
             # 네이버 뉴스 URL에서 oid 파라미터 추출
-            import re
-
             oid_match = re.search(r"oid=(\d+)", link)
             if oid_match:
                 oid = oid_match.group(1)
