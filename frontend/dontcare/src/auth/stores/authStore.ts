@@ -85,8 +85,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const safeUserInfo: SafeUserInfo = {
         email: user.email,
         name: user.name,
-        first_name: user.first_name,
-        last_name: user.last_name,
       };
       localStorage.setItem('userInfo', JSON.stringify(safeUserInfo));
     } catch (error) {
