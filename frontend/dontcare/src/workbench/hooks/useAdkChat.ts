@@ -1,6 +1,12 @@
 // src/main/hook/useAdkChat.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { APP_NAME, createManagedSession, makeUserId, runSSEStream } from '@/main/lib/adkClient';
+import {
+  APP_NAME,
+  createManagedSession,
+  makeUserId,
+  runSSEStream,
+  type RunEvent,
+} from '@/workbench/lib/adkClient';
 
 interface AdkChatMessage {
   id: string;
@@ -115,7 +121,7 @@ export function useAdkChat() {
           sessionId,
           userText: text,
           signal: abortRef.current.signal,
-          onEvent: (e) => {
+          onEvent: (e: RunEvent) => {
             if (e.type === 'label') {
               currentAuthorRef.current = e.author;
               return;

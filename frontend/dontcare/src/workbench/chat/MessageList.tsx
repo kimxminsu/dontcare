@@ -30,8 +30,7 @@ export function MessageList({ messages }: MessageListProps) {
       <ul role="list" className="space-y-3">
         {messages.map((m) => {
           const label =
-            m.role === 'user' ? '사용자' :
-            m.role === 'assistant' ? '어시스턴트' : '시스템';
+            m.role === 'user' ? '사용자' : m.role === 'assistant' ? '어시스턴트' : '시스템';
 
           const looksJson = /^\s*[\[{]/.test(m.content); // simple JSON-ish check
           return (
@@ -44,7 +43,7 @@ export function MessageList({ messages }: MessageListProps) {
               >
                 <header className="mb-1 text-xs text-muted-foreground">{label}</header>
                 {looksJson ? (
-                  <pre className="whitespace-pre-wrap text-xs leading-relaxed overflow-auto">
+                  <pre className="overflow-auto whitespace-pre-wrap text-xs leading-relaxed">
                     {m.content}
                   </pre>
                 ) : (
@@ -59,4 +58,3 @@ export function MessageList({ messages }: MessageListProps) {
     </section>
   );
 }
-
