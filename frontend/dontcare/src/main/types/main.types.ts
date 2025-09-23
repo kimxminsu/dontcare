@@ -12,12 +12,16 @@ export interface MarketData {
   isPositive: boolean;
 }
 
+// src/main/types/main.types.ts
 export interface NewsItem {
-  id: string;
-  headline: string;
-  source: string;
-  time: string;
+  id: string;                  // 고유식별자(없으면 생성)
+  headline: string;            // title
+  source: string;              // publisher
+  time: string;                // "x minutes ago" 같은 상대 시각 문자열
   impact: 'bullish' | 'bearish' | 'neutral';
+  url?: string;                // 뉴스 원문 링크
+  imageUrl?: string | null;    // 썸네일
+  description?: string | null; // 요약(있으면 카드 하단 설명에 활용 가능)
 }
 
 export interface Agent {
