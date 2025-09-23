@@ -153,7 +153,7 @@ async def ai_stream(request: Request):
     }
 
     if "session_id" in body and body["session_id"]:
-        input_payload["session_id"] = body["session_id"]:
+        input_payload["session_id"] = body["session_id"]
 
     payload = {
         "class_method": "async_stream_query",
