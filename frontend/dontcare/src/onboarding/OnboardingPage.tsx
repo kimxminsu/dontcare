@@ -16,7 +16,7 @@ export function OnboardingPage() {
 
   // 인증된 사용자는 홈페이지로 리다이렉트
   if (isAuthenticated && user) {
-    return <Navigate to="/home" replace />;
+    return <Navigate to="/main" replace />;
   }
   return (
     <main className="onboarding relative min-h-screen bg-black text-white">

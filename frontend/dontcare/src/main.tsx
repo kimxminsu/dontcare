@@ -85,7 +85,7 @@ const router = createBrowserRouter(
         },
         // Protected routes - 인증 필요
         {
-          ...createProtectedRoute('/home', () => import('@/home/HomePage')),
+          ...createProtectedRoute('/main', () => import('@/main/MainPage')),
         },
         // 404 page
         {
