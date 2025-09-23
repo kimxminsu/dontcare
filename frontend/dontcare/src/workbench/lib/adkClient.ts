@@ -6,7 +6,7 @@ export const API_BASE =
 
 export const SESSIONS_BASE =
   (import.meta as { env?: { VITE_SESSIONS_BASE?: string } })?.env?.VITE_SESSIONS_BASE ??
-  'https://j13e107.p.ssafy.io:9000';
+  'https://j13e107.p.ssafy.io/ai';
 
 export const APP_NAME =
   (import.meta as { env?: { VITE_APP_NAME?: string } })?.env?.VITE_APP_NAME ?? 'agents';
