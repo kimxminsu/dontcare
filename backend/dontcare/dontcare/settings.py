@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     # 로컬 앱
     "accounts",
     "portfolio",
+    "crawlings",
     # REST 프레임워크 및 JWT
     "rest_framework",
     "rest_framework.authtoken",
@@ -149,6 +150,10 @@ USE_TZ = True
 # https://docs.djangoproject.com/en/5.2/howto/static-files/
 
 STATIC_URL = "static/"
+
+# 미디어 파일 (업로드된 파일)
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
 
 
 # 기본 기본 키 필드 타입
@@ -273,7 +278,7 @@ CACHES = {
             "SERIALIZER": "django_redis.serializers.json.JSONSerializer",
             "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
             "IGNORE_EXCEPTIONS": env.bool("REDIS_IGNORE_EXCEPTIONS"),
-        }
+        },
     }
 }
 
