@@ -1,7 +1,7 @@
 // src/workbench/hooks/useAdkChat.ts
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { ChatMessage } from "@/workbench/types/chatTypes";
-import { APP_NAME, createManagedSession, makeUserId, runSSEStream } from "@/main/lib/adkClient";
+import { APP_NAME, createManagedSession, makeUserId, runSSEStream } from "@/workbench/lib/adkClient";
 
 const uid = () => (crypto?.randomUUID?.() ?? Math.random().toString(36).slice(2));
 

@@ -14,9 +14,9 @@ import { Swiper, SwiperSlide } from 'swiper/react';
 export function OnboardingPage() {
   const { isAuthenticated, user } = useAuthStore();
 
-  // 인증된 사용자는 메인페이지로 리다이렉트
+  // 인증된 사용자는 홈페이지로 리다이렉트
   if (isAuthenticated && user) {
-    return <Navigate to="/main" replace />;
+    return <Navigate to="/home" replace />;
   }
   return (
     <main className="onboarding relative min-h-screen bg-black text-white">

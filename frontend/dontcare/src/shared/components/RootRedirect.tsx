@@ -6,7 +6,7 @@ import { Navigate, useLocation } from 'react-router-dom';
  *
  * @description
  * - '/' 경로 접근 시 인증 상태에 따라 적절한 페이지로 리다이렉트
- * - 인증된 사용자: /main으로 리다이렉트
+ * - 인증된 사용자: /home으로 리다이렉트
  * - 미인증 사용자: /onboarding으로 리다이렉트
  * - 로그인 후 복귀를 위한 state 정보 처리
  */
@@ -20,8 +20,8 @@ export const RootRedirect = () => {
     return <Navigate to={fromPath} replace />;
   }
 
-  // 인증된 사용자는 메인으로, 미인증 사용자는 온보딩으로
-  const redirectTo = isAuthenticated && user ? '/main' : '/onboarding';
+  // 인증된 사용자는 홈으로, 미인증 사용자는 온보딩으로
+  const redirectTo = isAuthenticated && user ? '/home' : '/onboarding';
 
   return <Navigate to={redirectTo} replace />;
 };
