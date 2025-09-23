@@ -23,9 +23,6 @@ BASE_V1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID
 QUERY_URL        = f"{BASE_V1}:query"
 STREAM_QUERY_URL = f"{BASE_V1}:streamQuery"
 
-# QUERY_URL = f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}:query"
-# STREAM_QUERY_URL = f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}:streamQuery"
-
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 
 def _access_token() -> str:
@@ -55,23 +52,37 @@ def _headers():
     }
 
 def _err(r: httpx.Response):
-    return JSONResponse(status_code=r.status_code, content=r.json())
+    try:
+        content = r.json()
+    except Exception:
+        content = {"text": r.text}
+    return JSONResponse(status_code=r.status_code, content=content)
 
 # 1) 세션 생성
 @router.post("/sessions")
 async def create_session(body: dict):
     """
-    body: { "user_id": "u_123", "state": {...} (선택) }
+    body: { "user_id": "u_123", "state": {...}, "display_name": "표시이름"(선택) }
     """
+    user_id = body.get("user_id")
+    display_name = body.get("display_name")
+
     payload = {
         "classMethod": "async_create_session",
         "input": {
-            "user_id": body.get("user_id"),
-            "state": body.get("state") or {}
-        }
+            "user_id": user_id,
+            "state": body.get("state") or {},
+        },
     }
+
+    print(">>> create_session payload =", json.dumps(payload, ensure_ascii=False))
+
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
+
+    print(">>> upstream status =", r.status_code)
+    print(">>> upstream body   =", r.text[:2000])
+
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
 # 2) 세션 목록
@@ -115,30 +126,7 @@ async def delete_session(user_id: str, session_id: str):
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
-# @router.post("/query")
-# async def ai_query(body: dict):
-#     validate_env_vars()
-#     token = _access_token()
-#     if not token:
-#         raise ValueError("Failed to obtain access token")
-    
-#     headers = {
-#         "Authorization": f"Bearer {token}",
-#         "Content-Type": "application/json",
-#         "x-goog-user-project": PROJECT_ID,
-#     }
-#     payload = {
-#         "input": {
-#             "message": body.get("message", ""),
-#             "user_id": body.get("user_id"),
-#         },
-#     }
-#     async with httpx.AsyncClient(timeout=60) as client:
-#         r = await client.post(QUERY_URL, headers=headers, json=payload)
-#         if r.status_code >= 400:
-#             return JSONResponse(status_code=r.status_code, content=r.json())
-#         return JSONResponse(status_code=200, content=r.json())
-
+# 5) 스트리밍
 @router.post("/stream")
 async def ai_stream(request: Request):
     body = await request.json()
@@ -159,9 +147,7 @@ async def ai_stream(request: Request):
 
     payload = {
         "classMethod": "async_stream_query",
-        "input": {
-            input_payload
-        }
+        "input": input_payload
     }
 
     async def sse_gen():
