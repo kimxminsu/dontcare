@@ -428,15 +428,26 @@ class CombinedPasswordChangeSerializer(serializers.Serializer):
 from dj_rest_auth.serializers import UserDetailsSerializer
 
 
-class CustomUserDetailsSerializer(UserDetailsSerializer):
+class UserDetailsReadSerializer(serializers.ModelSerializer):
     """
-    사용자 정보 조회/수정을 위한 커스텀 Serializer
-    - /auth/user/ 엔드포인트에서 email, name 필드만 반환
-    - 현재 비밀번호 검증 추가 (정보 수정 시)
+    사용자 정보 조회용 Serializer (GET 요청)
+    - current_password 없이 조회만 수행
+    """
+    
+    class Meta:
+        model = User
+        fields = ('pk', 'email', 'name')
+        read_only_fields = ('pk', 'email')
+
+
+class UserDetailsWriteSerializer(serializers.ModelSerializer):
+    """
+    사용자 정보 수정용 Serializer (PUT/PATCH 요청)
+    - 현재 비밀번호 검증 필수
     - 보안 강화된 사용자 정보 수정
     """
-
-    current_password = serializers.CharField(write_only=True, required=False)
+    
+    current_password = serializers.CharField(write_only=True, required=True)
 
     class Meta:
         model = User
@@ -445,6 +456,8 @@ class CustomUserDetailsSerializer(UserDetailsSerializer):
     
     def validate_current_password(self, value):
         """현재 비밀번호 검증"""
+        if not value:
+            raise serializers.ValidationError("현재 비밀번호를 입력해주세요.")
         user = self.context['request'].user
         if not user.check_password(value):
             raise serializers.ValidationError("현재 비밀번호가 올바르지 않습니다.")
@@ -452,11 +465,54 @@ class CustomUserDetailsSerializer(UserDetailsSerializer):
     
     def validate(self, attrs):
         """전체 데이터 검증"""
-        # 현재 비밀번호가 제공된 경우에만 검증
-        if 'current_password' in attrs and attrs['current_password']:
-            # current_password 필드의 개별 검증이 실행됨
-            pass
+        # current_password 필드의 개별 검증이 실행됨
+        return attrs
+    
+    def update(self, instance, validated_data):
+        """사용자 정보 업데이트"""
+        # current_password는 검증용이므로 제거
+        validated_data.pop('current_password', None)
         
+        # 사용자 정보 업데이트
+        for attr, value in validated_data.items():
+            setattr(instance, attr, value)
+        
+        instance.save()
+        return instance
+
+
+class CustomUserDetailsSerializer(UserDetailsSerializer):
+    """
+    사용자 정보 조회/수정을 위한 커스텀 Serializer
+    - /auth/user/ 엔드포인트에서 email, name 필드만 반환
+    - GET 요청: current_password 없이 조회
+    - PUT/PATCH 요청: current_password 검증 후 수정
+    - 보안 강화된 사용자 정보 수정
+    """
+
+    current_password = serializers.CharField(write_only=True, required=False)
+
+    class Meta:
+        model = User
+        fields = ('pk', 'email', 'name', 'current_password')
+        read_only_fields = ('pk', 'email')
+    
+    def validate_current_password(self, value):
+        """현재 비밀번호 검증 (PUT/PATCH 요청일 때만)"""
+        # GET 요청일 때는 current_password 검증 건너뛰기
+        if self.context['request'].method == 'GET':
+            return value
+            
+        if not value:
+            raise serializers.ValidationError("현재 비밀번호를 입력해주세요.")
+        user = self.context['request'].user
+        if not user.check_password(value):
+            raise serializers.ValidationError("현재 비밀번호가 올바르지 않습니다.")
+        return value
+    
+    def validate(self, attrs):
+        """전체 데이터 검증"""
+        # current_password 필드의 개별 검증이 실행됨
         return attrs
     
     def update(self, instance, validated_data):
