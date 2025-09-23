@@ -95,4 +95,53 @@
       0 2px 24px rgba(167, 139, 250, 0.25),
       0 0 2px rgba(255, 255, 255, 0.12);
   }
+
+  /* AI Platform specific font system */
+  .font-system {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
+  }
+
+  /* Natural scrollbar styles - Global application */
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+
+  ::-webkit-scrollbar-track {
+    background: theme('colors.bg-secondary');
+    border-radius: 0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: theme('colors.bg-tertiary');
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.border-color');
+  }
+
+  ::-webkit-scrollbar-corner {
+    background: theme('colors.bg-secondary');
+  }
+
+  /* Firefox scrollbar styling */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.bg-tertiary') theme('colors.bg-secondary');
+  }
+
+  /* Special animation for border flow effect */
+  .animate-border-flow-bg {
+    background: linear-gradient(
+      90deg,
+      theme('colors.accent-primary') 0%,
+      theme('colors.accent-secondary') 25%,
+      theme('colors.accent-primary') 50%,
+      theme('colors.accent-secondary') 75%,
+      theme('colors.accent-primary') 100%
+    );
+    background-size: 200% auto;
+  }
 }
