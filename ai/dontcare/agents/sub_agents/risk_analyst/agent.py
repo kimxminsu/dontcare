@@ -17,5 +17,6 @@ risk_analyst_agent = Agent(
     model=config.GPT,
     instruction=prompts.RISK_ANALYST_AGENT,
     description=prompts.DESCRIPTION,
+    tools=tools,
     output_key="risk_analyst_output",
 )

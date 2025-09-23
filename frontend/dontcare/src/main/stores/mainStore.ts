@@ -10,11 +10,11 @@ import type {
 const defaultAgents: Agent[] = [
   {
     id: 'news',
-    name: 'News Secretary',
-    description: 'Real-time market news, events, and sentiment analysis',
+    name: '뉴스 비서',
+    description: '실시간 뉴스 정보 수집 및 요약',
     icon: 'N',
     status: 'ready',
-    sampleQuestion: 'What are the most important market news and events happening today?',
+    sampleQuestion: '오늘의 주요 시장 뉴스와 핵심 이벤트를 요약해줘.',
     keywords: [
       'news',
       'market',
@@ -30,11 +30,11 @@ const defaultAgents: Agent[] = [
   },
   {
     id: 'finance',
-    name: 'Finance Secretary',
-    description: 'Financial statements, valuations, and fundamental analysis',
+    name: '재무 비서',
+    description: '기업 재무제표 및 밸류에이션 분석',
     icon: 'F',
     status: 'ready',
-    sampleQuestion: 'Analyze the financial health and valuation metrics of my portfolio holdings',
+    sampleQuestion: '[종목명]의 재무 건전성과 밸류에이션 지표를 분석해줘.',
     keywords: [
       'financial',
       'earnings',
@@ -51,11 +51,11 @@ const defaultAgents: Agent[] = [
   },
   {
     id: 'technical',
-    name: 'Technical Secretary',
-    description: 'Chart patterns, indicators, and technical trading signals',
+    name: '기술 비서',
+    description: '차트 패턴 및 기술적 지표 분석',
     icon: 'T',
     status: 'ready',
-    sampleQuestion: 'Show me the technical analysis and chart patterns for major indices',
+    sampleQuestion: '주요 지수의 기술적 지표(RSI, 이동평균선 등)와 차트 패턴을 분석해줘.',
     keywords: [
       'technical',
       'chart',
@@ -72,11 +72,11 @@ const defaultAgents: Agent[] = [
   },
   {
     id: 'backtest',
-    name: 'Backtest Secretary',
-    description: 'Strategy testing, optimization, and historical performance',
+    name: '백테스트 비서',
+    description: '전략 테스트 및 성과 분석',
     icon: 'B',
     status: 'ready',
-    sampleQuestion: 'Backtest a momentum strategy with 20-day moving average crossover',
+    sampleQuestion: '20일 이동평균선 교차를 활용한 모멘텀 전략을 백테스트하고 성과를 보여줘.',
     keywords: [
       'backtest',
       'strategy',
@@ -88,19 +88,37 @@ const defaultAgents: Agent[] = [
     ],
     color: '#ef4444',
   },
+    {
+    id: 'report',
+    name: '리포트 비서',
+    description: '종합 분석 및 리포트 작성',
+    icon: 'R',
+    status: 'ready',
+    sampleQuestion: '시장 동향, 재무 분석, 핵심 인사이트를 종합한 투자 리포트를 작성해줘.',
+    keywords: [
+      'backtest',
+      'strategy',
+      'historical',
+      'performance',
+      'optimization',
+      'test',
+      'simulate',
+    ],
+    color: '#512d9bff',
+  },
 ];
 
 const defaultChatHistory: ChatHistoryGroup[] = [
   {
-    title: 'Today',
+    title: '오늘',
     items: [
-      { id: '1', title: 'Portfolio Analysis Request', isActive: true },
-      { id: '2', title: 'Market Trends Discussion', isActive: false },
-      { id: '3', title: 'Investment Strategy', isActive: false },
+      { id: '1', title: '티원', isActive: true },
+      { id: '2', title: '파이팅', isActive: false },
+      { id: '3', title: '민석 파이팅', isActive: false },
     ],
   },
   {
-    title: 'Yesterday',
+    title: '어제',
     items: [
       { id: '4', title: 'Tech Stocks Research', isActive: false },
       { id: '5', title: 'Risk Assessment', isActive: false },
@@ -108,7 +126,7 @@ const defaultChatHistory: ChatHistoryGroup[] = [
     ],
   },
   {
-    title: 'Previous 7 Days',
+    title: '일주일 전',
     items: [
       { id: '7', title: 'Crypto Market Overview', isActive: false },
       { id: '8', title: 'Bond Portfolio Review', isActive: false },
@@ -118,6 +136,7 @@ const defaultChatHistory: ChatHistoryGroup[] = [
   },
 ];
 
+// default 없애고 localStorage에서 불러오도록 변경 필요
 const defaultUser: User = {
   id: '1',
   name: 'John Kim',

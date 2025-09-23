@@ -65,10 +65,10 @@ export function ServiceIntro() {
             <span className="font-head inline-flex items-center rounded-full border border-white/15 px-3 py-1 text-xm text-white/120">
               에이전트 소개
             </span>
-            <h2 className="text-glow gradient-text mt-4 text-[clamp(28px,4.5vw,48px)] font-semibold leading-tight tracking-tight">
+            <h2 className="text-glow gradient-text mt-4 text-[clamp(28px,4.5vw,45px)] font-semibold leading-tight tracking-tight">
               투자 질문의 의도를 파악하고, 전문 비서로 라우팅합니다.
             </h2>
-            <p className="mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
+            <p className="mt-4 mb-16 text-base leading-relaxed text-white/80 sm:text-lg">
               돈케어는 뉴스·재무·기술·백테스트 4개의 에이전트가 협업해
               <span className="whitespace-nowrap"> 실시간 수집 → 분석/검증 → 요약/시뮬레이션</span>을 한 번에 제공합니다.
               ‘감’이 아닌, 근거 있는 투자 결정을 돕습니다.

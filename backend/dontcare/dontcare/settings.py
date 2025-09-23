@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     # 로컬 앱
     "accounts",
     "portfolio",
+    "crawlings",
     # REST 프레임워크 및 JWT
     "rest_framework",
     "rest_framework.authtoken",
@@ -150,6 +151,10 @@ USE_TZ = True
 
 STATIC_URL = "static/"
 
+# 미디어 파일 (업로드된 파일)
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"
+
 
 # 기본 기본 키 필드 타입
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
@@ -212,6 +217,7 @@ REST_AUTH = {
     "JWT_AUTH_SECURE": env.bool("JWT_AUTH_SECURE"),
     "JWT_TOKEN_CLAIMS_SERIALIZER": "accounts.serializers.JWTLoginSerializer",  # JWT 토큰 생성 시 사용할 serializer
     "JWT_SERIALIZER": "accounts.serializers.CustomJWTSerializer",  # JWT 응답 생성 시 사용할 serializer
+    "USER_DETAILS_SERIALIZER": "accounts.serializers.CustomUserDetailsSerializer",  # /auth/user/ 엔드포인트 커스터마이징
     "REGISTER_SERIALIZER": "accounts.serializers.CustomRegisterSerializer",
     "SIGNUP_FIELDS": {
         "email": {"required": True, "write_only": True},
@@ -272,7 +278,7 @@ CACHES = {
             "SERIALIZER": "django_redis.serializers.json.JSONSerializer",
             "COMPRESSOR": "django_redis.compressors.zlib.ZlibCompressor",
             "IGNORE_EXCEPTIONS": env.bool("REDIS_IGNORE_EXCEPTIONS"),
-        }
+        },
     }
 }
 

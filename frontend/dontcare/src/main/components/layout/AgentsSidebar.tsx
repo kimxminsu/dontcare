@@ -28,13 +28,13 @@ export function AgentsSidebar() {
   };
 
   return (
-    <div className="w-48 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:fixed max-[1200px]:bottom-0 max-[1200px]:flex max-[1200px]:h-auto max-[1200px]:max-h-48 max-[1200px]:w-full max-[1200px]:flex-row max-[1200px]:gap-2 max-[1200px]:overflow-x-auto max-[1200px]:overflow-y-hidden max-[1200px]:border-l-0 max-[1200px]:border-t max-[1200px]:border-border-color max-[1200px]:p-2">
+    <div className="w-60 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:fixed max-[1200px]:bottom-0 max-[1200px]:flex max-[1200px]:h-auto max-[1200px]:max-h-48 max-[1200px]:w-full max-[1200px]:flex-row max-[1200px]:gap-2 max-[1200px]:overflow-x-auto max-[1200px]:overflow-y-hidden max-[1200px]:border-l-0 max-[1200px]:border-t max-[1200px]:border-border-color max-[1200px]:p-2">
       <div className="mb-3 px-1 max-[1200px]:hidden">
         <h2 className="mb-2 bg-accent-gradient bg-clip-text text-base font-bold text-transparent">
-          AI Agents
+          AI 비서 목록
         </h2>
         <p className="text-xs leading-relaxed text-text-muted">
-          Click any agent to start with a specialized question
+          원하는 비서를 클릭하면 맞춤형 질문으로 시작할 수 있습니다.
         </p>
       </div>
 
@@ -63,7 +63,7 @@ export function AgentsSidebar() {
                 activeAgent === agent.id ? 'animate-blink bg-success' : 'bg-text-muted'
               }`}
             ></span>
-            <span>{activeAgent === agent.id ? 'Processing...' : 'Ready'}</span>
+            <span>{activeAgent === agent.id ? '처리 중...' : '준비 완료'}</span>
           </div>
         </div>
       ))}

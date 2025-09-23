@@ -66,14 +66,26 @@ export const useAuthInitialization = () => {
       try {
         setState((prev) => ({ ...prev, isLoading: true, error: null }));
 
-        // 1. httpOnly 쿠키의 refresh token으로 access token 발급 시도
+        // 1. localStorage에서 사용자 정보 즉시 로드 (UI 빠른 표시, pk 제외)
+        const authStore = useAuthStore.getState();
+        const cachedSafeUser = authStore.loadUserFromStorage();
+        if (cachedSafeUser) {
+          // SafeUserInfo만 사용하여 UI 표시 (pk 없이)
+          // pk가 필요한 경우에만 API에서 가져온 완전한 User 객체 사용
+        }
+
+        // 2. httpOnly 쿠키의 refresh token으로 access token 발급 시도
         await tokenManager.refreshAccessToken();
 
-        // 2. 사용자 정보 조회
-        const user = await getUserApi();
-
-        // 직접 store 액션 호출
-        useAuthStore.getState().setUser(user);
+        // 3. 백그라운드에서 사용자 정보 갱신 (최신 정보 확인)
+        try {
+          const freshUser = await getUserApi();
+          authStore.setUser(freshUser);
+          authStore.saveUserToStorage(freshUser);
+        } catch {
+          // 사용자 정보 갱신 실패해도 토큰은 유효하므로 계속 진행
+          console.warn('사용자 정보 갱신 실패, 캐시된 정보 사용');
+        }
 
         setState({
           isInitialized: true,
@@ -81,7 +93,7 @@ export const useAuthInitialization = () => {
           error: null,
         });
       } catch {
-        // 모든 초기화 실패를 정상적인 "로그인 필요" 상태로 처리
+        // 토큰 갱신 실패 시 localStorage 정리
         useAuthStore.getState().clearAuth();
         setState({
           isInitialized: true,

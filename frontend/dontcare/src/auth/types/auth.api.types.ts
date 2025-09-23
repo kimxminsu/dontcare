@@ -49,8 +49,14 @@ export interface User {
   readonly pk: number;
   readonly email: string;
   readonly name: string;
-  readonly first_name: string;
-  readonly last_name: string;
+}
+
+/**
+ * localStorage에 저장할 안전한 사용자 정보 타입 (pk 제외)
+ */
+export interface SafeUserInfo {
+  readonly email: string;
+  readonly name: string;
 }
 
 /**
@@ -59,8 +65,6 @@ export interface User {
 export interface UserUpdateRequest {
   readonly email?: string;
   readonly name?: string;
-  readonly first_name?: string;
-  readonly last_name?: string;
 }
 
 // ============================================================================
@@ -268,13 +272,9 @@ export const isUser = (obj: unknown): obj is User => {
     'pk' in obj &&
     'email' in obj &&
     'name' in obj &&
-    'first_name' in obj &&
-    'last_name' in obj &&
     typeof (obj as User).pk === 'number' &&
     typeof (obj as User).email === 'string' &&
-    typeof (obj as User).name === 'string' &&
-    typeof (obj as User).first_name === 'string' &&
-    typeof (obj as User).last_name === 'string'
+    typeof (obj as User).name === 'string'
   );
 };
 

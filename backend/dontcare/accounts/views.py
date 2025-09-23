@@ -25,6 +25,8 @@ from .serializers import (
     CombinedPasswordChangeSerializer,
     # 사용자 정보 수정용
     CustomUserDetailsSerializer,
+    UserDetailsReadSerializer,
+    UserDetailsWriteSerializer,
     # 회원 탈퇴용
     AccountDeleteSerializer,
 )
@@ -365,7 +367,13 @@ class CustomUserDetailsView(generics.RetrieveUpdateAPIView):
     - 보안 강화된 사용자 정보 관리
     """
     permission_classes = [permissions.IsAuthenticated]
-    serializer_class = CustomUserDetailsSerializer
+    
+    def get_serializer_class(self):
+        """요청 메서드에 따라 다른 serializer 반환"""
+        if self.request.method == 'GET':
+            return UserDetailsReadSerializer
+        else:  # PUT, PATCH
+            return UserDetailsWriteSerializer
     
     def get_object(self):
         return self.request.user
