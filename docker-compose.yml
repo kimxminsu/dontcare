@@ -38,17 +38,17 @@ services:
       - /etc/letsencrypt:/etc/letsencrypt
     restart: unless-stopped
 
-  fastapi:
-    build:
-      context: ./ai/dontcare
-      dockerfile: Dockerfile.fastapi
-    ports:
-      - "9000:9000"
-    environment:
-      - PYTHONUNBUFFERED=1
-      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/sa.json
-    volumes:
-      - ./ai/dontcare/sa.json:/secrets/sa.json:ro 
+  # fastapi:
+  #   build:
+  #     context: ./ai/dontcare
+  #     dockerfile: Dockerfile.fastapi
+  #   ports:
+  #     - "9000:9000"
+  #   environment:
+  #     - PYTHONUNBUFFERED=1
+  #     - GOOGLE_APPLICATION_CREDENTIALS=/sa.json
+  #   volumes:
+  #     - ./sa.json:/sa.json:ro 
 
   # adk:
   #   build: 

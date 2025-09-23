@@ -1,121 +1,36 @@
-import { useState, useEffect } from 'react';
+// src/main/components/NewsSection.tsx
+import { useCallback } from 'react';
 import type { NewsItem } from '@/main/types/main.types';
+import { useNews } from '@/main/hooks/useNews';
 
 export function NewsSection() {
-  const [news, setNews] = useState<NewsItem[]>([
-    {
-      id: '1',
-      headline: 'Fed Signals Potential Rate Pause in Q2 2025 After Strong Economic Data',
-      source: 'Reuters',
-      time: '2 minutes ago',
-      impact: 'bullish',
-    },
-    {
-      id: '2',
-      headline: 'Apple Announces Breakthrough in AI Chip Development, Stock Surges 3.5%',
-      source: 'Bloomberg',
-      time: '15 minutes ago',
-      impact: 'bullish',
-    },
-    {
-      id: '3',
-      headline: 'European Markets Close Mixed Amid Rising Geopolitical Tensions',
-      source: 'Financial Times',
-      time: '1 hour ago',
-      impact: 'neutral',
-    },
-    {
-      id: '4',
-      headline: 'Tesla Q4 Deliveries Beat Expectations, EV Market Shows Strong Recovery',
-      source: 'CNBC',
-      time: '2 hours ago',
-      impact: 'bullish',
-    },
-    {
-      id: '5',
-      headline: 'Oil Prices Drop 2% on Unexpected US Inventory Build',
-      source: 'WSJ',
-      time: '3 hours ago',
-      impact: 'bearish',
-    },
-  ]);
+  const { data: news, loading, error, refresh } = useNews({ autoRefreshMs: 60_000 });
 
-  const askAboutNews = (headline: string) => {
-    const input = document.getElementById('messageInput') as HTMLTextAreaElement;
-    if (input) {
-      input.value = `Tell me more about: ${headline}`;
-      input.focus();
-
-      // Auto-resize textarea
-      input.style.height = 'auto';
-      input.style.height = Math.min(input.scrollHeight, 200) + 'px';
-    }
-  };
-
-  // 뉴스 업데이트 시뮬레이션
-  useEffect(() => {
-    const interval = setInterval(() => {
-      setNews((prevNews) =>
-        prevNews.map((item) => {
-          const currentText = item.time;
-          if (currentText.includes('minute')) {
-            const minutes = parseInt(currentText) + 1;
-            return {
-              ...item,
-              time: minutes === 60 ? '1 hour ago' : `${minutes} minutes ago`,
-            };
-          } else if (currentText.includes('hour')) {
-            const hours = parseInt(currentText) + 1;
-            return {
-              ...item,
-              time: hours === 1 ? '1 hour ago' : `${hours} hours ago`,
-            };
-          }
-          return item;
-        }),
-      );
-    }, 60000); // Update every minute
-
-    return () => clearInterval(interval);
+  const askAboutNews = useCallback((headline: string) => {
+    const input = document.getElementById('messageInput') as HTMLTextAreaElement | null;
+    if (!input) return;
+    input.value = `다음 기사, 자세히 알려줘: ${headline}`;
+    input.focus();
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
   }, []);
 
   const getImpactIcon = (impact: NewsItem['impact']) => {
     if (impact === 'bullish') {
       return (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
         </svg>
       );
     } else if (impact === 'bearish') {
       return (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
         </svg>
       );
     } else {
       return (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
+        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
       );
@@ -127,7 +42,7 @@ export function NewsSection() {
       case 'bullish':
         return 'Bullish for Equities';
       case 'bearish':
-        return 'Energy Sector Pressure';
+        return 'Bearish Signal';
       case 'neutral':
         return 'Neutral Impact';
       default:
@@ -138,13 +53,34 @@ export function NewsSection() {
   return (
     <div className="mt-8 w-full max-w-3xl animate-fade-in-up">
       <div className="mb-4 flex items-center justify-between px-1">
-        <h3 className="text-base font-semibold text-text-primary">Latest Market Headlines</h3>
-        <span className="flex items-center gap-1.5 text-xs text-text-muted">
-          <span className="h-1.5 w-1.5 rounded-full bg-success"></span>
-          Live updates
-        </span>
+        <h3 className="text-base font-semibold text-text-primary">오늘의 증시 헤드라인</h3>
+        <div className="flex items-center gap-2">
+          <span className="flex items-center gap-1.5 text-xs text-text-muted">
+            <span className={`h-1.5 w-1.5 rounded-full ${loading ? 'bg-warning animate-pulse' : 'bg-success'}`}></span>
+            {loading ? 'Loading...' : 'Live updates'}
+          </span>
+          <button
+            onClick={refresh}
+            className="rounded bg-accent-primary/10 px-2 py-1 text-xs text-accent-primary hover:bg-accent-primary/20"
+          >
+            Refresh
+          </button>
+        </div>
       </div>
-      <div className="flex flex-col gap-3">
+
+      {error && (
+        <div className="mb-3 rounded border border-error/30 bg-error/10 p-3 text-xs text-error">
+          {error}
+        </div>
+      )}
+
+      {!loading && news.length === 0 && !error && (
+        <div className="rounded border border-border-color bg-bg-secondary p-4 text-sm text-text-muted">
+          뉴스가 아직 없어요. 잠시 후 다시 시도해 주세요.
+        </div>
+      )}
+
+      <div className="flex flex-col gap-3 opacity-100 transition-opacity">
         {news.map((item) => (
           <div
             key={item.id}
@@ -155,21 +91,43 @@ export function NewsSection() {
               <span className="text-xs font-semibold text-accent-primary">{item.source}</span>
               <span className="text-xs text-text-muted">{item.time}</span>
             </div>
+
             <div className="mb-1.5 text-sm font-medium leading-relaxed text-text-primary">
               {item.headline}
             </div>
-            <span
-              className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs ${
-                item.impact === 'bullish'
-                  ? 'bg-success/10 text-success'
-                  : item.impact === 'bearish'
-                    ? 'bg-error/10 text-error'
-                    : 'bg-bg-chat text-text-muted'
-              }`}
-            >
-              {getImpactIcon(item.impact)}
-              {getImpactText(item.impact)}
-            </span>
+
+            {item.description ? (
+              <div className="mb-2 text-xs leading-relaxed text-text-muted line-clamp-2">{item.description}</div>
+            ) : null}
+
+            <div className="flex items-center justify-between">
+              <span
+                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs ${
+                  item.impact === 'bullish'
+                    ? 'bg-success/10 text-success'
+                    : item.impact === 'bearish'
+                      ? 'bg-error/10 text-error'
+                      : 'bg-bg-chat text-text-muted'
+                }`}
+              >
+                {getImpactIcon(item.impact)}
+                {getImpactText(item.impact)}
+              </span>
+
+              {item.url ? (
+                <a
+                  href={item.url.startsWith('http') ? item.url : `https://${item.url}`}
+                  target="_blank"
+                  rel="noreferrer noopener"
+                  className="text-xs text-text-muted underline-offset-2 hover:underline"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  뉴스 보러 가기
+                </a>
+              ) : (
+                <span className="text-xs text-text-muted">No link</span>
+              )}
+            </div>
           </div>
         ))}
       </div>
