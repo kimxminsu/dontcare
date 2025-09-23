@@ -1,5 +1,5 @@
 import { create } from 'zustand';
-import type { User, TokenResponse } from '@/auth/types/auth.api.types';
+import type { User, TokenResponse, SafeUserInfo } from '@/auth/types/auth.api.types';
 
 interface AuthState {
   // 상태
@@ -17,6 +17,11 @@ interface AuthState {
   clearAuth: () => void;
   getAccessToken: () => string | null;
   getRefreshToken: () => string | null;
+
+  // localStorage 관리 유틸리티 (pk 제외한 안전한 정보만 저장)
+  saveUserToStorage: (user: User) => void;
+  loadUserFromStorage: () => SafeUserInfo | null;
+  clearUserFromStorage: () => void;
 }
 
 const initialState: Pick<AuthState, 'isAuthenticated' | 'user' | 'accessToken' | 'refreshToken'> = {
@@ -58,6 +63,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   clearAuth: () => {
+    // localStorage에서 사용자 정보 정리
+    get().clearUserFromStorage();
     set(() => ({ ...initialState }));
   },
 
@@ -69,5 +76,39 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   getRefreshToken: () => {
     const token = get().refreshToken;
     return token;
+  },
+
+  // localStorage 관리 유틸리티 (pk 제외한 안전한 정보만 저장)
+  saveUserToStorage: (user: User) => {
+    try {
+      // pk를 제외한 안전한 정보만 저장
+      const safeUserInfo: SafeUserInfo = {
+        email: user.email,
+        name: user.name,
+      };
+      localStorage.setItem('userInfo', JSON.stringify(safeUserInfo));
+    } catch (error) {
+      console.warn('사용자 정보 localStorage 저장 실패:', error);
+    }
+  },
+
+  loadUserFromStorage: (): SafeUserInfo | null => {
+    try {
+      const userInfo = localStorage.getItem('userInfo');
+      if (!userInfo) return null;
+      return JSON.parse(userInfo);
+    } catch (error) {
+      console.warn('사용자 정보 localStorage 로드 실패:', error);
+      localStorage.removeItem('userInfo');
+      return null;
+    }
+  },
+
+  clearUserFromStorage: () => {
+    try {
+      localStorage.removeItem('userInfo');
+    } catch (error) {
+      console.warn('사용자 정보 localStorage 정리 실패:', error);
+    }
   },
 }));

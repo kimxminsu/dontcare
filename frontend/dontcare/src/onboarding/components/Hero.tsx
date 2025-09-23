@@ -39,7 +39,7 @@ export function Hero() {
         <div className="mt-10 flex items-center gap-3">
           <Button
             asChild
-            className="btn-cta-primary hover:brightness-110 active:translate-y-0 h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg active:translate-y-0 active:scale-[0.99] focus-visible:ring-2"
+            className="btn-cta-primary h-12 rounded-full px-8 text-base hover:brightness-110 focus-visible:ring-2 active:translate-y-0 active:scale-[0.99] sm:h-14 sm:px-10 sm:text-lg"
           >
             <Link to="/login" aria-label="시작하기">
               대화하기
