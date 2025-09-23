@@ -430,15 +430,17 @@ from dj_rest_auth.serializers import UserDetailsSerializer
 
 class CustomUserDetailsSerializer(UserDetailsSerializer):
     """
-    사용자 정보 수정을 위한 커스텀 Serializer
-    - 현재 비밀번호 검증 추가
+    사용자 정보 조회/수정을 위한 커스텀 Serializer
+    - /auth/user/ 엔드포인트에서 email, name 필드만 반환
+    - 현재 비밀번호 검증 추가 (정보 수정 시)
     - 보안 강화된 사용자 정보 수정
     """
-    
+
     current_password = serializers.CharField(write_only=True, required=False)
-    
-    class Meta(UserDetailsSerializer.Meta):
-        fields = UserDetailsSerializer.Meta.fields + ('name',)
+
+    class Meta:
+        model = User
+        fields = ('pk', 'email', 'name')
         read_only_fields = ('pk', 'email')
     
     def validate_current_password(self, value):
