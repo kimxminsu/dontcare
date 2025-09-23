@@ -13,26 +13,71 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
   const [userHasScrolled, setUserHasScrolled] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
 
-  // 새로운 사용자 메시지가 추가되었을 때 해당 위치로 스크롤
+  // 메시지 ref를 설정하는 함수
+  const setMessageRef = (element: HTMLDivElement | null, messageId: string) => {
+    if (element) {
+      messageRefs.current.set(messageId, element);
+    } else {
+      messageRefs.current.delete(messageId);
+    }
+  };
+
+  // 스마트 스크롤 함수: 메시지 타입과 뷰포트를 고려한 최적 스크롤 위치 계산
+  const scrollToMessage = (messageId: string, messageType: 'user' | 'ai') => {
+    const messageElement = messageRefs.current.get(messageId);
+    const container = scrollContainerRef.current;
+
+    if (!messageElement || !container) return;
+
+    setIsAutoScrolling(true);
+
+    const containerHeight = container.clientHeight;
+    const messageOffsetTop = messageElement.offsetTop;
+    const paddingTop = window.innerWidth >= 768 ? 24 : 16;
+
+    let targetScrollTop;
+
+    if (messageType === 'user') {
+      // 사용자 메시지: 메시지가 채팅 영역 상단 근처에 위치하되, AI 답변 공간 고려
+      const bufferSpace = Math.min(containerHeight * 0.2, 150); // 20% 또는 최대 150px
+      targetScrollTop = messageOffsetTop - paddingTop - bufferSpace;
+    } else {
+      // AI 메시지: AI 답변 시작이 잘 보이도록 조정
+      const optimalPosition = Math.min(containerHeight * 0.15, 100); // 15% 또는 최대 100px
+      targetScrollTop = messageOffsetTop - paddingTop - optimalPosition;
+    }
+
+    // 최소값 보정 (음수 방지)
+    targetScrollTop = Math.max(0, targetScrollTop);
+
+    container.scrollTo({
+      top: targetScrollTop,
+      behavior: 'smooth',
+    });
+
+    // 스크롤 완료 후 auto scrolling 상태 해제
+    setTimeout(() => {
+      setIsAutoScrolling(false);
+    }, 500);
+  };
+
+  // 새로운 메시지가 추가되었을 때 스마트 스크롤 적용
   useEffect(() => {
     if (messages.length > previousMessages.length) {
       // 새로 추가된 메시지들 찾기
       const newMessages = messages.slice(previousMessages.length);
-      const newUserMessage = newMessages.find((msg) => msg.type === 'user');
 
-      if (newUserMessage && !userHasScrolled) {
-        // 새로운 사용자 메시지가 있으면 해당 위치로 스크롤
-        const messageElement = messageRefs.current.get(newUserMessage.id);
-        if (messageElement) {
-          setIsAutoScrolling(true);
-          messageElement.scrollIntoView({
-            behavior: 'smooth',
-            block: 'start',
-          });
-          // 스크롤 완료 후 auto scrolling 상태 해제
-          setTimeout(() => {
-            setIsAutoScrolling(false);
-          }, 500);
+      if (!userHasScrolled) {
+        // 새로운 사용자 메시지 우선 처리
+        const newUserMessage = newMessages.find((msg) => msg.type === 'user');
+        if (newUserMessage) {
+          scrollToMessage(newUserMessage.id, 'user');
+        } else {
+          // AI 메시지만 추가된 경우
+          const newAIMessage = newMessages.find((msg) => msg.type === 'ai');
+          if (newAIMessage) {
+            scrollToMessage(newAIMessage.id, 'ai');
+          }
         }
       }
     }
@@ -64,7 +109,11 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
     <div ref={scrollContainerRef} className="flex-1 overflow-y-auto scroll-smooth p-4 md:p-6">
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-4 md:gap-5 lg:max-w-4xl lg:gap-6 xl:max-w-5xl">
         {messages.map((message) => (
-          <div key={message.id} className="flex animate-slide-up flex-col gap-3">
+          <div
+            key={message.id}
+            ref={(element) => setMessageRef(element, message.id)}
+            className="flex animate-slide-up flex-col gap-3"
+          >
             {message.type === 'user' ? (
               <div className="flex justify-end">
                 <div className="max-w-[70%] rounded-2xl rounded-br-sm bg-bg-user-message px-3 py-2 text-sm leading-relaxed text-white md:px-4 md:py-3 md:text-base lg:text-lg">
