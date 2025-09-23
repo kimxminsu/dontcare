@@ -5,7 +5,9 @@ import type {
   ChatHistoryGroup,
   User,
   ChatMessage,
+  Session,
 } from '@/main/types/main.types';
+import { vertexAIService } from '@/main/services/vertexAiService';
 
 const defaultAgents: Agent[] = [
   {
@@ -88,7 +90,7 @@ const defaultAgents: Agent[] = [
     ],
     color: '#ef4444',
   },
-    {
+  {
     id: 'report',
     name: '리포트 비서',
     description: '종합 분석 및 리포트 작성',
@@ -148,10 +150,14 @@ export const useMainStore = create<MainStore>((set) => ({
   user: defaultUser,
   agents: defaultAgents,
   chatHistory: defaultChatHistory,
+  sessions: [],
+  activeSession: null,
   activeAgent: null,
   messages: [],
   isFirstMessage: true,
   isTyping: false,
+  isLoading: false,
+  streamingMessageId: null,
 
   setUser: (user: User | null) => set({ user }),
 
@@ -171,7 +177,97 @@ export const useMainStore = create<MainStore>((set) => ({
     }));
   },
 
+  updateStreamingMessage: (messageId: string, content: string) => {
+    set((state) => ({
+      messages: state.messages.map((msg) =>
+        msg.id === messageId ? { ...msg, content: msg.content + content } : msg,
+      ),
+    }));
+  },
+
   setIsTyping: (isTyping: boolean) => set({ isTyping }),
 
   setIsFirstMessage: (isFirst: boolean) => set({ isFirstMessage: isFirst }),
+
+  setIsLoading: (isLoading: boolean) => set({ isLoading }),
+
+  setSessions: (sessions: Session[]) => set({ sessions }),
+
+  setActiveSession: (session: Session | null) => set({ activeSession: session }),
+
+  addSession: (session: Session) => {
+    set((state) => ({
+      sessions: [session, ...state.sessions],
+    }));
+  },
+
+  clearMessages: () => {
+    set({
+      messages: [],
+      isFirstMessage: true,
+      activeSession: null,
+      streamingMessageId: null,
+    });
+  },
+
+  startNewChat: () => {
+    set({
+      messages: [],
+      isFirstMessage: true,
+      activeSession: null,
+      activeAgent: null,
+      isTyping: false,
+      streamingMessageId: null,
+    });
+  },
+
+  loadSessionMessages: async (sessionId: string) => {
+    try {
+      set({ isLoading: true });
+
+      const session = await vertexAIService.getSession(sessionId);
+      const events = session.events || [];
+
+      const messages: ChatMessage[] = [];
+
+      // Convert events to messages
+      for (const event of events) {
+        const parts = event?.content?.parts || [];
+        let textContent = '';
+
+        // Extract text from parts
+        for (const part of parts) {
+          if (typeof part.text === 'string') {
+            textContent += part.text;
+          }
+        }
+
+        if (textContent) {
+          const role = event?.content?.role;
+          const message: ChatMessage = {
+            id: `${Date.now()}-${Math.random()}`,
+            content: textContent,
+            type: role === 'user' ? 'user' : 'ai',
+            timestamp: new Date(),
+          };
+
+          if (role !== 'user' && event?.author) {
+            message.agentId = event.author;
+          }
+
+          messages.push(message);
+        }
+      }
+
+      set({
+        messages,
+        activeSession: session,
+        isFirstMessage: false,
+        isLoading: false,
+      });
+    } catch (error) {
+      console.error('Failed to load session messages:', error);
+      set({ isLoading: false });
+    }
+  },
 }));

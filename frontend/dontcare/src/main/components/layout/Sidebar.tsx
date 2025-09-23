@@ -7,7 +7,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isCollapsed }: SidebarProps) {
-  const { chatHistory } = useMainStore();
+  const { chatHistory, startNewChat } = useMainStore();
 
   return (
     <div
@@ -23,7 +23,10 @@ export function Sidebar({ isCollapsed }: SidebarProps) {
           </div>
           <span className="text-lg font-bold tracking-tight md:text-xl">Don&apos;t Care</span>
         </div>
-        <button className="w-full cursor-pointer rounded-lg border-none bg-accent-gradient px-4 py-2.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent-primary/30 md:px-5 md:py-3 md:text-sm">
+        <button
+          onClick={startNewChat}
+          className="w-full cursor-pointer rounded-lg border-none bg-accent-gradient px-4 py-2.5 text-xs font-semibold text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-accent-primary/30 md:px-5 md:py-3 md:text-sm"
+        >
           + New Chat
         </button>
       </div>
