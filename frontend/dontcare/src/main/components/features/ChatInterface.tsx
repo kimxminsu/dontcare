@@ -195,9 +195,9 @@ Enhanced parameters using **15/45-day MA crossover**:
     <>
       {/* 타이핑 표시기 */}
       {isTyping && (
-        <div className="mx-0 w-full max-w-3xl px-6">
+        <div className="mx-0 w-full max-w-2xl lg:max-w-4xl xl:max-w-5xl px-4 md:px-6 lg:px-8">
           <div className="flex gap-3 py-4">
-            <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-sm font-semibold">
+            <div className="flex h-7 w-7 md:h-8 md:w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs md:text-sm font-semibold">
               AI
             </div>
             <div className="flex gap-1 py-2">
@@ -210,25 +210,25 @@ Enhanced parameters using **15/45-day MA crossover**:
       )}
 
       {/* 입력 영역 */}
-      <div className="bg-bg-primary p-6">
-        <div className="input-wrapper relative mx-0 max-w-3xl rounded-3xl border border-border-color bg-bg-secondary px-4 py-3 transition-all duration-200 focus-within:border-accent-primary">
+      <div className="bg-bg-primary p-4 md:p-6">
+        <div className="input-wrapper relative mx-0 max-w-2xl lg:max-w-4xl xl:max-w-5xl rounded-2xl md:rounded-3xl border border-border-color bg-bg-secondary px-3 md:px-4 py-2.5 md:py-3 transition-all duration-200 focus-within:border-accent-primary">
           <textarea
             id="messageInput"
             value={inputValue}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            className="font-inherit max-h-48 min-h-6 w-full resize-none border-none bg-transparent py-1 pr-10 text-[15px] leading-relaxed text-text-primary outline-none placeholder:text-text-muted"
+            className="font-inherit max-h-48 min-h-6 w-full resize-none border-none bg-transparent py-1 pr-9 md:pr-10 text-sm md:text-base lg:text-lg leading-relaxed text-text-primary outline-none placeholder:text-text-muted"
             placeholder="Ask anything about markets, stocks, or investment strategies..."
             rows={1}
           />
           <button
             onClick={sendMessage}
             disabled={!inputValue.trim()}
-            className="absolute bottom-1/2 right-3 flex h-8 w-8 translate-y-1/2 transform cursor-pointer items-center justify-center rounded-full border-none bg-accent-gradient text-white transition-all duration-200 hover:scale-110 hover:shadow-lg hover:shadow-accent-primary/30 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
+            className="absolute bottom-1/2 right-2.5 md:right-3 flex h-7 w-7 md:h-8 md:w-8 translate-y-1/2 transform cursor-pointer items-center justify-center rounded-full border-none bg-accent-gradient text-white transition-all duration-200 hover:scale-110 hover:shadow-lg hover:shadow-accent-primary/30 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100"
           >
             <svg
-              width="16"
-              height="16"
+              width="14"
+              height="14"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"

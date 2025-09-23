@@ -1,5 +1,6 @@
 import { WelcomeScreen } from '@/main/components/features/WelcomeScreen';
 import { ChatInterface } from '@/main/components/features/ChatInterface';
+import { ChatMessages } from '@/main/components/features/ChatMessages';
 import { useMainStore } from '@/main/stores/mainStore';
 
 interface MainContentProps {
@@ -31,33 +32,8 @@ export function MainContent({ onToggleSidebar }: MainContentProps) {
         </svg>
       </button>
 
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-6 pb-8 pt-20 max-[1200px]:pb-[220px]">
-        {isFirstMessage ? (
-          <WelcomeScreen />
-        ) : (
-          <div className="mx-0 flex w-full max-w-3xl flex-col gap-6">
-            {messages.map((message) => (
-              <div key={message.id} className="flex animate-slide-up flex-col gap-3">
-                {message.type === 'user' ? (
-                  <div className="flex justify-end">
-                    <div className="max-w-[70%] rounded-2xl rounded-br-sm bg-bg-user-message px-4 py-3 text-[15px] leading-relaxed text-white">
-                      {message.content}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="flex gap-3 py-4">
-                    <div className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-sm font-semibold">
-                      AI
-                    </div>
-                    <div className="flex-1 text-[15px] leading-[1.7] text-text-primary">
-                      {message.content}
-                    </div>
-                  </div>
-                )}
-              </div>
-            ))}
-          </div>
-        )}
+      <div className="flex min-h-0 flex-1 flex-col gap-3 md:gap-4 lg:gap-5">
+        {isFirstMessage ? <WelcomeScreen /> : <ChatMessages messages={messages} />}
       </div>
 
       <ChatInterface />

@@ -1,0 +1,126 @@
+import { useEffect, useRef, useState } from 'react';
+import ReactMarkdown from 'react-markdown';
+import type { ChatMessage } from '@/main/types/main.types';
+
+interface ChatMessagesProps {
+  messages: ChatMessage[];
+}
+
+export function ChatMessages({ messages }: ChatMessagesProps) {
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
+  const [previousMessages, setPreviousMessages] = useState<ChatMessage[]>([]);
+  const [userHasScrolled, setUserHasScrolled] = useState(false);
+  const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+
+  // 새로운 사용자 메시지가 추가되었을 때 해당 위치로 스크롤
+  useEffect(() => {
+    if (messages.length > previousMessages.length) {
+      // 새로 추가된 메시지들 찾기
+      const newMessages = messages.slice(previousMessages.length);
+      const newUserMessage = newMessages.find((msg) => msg.type === 'user');
+
+      if (newUserMessage && !userHasScrolled) {
+        // 새로운 사용자 메시지가 있으면 해당 위치로 스크롤
+        const messageElement = messageRefs.current.get(newUserMessage.id);
+        if (messageElement) {
+          setIsAutoScrolling(true);
+          messageElement.scrollIntoView({
+            behavior: 'smooth',
+            block: 'start',
+          });
+          // 스크롤 완료 후 auto scrolling 상태 해제
+          setTimeout(() => {
+            setIsAutoScrolling(false);
+          }, 500);
+        }
+      }
+    }
+    setPreviousMessages(messages);
+  }, [messages, previousMessages, userHasScrolled]);
+
+  // 사용자의 수동 스크롤 감지
+  useEffect(() => {
+    const container = scrollContainerRef.current;
+    if (!container) return;
+
+    const handleScroll = () => {
+      if (!isAutoScrolling) {
+        setUserHasScrolled(true);
+        // 사용자가 맨 아래로 스크롤하면 다시 자동 스크롤 활성화
+        const isAtBottom =
+          container.scrollHeight - container.scrollTop - container.clientHeight < 10;
+        if (isAtBottom) {
+          setUserHasScrolled(false);
+        }
+      }
+    };
+
+    container.addEventListener('scroll', handleScroll, { passive: true });
+    return () => container.removeEventListener('scroll', handleScroll);
+  }, [isAutoScrolling]);
+
+  return (
+    <div ref={scrollContainerRef} className="flex-1 overflow-y-auto scroll-smooth p-4 md:p-6">
+      <div className="mx-0 flex w-full max-w-2xl flex-col gap-4 md:gap-5 lg:max-w-4xl lg:gap-6 xl:max-w-5xl">
+        {messages.map((message) => (
+          <div key={message.id} className="flex animate-slide-up flex-col gap-3">
+            {message.type === 'user' ? (
+              <div className="flex justify-end">
+                <div className="max-w-[70%] rounded-2xl rounded-br-sm bg-bg-user-message px-3 py-2 text-sm leading-relaxed text-white md:px-4 md:py-3 md:text-base lg:text-lg">
+                  {message.content}
+                </div>
+              </div>
+            ) : (
+              <div className="flex gap-3 py-4">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
+                  AI
+                </div>
+                <div className="flex-1 text-sm leading-[1.6] text-text-primary md:text-base md:leading-[1.7] lg:text-lg">
+                  <div className="prose prose-sm dark:prose-invert md:prose-base lg:prose-lg max-w-none">
+                    <ReactMarkdown
+                      components={{
+                        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                        ul: ({ children }) => <ul className="mb-2 ml-4 list-disc">{children}</ul>,
+                        ol: ({ children }) => (
+                          <ol className="mb-2 ml-4 list-decimal">{children}</ol>
+                        ),
+                        li: ({ children }) => <li className="mb-1">{children}</li>,
+                        code: ({ children }) => (
+                          <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800">
+                            {children}
+                          </code>
+                        ),
+                        pre: ({ children }) => (
+                          <pre className="mb-2 overflow-x-auto rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800">
+                            {children}
+                          </pre>
+                        ),
+                        h1: ({ children }) => (
+                          <h1 className="mb-2 text-xl font-bold">{children}</h1>
+                        ),
+                        h2: ({ children }) => (
+                          <h2 className="mb-2 text-lg font-bold">{children}</h2>
+                        ),
+                        h3: ({ children }) => (
+                          <h3 className="mb-2 text-base font-bold">{children}</h3>
+                        ),
+                        blockquote: ({ children }) => (
+                          <blockquote className="mb-2 border-l-4 border-gray-300 pl-4 italic dark:border-gray-600">
+                            {children}
+                          </blockquote>
+                        ),
+                      }}
+                    >
+                      {message.content}
+                    </ReactMarkdown>
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}

@@ -101,23 +101,35 @@
     font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Inter', sans-serif;
   }
 
-  /* Custom scrollbar styles */
-  .scrollbar-custom::-webkit-scrollbar {
+  /* Natural scrollbar styles - Global application */
+  ::-webkit-scrollbar {
     width: 8px;
     height: 8px;
   }
 
-  .scrollbar-custom::-webkit-scrollbar-track {
+  ::-webkit-scrollbar-track {
+    background: theme('colors.bg-secondary');
+    border-radius: 0;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    background: theme('colors.bg-tertiary');
+    border-radius: 4px;
+    transition: background-color 0.2s ease;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    background: theme('colors.border-color');
+  }
+
+  ::-webkit-scrollbar-corner {
     background: theme('colors.bg-secondary');
   }
 
-  .scrollbar-custom::-webkit-scrollbar-thumb {
-    background: theme('colors.bg-tertiary');
-    border-radius: 4px;
-  }
-
-  .scrollbar-custom::-webkit-scrollbar-thumb:hover {
-    background: theme('colors.border-color');
+  /* Firefox scrollbar styling */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: theme('colors.bg-tertiary') theme('colors.bg-secondary');
   }
 
   /* Special animation for border flow effect */
