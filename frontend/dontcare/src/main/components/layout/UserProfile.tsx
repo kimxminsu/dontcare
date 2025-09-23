@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { useLogout } from '@/auth/hooks/useLogout';
-import type { User } from '@/main/types/main.types';
+import { useLocalStorageUser } from '@/main/hooks/useLocalStorageUser';
 
 interface UserProfileProps {
-  user: User | null;
   className?: string;
 }
 
-export function UserProfile({ user, className = '' }: UserProfileProps) {
+export function UserProfile({ className = '' }: UserProfileProps) {
+  const user = useLocalStorageUser();
   const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
   const { logout: performLogout, isLoading: isLoggingOut, error: logoutError } = useLogout();
 

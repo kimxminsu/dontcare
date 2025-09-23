@@ -15,7 +15,7 @@ import type { LoginRequest, TokenResponse } from '@/auth/types/auth.api.types';
  */
 export const useLogin = () => {
   const navigate = useNavigate();
-  const { login: setAuth } = useAuthStore();
+  const { login: setAuth, saveUserToStorage } = useAuthStore();
 
   return useMutation<TokenResponse, Error, LoginRequest>({
     mutationKey: ['auth', 'login'],
@@ -24,7 +24,11 @@ export const useLogin = () => {
     onSuccess: (data) => {
       // API 가이드: refresh token은 httpOnly 쿠키에 자동 저장됨 (응답에서는 빈 값)
       // 로그인 응답에 이미 user 정보가 포함되어 있음
-      // 메모리 기반 스토어에 저장 (localStorage 사용 안함)
+
+      // 사용자 정보를 localStorage에 저장 (이름, 이메일 등 민감하지 않은 정보)
+      saveUserToStorage(data.user);
+
+      // 메모리 기반 스토어에 저장
       setAuth(data, data.user);
 
       // 홈페이지로 리다이렉트

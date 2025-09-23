@@ -54,6 +54,16 @@ export interface User {
 }
 
 /**
+ * localStorage에 저장할 안전한 사용자 정보 타입 (pk 제외)
+ */
+export interface SafeUserInfo {
+  readonly email: string;
+  readonly name: string;
+  readonly first_name: string;
+  readonly last_name: string;
+}
+
+/**
  * 사용자 정보 수정 요청 타입
  */
 export interface UserUpdateRequest {
