@@ -18,7 +18,7 @@ export function Hero() {
     <section aria-label={ONBOARDING_TEXT.LABEL} className="relative z-10">
       <div className="mx-auto flex min-h-screen max-w-6xl flex-col items-center justify-center px-6 text-center">
         <div className="overflow-hidden">
-          <h1 className="gradient-text text-glow animate-fadeup text-[clamp(40px,9vw,132px)] font-extrabold leading-[0.95] tracking-tight">
+          <h1 className="font-head gradient-text text-soft-glow animate-fadeup text-[clamp(40px,9vw,132px)] font-extrabold leading-[0.95] tracking-tight">
             Don&apos;t Care 돈케어
             <span className="relative mx-auto block h-[2px] w-1/3 overflow-hidden">
               <span
@@ -33,16 +33,16 @@ export function Hero() {
           당신을 위한 주식 투자 비서
         </p>
         <p className="mt-2 max-w-2xl animate-fadeup text-sm text-white/70 sm:text-base">
-          주식 투자 이제 신경 쓰지 마세요. 돈케어가 대신 관리해 드립니다.
+          복잡한 투자 분석은 AI 비서에게 맡기고, 당신은 현명한 투자만 하세요.
         </p>
 
         <div className="mt-10 flex items-center gap-3">
           <Button
             asChild
-            className="btn-cta-primary h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg"
+            className="btn-cta-primary hover:brightness-110 active:translate-y-0 h-12 rounded-full px-8 text-base sm:h-14 sm:px-10 sm:text-lg active:translate-y-0 active:scale-[0.99] focus-visible:ring-2"
           >
             <Link to="/login" aria-label="시작하기">
-              시작하기
+              대화하기
             </Link>
           </Button>
           <Button
@@ -50,7 +50,7 @@ export function Hero() {
             className="btn-cta h-12 rounded-full border-white/20 bg-transparent px-6 text-base text-white/90 hover:bg-white/10 sm:h-14 sm:px-8 sm:text-lg"
             aria-label="자세히 보기"
           >
-            자세히 보기
+            서비스 소개 보기
           </Button>
         </div>
       </div>
