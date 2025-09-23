@@ -5,6 +5,7 @@ import google.auth
 from google.auth.transport.requests import Request as GoogleRequest
 from pathlib import Path
 from dotenv import load_dotenv
+from google.oauth2 import id_token
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -31,6 +32,7 @@ def _access_token() -> str:
     creds, _ = google.auth.default(scopes=_SCOPES)
     if not creds.valid:
         creds.refresh(GoogleRequest())
+    print("Service Account:", getattr(creds, "service_account_email", None))
     return creds.token
 
 def validate_env_vars():
@@ -156,7 +158,7 @@ async def ai_stream(request: Request):
         input_payload["session_id"] = body["session_id"]
 
     payload = {
-        "class_method": "async_stream_query",
+        "classMethod": "async_stream_query",
         "input": {
             input_payload
         }
