@@ -10,6 +10,7 @@ from google.adk.tools.agent_tool import AgentTool
 from ..sub_agents.financial_analyst.agent import financial_analyst_agent
 from ..sub_agents.market_analyst.agent import market_analyst_agent
 from ..sub_agents.news_analyst.agent import news_analyst_agent
+from ..sub_agents.risk_analyst.agent import risk_analyst_agent
 
 
 # --- time zone tool ---
@@ -34,6 +35,7 @@ def get_tools():
     tools.append(AgentTool(financial_analyst_agent))
     tools.append(AgentTool(news_analyst_agent))
     tools.append(AgentTool(market_analyst_agent))
+    tools.append(AgentTool(risk_analyst_agent))
     tools.append(tool_now_kst)
     tools.append(PreloadMemoryTool())
     return tools
