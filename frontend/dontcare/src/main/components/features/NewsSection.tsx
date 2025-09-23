@@ -9,7 +9,7 @@ export function NewsSection() {
   const askAboutNews = useCallback((headline: string) => {
     const input = document.getElementById('messageInput') as HTMLTextAreaElement | null;
     if (!input) return;
-    input.value = `Tell me more about: ${headline}`;
+    input.value = `다음 기사, 자세히 알려줘: ${headline}`;
     input.focus();
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 200) + 'px';
@@ -53,7 +53,7 @@ export function NewsSection() {
   return (
     <div className="mt-8 w-full max-w-3xl animate-fade-in-up">
       <div className="mb-4 flex items-center justify-between px-1">
-        <h3 className="text-base font-semibold text-text-primary">Latest Market Headlines</h3>
+        <h3 className="text-base font-semibold text-text-primary">오늘의 증시 헤드라인</h3>
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 text-xs text-text-muted">
             <span className={`h-1.5 w-1.5 rounded-full ${loading ? 'bg-warning animate-pulse' : 'bg-success'}`}></span>
@@ -122,7 +122,7 @@ export function NewsSection() {
                   className="text-xs text-text-muted underline-offset-2 hover:underline"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  Read
+                  뉴스 보러 가기
                 </a>
               ) : (
                 <span className="text-xs text-text-muted">No link</span>

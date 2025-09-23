@@ -17,7 +17,7 @@ export function UserProfile({ className = '' }: UserProfileProps) {
 
   const showMyInfo = () => {
     alert(
-      `My Information: ${user?.name}\nEmail: ${user?.email}\nAccount Type: Premium\nMember Since: 2023`,
+      `My Information: ${user?.name}\nEmail: ${user?.email}\nAccount Type: Premium\nMember Since: 2025`,
     );
     setIsProfileDropdownOpen(false);
   };
@@ -54,7 +54,7 @@ export function UserProfile({ className = '' }: UserProfileProps) {
               <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
               <circle cx="12" cy="7" r="4" />
             </svg>
-            My Information
+            내 정보
           </div>
           <div className="my-2 h-px bg-border-color"></div>
           <div
