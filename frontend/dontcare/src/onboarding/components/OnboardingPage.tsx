@@ -5,7 +5,7 @@ export function OnboardingPage() {
   const navigate = useNavigate();
 
   const handleStart = () => {
-    navigate('/home');
+    navigate('/main');
   };
 
   return (

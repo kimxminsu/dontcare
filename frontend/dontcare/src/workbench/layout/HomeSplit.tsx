@@ -1,4 +1,4 @@
-﻿// src/workbench/layout/HomeSplit.tsx
+﻿// src/workbench/layout/mainSplit.tsx
 
 // 1. React & built-ins
 import { useState } from 'react';

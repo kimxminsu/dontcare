@@ -28,7 +28,7 @@ export const useLogin = () => {
       setAuth(data, data.user);
 
       // 홈페이지로 리다이렉트
-      navigate('/home');
+      navigate('/main');
     },
     onError: () => {
       // 에러는 LoginForm에서 처리됨 (UI에 표시)
