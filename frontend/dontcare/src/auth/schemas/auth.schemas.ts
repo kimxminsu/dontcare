@@ -47,9 +47,9 @@ export const passwordSchema = z
   .refine((val) => PASSWORD_PATTERNS.DIGIT.test(val), {
     message: ERROR_MESSAGES.PASSWORD_INVALID,
   });
-  // .refine((val) => PASSWORD_PATTERNS.SPECIAL.test(val), {
-  //   message: ERROR_MESSAGES.PASSWORD_INVALID,
-  // });
+// .refine((val) => PASSWORD_PATTERNS.SPECIAL.test(val), {
+//   message: ERROR_MESSAGES.PASSWORD_INVALID,
+// });
 
 // 로그인용 비밀번호 검증 (최소한의 검증)
 export const passwordLoginSchema = z.string().min(1, { message: ERROR_MESSAGES.PASSWORD_REQUIRED });

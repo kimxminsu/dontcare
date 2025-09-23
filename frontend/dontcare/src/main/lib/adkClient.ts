@@ -1,6 +1,9 @@
 // src/main/lib/adkClient.ts
-export const API_BASE = (import.meta as any)?.env?.VITE_API_BASE ?? 'https://j13e107.p.ssafy.io/ai';
-export const APP_NAME = (import.meta as any)?.env?.VITE_APP_NAME ?? 'agents';
+export const API_BASE =
+  (import.meta as { env?: { VITE_API_BASE?: string } })?.env?.VITE_API_BASE ??
+  'https://j13e107.p.ssafy.io/ai';
+export const APP_NAME =
+  (import.meta as { env?: { VITE_APP_NAME?: string } })?.env?.VITE_APP_NAME ?? 'agents';
 
 export function makeUserId() {
   return 'u_' + Math.random().toString(36).slice(2, 8);
@@ -20,8 +23,8 @@ export async function createManagedSession(appName: string, userId: string) {
 export type RunEvent =
   | { type: 'label'; author?: string }
   | { type: 'delta'; author?: string; text: string }
-  | { type: 'tool_call'; author?: string; name: string; args: any }
-  | { type: 'tool_result'; author?: string; name: string; response: any }
+  | { type: 'tool_call'; author?: string; name: string; args: unknown }
+  | { type: 'tool_result'; author?: string; name: string; response: unknown }
   | { type: 'done' };
 
 export async function runSSEStream(params: {
@@ -77,51 +80,56 @@ export async function runSSEStream(params: {
       try {
         const ev = JSON.parse(jsonStr);
         const author = ev?.author as string | undefined;
-        const parts = ev?.content?.parts as any[] | undefined;
+        const parts = ev?.content?.parts as unknown[] | undefined;
 
         if (author) params.onEvent?.({ type: 'label', author });
 
         if (Array.isArray(parts)) {
           for (const p of parts) {
-            const fc = p.functionCall || p.function_call;
-            if (fc?.name) {
-              let args = fc.args;
-              if (typeof args === 'string') {
-                try {
-                  args = JSON.parse(args);
-                } catch {}
+            if (typeof p === 'object' && p !== null) {
+              const part = p as Record<string, unknown>;
+              const fc = part.functionCall || part.function_call;
+              if (fc && typeof fc === 'object' && fc !== null && 'name' in fc) {
+                const funcCall = fc as { name: string; args?: unknown };
+                let args = funcCall.args;
+                if (typeof args === 'string') {
+                  try {
+                    args = JSON.parse(args);
+                  } catch {}
+                }
+                const event: RunEvent = {
+                  type: 'tool_call',
+                  ...(author && { author }),
+                  name: String(funcCall.name),
+                  args,
+                };
+                params.onEvent?.(event);
               }
-              const event: RunEvent = {
-                type: 'tool_call',
-                ...(author && { author }),
-                name: String(fc.name),
-                args,
-              };
-              params.onEvent?.(event);
-            }
-            const fr = p.functionResponse || p.function_response;
-            if (fr?.name) {
-              let resp = fr.response;
-              if (typeof resp === 'string') {
-                try {
-                  resp = JSON.parse(resp);
-                } catch {}
+              const fr = part.functionResponse || part.function_response;
+              if (fr && typeof fr === 'object' && fr !== null && 'name' in fr) {
+                const funcResp = fr as { name: string; response?: unknown };
+                let resp = funcResp.response;
+                if (typeof resp === 'string') {
+                  try {
+                    resp = JSON.parse(resp);
+                  } catch {}
+                }
+                const event: RunEvent = {
+                  type: 'tool_result',
+                  ...(author && { author }),
+                  name: String(funcResp.name),
+                  response: resp,
+                };
+                params.onEvent?.(event);
               }
-              const event: RunEvent = {
-                type: 'tool_result',
-                ...(author && { author }),
-                name: String(fr.name),
-                response: resp,
-              };
-              params.onEvent?.(event);
-            }
-            if (typeof p.text === 'string' && p.text.length) {
-              const event: RunEvent = {
-                type: 'delta',
-                ...(author && { author }),
-                text: String(p.text),
-              };
-              params.onEvent?.(event);
+              if ('text' in part && typeof part.text === 'string' && part.text.length) {
+                const event: RunEvent = {
+                  type: 'delta',
+                  ...(author && { author }),
+                  text: String(part.text),
+                };
+                params.onEvent?.(event);
+              }
             }
           }
         }

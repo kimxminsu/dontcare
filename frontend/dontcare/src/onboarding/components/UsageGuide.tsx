@@ -3,13 +3,15 @@ export function UsageGuide() {
   return (
     <section className="relative z-10">
       {/* 배경 라디얼 글로우 */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10"
-      >
-        <div className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl opacity-25"
-             style={{ width: 780, height: 780, background:
-               'radial-gradient(50% 50% at 50% 50%, rgba(147,197,253,0.35) 0%, rgba(147,197,253,0.05) 60%, transparent 70%)' }}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div
+          className="absolute left-1/2 top-1/3 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-25 blur-3xl"
+          style={{
+            width: 780,
+            height: 780,
+            background:
+              'radial-gradient(50% 50% at 50% 50%, rgba(147,197,253,0.35) 0%, rgba(147,197,253,0.05) 60%, transparent 70%)',
+          }}
         />
       </div>
 
@@ -51,14 +53,7 @@ export function UsageGuide() {
 
 function Step({ n, title, desc }: { n: number; title: string; desc: string }) {
   return (
-    <li
-      className="
-        group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 sm:p-7
-        shadow-soft-2xl backdrop-blur-md transition
-        hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg
-        focus-within:ring-2 focus-within:ring-white/40
-      "
-    >
+    <li className="group relative overflow-hidden rounded-2xl border border-white/10 bg-white/5 p-6 shadow-soft-2xl backdrop-blur-md transition focus-within:ring-2 focus-within:ring-white/40 hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg sm:p-7">
       {/* 그라데이션 링(아주 약하게) */}
       <div
         aria-hidden
@@ -71,21 +66,11 @@ function Step({ n, title, desc }: { n: number; title: string; desc: string }) {
 
       <div className="flex items-start gap-4">
         {/* 숫자 배지 + 펄스 */}
-        <span
-          className="
-            relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full
-            border border-white/20 bg-white/10 text-sm text-white/90
-          "
-        >
+        <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-sm text-white/90">
           {n}
           <span
             aria-hidden
-            className="
-              absolute inset-0 -z-10 rounded-full
-              animate-[pulse_2.2s_ease-in-out_infinite]
-              opacity-30 group-hover:opacity-60
-              motion-reduce:animate-none
-            "
+            className="absolute inset-0 -z-10 animate-[pulse_2.2s_ease-in-out_infinite] rounded-full opacity-30 group-hover:opacity-60 motion-reduce:animate-none"
             style={{
               boxShadow: '0 0 0 8px rgba(255,255,255,0.06)',
             }}
@@ -101,11 +86,7 @@ function Step({ n, title, desc }: { n: number; title: string; desc: string }) {
       {/* 하이라이트 섬광(미세한 쉰 효과) */}
       <span
         aria-hidden
-        className="
-          pointer-events-none absolute -right-8 -top-8 h-24 w-24 rotate-45
-          bg-gradient-to-br from-white/10 to-transparent opacity-0
-          transition-opacity duration-300 group-hover:opacity-100
-        "
+        className="pointer-events-none absolute -right-8 -top-8 h-24 w-24 rotate-45 bg-gradient-to-br from-white/10 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100"
       />
     </li>
   );

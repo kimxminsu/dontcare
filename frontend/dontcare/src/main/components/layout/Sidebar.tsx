@@ -29,7 +29,7 @@ export function Sidebar({ isCollapsed }: SidebarProps) {
 
   return (
     <div
-      className={`z-100 relative flex w-70 flex-shrink-0 flex-col border-r border-border-color bg-bg-secondary transition-all duration-300 ${
+      className={`z-100 w-70 relative flex flex-shrink-0 flex-col border-r border-border-color bg-bg-secondary transition-all duration-300 ${
         isCollapsed ? '-ml-70' : ''
       } max-[1200px]:hidden`}
     >

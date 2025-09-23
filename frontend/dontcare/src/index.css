@@ -122,7 +122,8 @@
 
   /* Special animation for border flow effect */
   .animate-border-flow-bg {
-    background: linear-gradient(90deg,
+    background: linear-gradient(
+      90deg,
       theme('colors.accent-primary') 0%,
       theme('colors.accent-secondary') 25%,
       theme('colors.accent-primary') 50%,

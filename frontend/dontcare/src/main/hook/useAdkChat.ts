@@ -44,7 +44,7 @@ export function useAdkChat() {
           },
         ]);
         setIsReady(true);
-      } catch (err: any) {
+      } catch (err: unknown) {
         if (!mounted) return;
 
         setMessages((prev) => [
@@ -52,7 +52,7 @@ export function useAdkChat() {
           {
             id: uid(),
             role: 'system',
-            content: `Failed to init session: ${err?.message ?? String(err)}`,
+            content: `Failed to init session: ${err instanceof Error ? err.message : String(err)}`,
             createdAt: Date.now(),
           },
         ]);
@@ -142,8 +142,8 @@ export function useAdkChat() {
             }
           },
         });
-      } catch (err: any) {
-        appendToLastAssistant(`\n\n[Error] ${err?.message ?? String(err)}`);
+      } catch (err: unknown) {
+        appendToLastAssistant(`\n\n[Error] ${err instanceof Error ? err.message : String(err)}`);
       } finally {
         setIsSending(false);
       }
