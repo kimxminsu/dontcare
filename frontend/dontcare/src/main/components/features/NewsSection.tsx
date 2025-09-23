@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { NewsItem } from '../../types/main.types';
+import type { NewsItem } from '@/main/types/main.types';
 
 export function NewsSection() {
   const [news, setNews] = useState<NewsItem[]>([

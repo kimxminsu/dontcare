@@ -1,6 +1,6 @@
 import { useState, useCallback } from 'react';
-import { useMainStore } from '../../stores/mainStore';
-import type { ChatMessage } from '../../types/main.types';
+import { useMainStore } from '@/main/stores/mainStore';
+import type { ChatMessage } from '@/main/types/main.types';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');

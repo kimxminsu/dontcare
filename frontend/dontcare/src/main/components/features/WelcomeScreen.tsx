@@ -1,5 +1,5 @@
-import { MarketWidget } from './MarketWidget';
-import { NewsSection } from './NewsSection';
+import { MarketWidget } from '@/main/components/features/MarketWidget';
+import { NewsSection } from '@/main/components/features/NewsSection';
 
 export function WelcomeScreen() {
   return (

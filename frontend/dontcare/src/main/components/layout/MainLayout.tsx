@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { Sidebar } from './Sidebar';
-import { MainContent } from './MainContent';
-import { AgentsSidebar } from './AgentsSidebar';
+import { Sidebar } from '@/main/components/layout/Sidebar';
+import { MainContent } from '@/main/components/layout/MainContent';
+import { AgentsSidebar } from '@/main/components/layout/AgentsSidebar';
 
 export function MainLayout() {
   const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false);

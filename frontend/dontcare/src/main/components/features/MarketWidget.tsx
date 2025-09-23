@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import type { MarketData } from '../../types/main.types';
+import type { MarketData } from '@/main/types/main.types';
 
 export function MarketWidget() {
   const [marketData, setMarketData] = useState<MarketData[]>([

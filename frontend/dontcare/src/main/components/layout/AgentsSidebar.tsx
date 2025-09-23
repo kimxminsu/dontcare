@@ -1,4 +1,4 @@
-import { useMainStore } from '../../stores/mainStore';
+import { useMainStore } from '@/main/stores/mainStore';
 
 export function AgentsSidebar() {
   const { agents, activeAgent } = useMainStore();

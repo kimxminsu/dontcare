@@ -1,4 +1,4 @@
-import { MainLayout } from './components/layout/MainLayout';
+import { MainLayout } from '@/main/components/layout/MainLayout';
 
 export function MainPage() {
   return <MainLayout />;

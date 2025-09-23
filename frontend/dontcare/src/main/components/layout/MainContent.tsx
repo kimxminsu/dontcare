@@ -1,6 +1,6 @@
-import { WelcomeScreen } from '../features/WelcomeScreen';
-import { ChatInterface } from '../features/ChatInterface';
-import { useMainStore } from '../../stores/mainStore';
+import { WelcomeScreen } from '@/main/components/features/WelcomeScreen';
+import { ChatInterface } from '@/main/components/features/ChatInterface';
+import { useMainStore } from '@/main/stores/mainStore';
 
 interface MainContentProps {
   isSidebarCollapsed: boolean;

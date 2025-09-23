@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useMainStore } from '../../stores/mainStore';
+import { useMainStore } from '@/main/stores/mainStore';
 
 interface SidebarProps {
   isCollapsed: boolean;
