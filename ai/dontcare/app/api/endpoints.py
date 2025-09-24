@@ -309,9 +309,9 @@ async def list_sessions(
         "pageSize": page_size
     }
 
-    # user_id로 필터링 (Google Cloud API 필터 형식)
+    # user_id로 필터링 (Google Cloud Sessions API 필터 형식)
     if user_id:
-        params["filter"] = f'labels.user_id="{user_id}"'
+        params["filter"] = f'userId="{user_id}"'
 
     # 페이지 토큰 추가
     if page_token:
