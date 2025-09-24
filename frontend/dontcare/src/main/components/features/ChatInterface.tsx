@@ -127,7 +127,7 @@ export function ChatInterface() {
             setActiveSession(sessionToUse);
             addSession(sessionToUse);
           }
-        } catch (error) {
+        } catch {
           setActiveAgent(null);
           return;
         }
@@ -163,11 +163,11 @@ export function ChatInterface() {
           updateStreamingMessage(aiMessageId, content);
         },
         // onToolCall: 도구 호출 처리 (로깅 또는 표시 가능)
-        (name: string, args: Record<string, unknown>) => {
+        () => {
           // Tool call handling
         },
         // onToolResult: 도구 결과 처리 (로깅 또는 표시 가능)
-        (name: string, response: Record<string, unknown>) => {
+        () => {
           // Tool result handling
         },
         // onComplete: 스트리밍 완료
@@ -176,7 +176,7 @@ export function ChatInterface() {
           setActiveAgent(null);
         },
         // onError: 에러 처리
-        (error: Error) => {
+        () => {
           setIsTyping(false);
           setActiveAgent(null);
           // 에러 메시지 추가
@@ -191,7 +191,7 @@ export function ChatInterface() {
           addMessage(errorMessage);
         },
       );
-    } catch (error) {
+    } catch {
       setIsTyping(false);
       setActiveAgent(null);
     }
