@@ -162,7 +162,7 @@ def crawl_news(query, display=10, start=1, sort="date", end=None, extract_images
 def crawl_news_api(request):
     """
     네이버 뉴스 크롤링 API 엔드포인트
-    GET/POST 요청을 통해 "오늘의 증권" 뉴스를 크롤링하고 이미지도 추출합니다.
+    GET/POST 요청을 통해 "오늘의 증시" 뉴스를 크롤링하고 이미지도 추출합니다.
     이미지는 조회만 가능하며 DB에 저장하지 않습니다.
     """
     try:
@@ -213,7 +213,7 @@ def crawl_news_api(request):
         )
 
         # 크롤링 실행
-        query = "오늘의 증권"
+        query = "오늘의 증시"
         news_list = crawl_news(
             query, display, start, sort_param, extract_images=extract_images
         )
