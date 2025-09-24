@@ -58,14 +58,14 @@ export function ServiceIntro() {
 
   return (
     <section className="relative z-10">
-      <div className="mx-auto flex min-h-screen max-w-7xl items-center px-6 pb-12 pt-24 md:min-h-[100dvh]">
-        <div className="grid w-full items-center gap-12 lg:grid-cols-2">
+      <div className="mx-auto flex min-h-screen max-w-7xl items-center px-4 py-8 sm:px-6 sm:py-12 md:min-h-[100dvh]">
+        <div className="grid w-full items-center gap-8 sm:gap-12 lg:grid-cols-2">
           {/* Left: Big statement */}
           <div>
             <span className="font-head text-xm text-white/120 inline-flex items-center rounded-full border border-white/15 px-3 py-1">
               에이전트 소개
             </span>
-            <h2 className="text-glow gradient-text mt-4 text-[clamp(28px,4.5vw,45px)] font-semibold leading-tight tracking-tight">
+            <h2 className="text-glow gradient-text mt-4 text-[clamp(24px,4vw,42px)] font-semibold leading-tight tracking-tight">
               투자 질문의 의도를 파악하고, 전문 비서로 라우팅합니다.
             </h2>
             <p className="mb-16 mt-4 text-base leading-relaxed text-white/80 sm:text-lg">
@@ -76,7 +76,7 @@ export function ServiceIntro() {
           </div>
 
           {/* Right: Feature cards */}
-          <div className="grid gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
             {FEATURES.map((f) => (
               <Card key={f.id} feature={f} onOpen={() => open(f.id)} />
             ))}
@@ -125,7 +125,7 @@ function Card({ feature, onOpen }: { feature: Feature; onOpen: () => void }) {
       onClick={onOpen}
       onKeyDown={handleKey}
       aria-label={`${title} 자세히 보기`}
-      className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-6 shadow-soft-2xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:p-7"
+      className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6 shadow-soft-2xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 lg:p-7"
     >
       {/* 캐릭터 썸네일 */}
       <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-white/5">
@@ -158,7 +158,7 @@ function Modal({
 }) {
   return (
     <div
-      className="fixed inset-0 z-[100] flex items-center justify-center p-4"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="agent-modal-title"
