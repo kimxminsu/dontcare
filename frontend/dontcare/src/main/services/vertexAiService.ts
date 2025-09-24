@@ -245,7 +245,8 @@ class VertexAIService {
     }
   }
   async updateSession(sessionId: string, displayName: string): Promise<void> {
-    const url = `${this.API_BASE}/sessions/${sessionId}`;
+    const userId = this.getUserId();
+    const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
     const body = {
       displayName: displayName,
     };
