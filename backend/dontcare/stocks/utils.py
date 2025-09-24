@@ -27,21 +27,25 @@ logger = logging.getLogger(__name__)
 
 class KISAPIError(Exception):
     """KIS API 관련 기본 예외"""
+
     pass
 
 
 class KISAPIConnectionError(KISAPIError):
     """KIS API 연결 관련 예외"""
+
     pass
 
 
 class KISAPIAuthenticationError(KISAPIError):
     """KIS API 인증 관련 예외"""
+
     pass
 
 
 class KISAPIRateLimitError(KISAPIError):
     """KIS API Rate Limit 관련 예외"""
+
     pass
 
 
@@ -136,7 +140,9 @@ class KISAPIClient:
             token = token_data.get("access_token")
 
             if not token:
-                raise KISAPIAuthenticationError(f"No access token received from {endpoint}")
+                raise KISAPIAuthenticationError(
+                    f"No access token received from {endpoint}"
+                )
 
             # 토큰 만료 시간 설정 (일반적으로 24시간)
             expires_in = token_data.get("expires_in", 86400)  # 기본값 24시간
@@ -188,7 +194,9 @@ class KISAPIClient:
             if method.upper() == "GET":
                 response = requests.get(url, headers=headers, params=params, timeout=30)
             elif method.upper() == "POST":
-                response = requests.post(url, headers=headers, json=data, params=params, timeout=30)
+                response = requests.post(
+                    url, headers=headers, json=data, params=params, timeout=30
+                )
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
 

@@ -31,19 +31,24 @@ logger = logging.getLogger(__name__)
 
 class StockAPIException(APIException):
     """주식 API 관련 커스텀 예외"""
+
     status_code = status.HTTP_503_SERVICE_UNAVAILABLE
-    default_detail = "주식 데이터 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요."
+    default_detail = (
+        "주식 데이터 서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도해주세요."
+    )
     default_code = "stock_api_error"
 
 
 class KISAPIConnectionError(StockAPIException):
     """KIS API 연결 오류"""
+
     default_detail = "한국투자증권 API 연결에 실패했습니다. 잠시 후 다시 시도해주세요."
     default_code = "kis_api_connection_error"
 
 
 class TokenRefreshError(StockAPIException):
     """토큰 갱신 오류"""
+
     default_detail = "인증 토큰 갱신에 실패했습니다. 잠시 후 다시 시도해주세요."
     default_code = "token_refresh_error"
 
@@ -69,15 +74,19 @@ def handle_ratelimit_exception(func):
 
 def handle_stock_api_exceptions(func):
     """주식 API 예외를 처리하는 데코레이터"""
-    
+
     def wrapper(request, *args, **kwargs):
         try:
             return func(request, *args, **kwargs)
         except (requests.ConnectionError, requests.Timeout) as e:
-            logger.error(f"KIS API connection error from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}, error: {str(e)}")
+            logger.error(
+                f"KIS API connection error from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}, error: {str(e)}"
+            )
             raise KISAPIConnectionError()
         except requests.HTTPError as e:
-            logger.error(f"KIS API HTTP error from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}, error: {str(e)}")
+            logger.error(
+                f"KIS API HTTP error from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}, error: {str(e)}"
+            )
             if e.response.status_code == 403:
                 raise TokenRefreshError()
             raise StockAPIException(detail=f"API 호출 오류: {str(e)}")
@@ -85,9 +94,13 @@ def handle_stock_api_exceptions(func):
             # 이미 처리된 커스텀 예외는 그대로 전파
             raise
         except Exception as e:
-            logger.error(f"Unexpected error in stock API from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}, error: {str(e)}")
-            raise StockAPIException(detail="예상치 못한 오류가 발생했습니다. 잠시 후 다시 시도해주세요.")
-    
+            logger.error(
+                f"Unexpected error in stock API from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}, error: {str(e)}"
+            )
+            raise StockAPIException(
+                detail="예상치 못한 오류가 발생했습니다. 잠시 후 다시 시도해주세요."
+            )
+
     return wrapper
 
 
@@ -112,8 +125,10 @@ def get_all_markets(request):
         client = KISAPIClient()
     except ValueError as e:
         logger.error(f"KIS API client initialization failed: {str(e)}")
-        raise StockAPIException(detail="API 클라이언트 초기화에 실패했습니다. 환경 설정을 확인해주세요.")
-    
+        raise StockAPIException(
+            detail="API 클라이언트 초기화에 실패했습니다. 환경 설정을 확인해주세요."
+        )
+
     results = []
 
     # 코스피 지수
@@ -214,11 +229,17 @@ def get_all_markets(request):
                 nasdaq_data = client.get_overseas_index_price(
                     symbol, EXCHANGE_CODES["nasdaq"]
                 )
-                if nasdaq_data.get("rt_cd") == "0" and nasdaq_data.get("output", {}).get("last"):
-                    logger.info(f"NASDAQ index retrieved successfully with symbol: {symbol}")
+                if nasdaq_data.get("rt_cd") == "0" and nasdaq_data.get(
+                    "output", {}
+                ).get("last"):
+                    logger.info(
+                        f"NASDAQ index retrieved successfully with symbol: {symbol}"
+                    )
                     break
             except Exception as symbol_error:
-                logger.warning(f"Failed to get NASDAQ data with symbol {symbol}: {symbol_error}")
+                logger.warning(
+                    f"Failed to get NASDAQ data with symbol {symbol}: {symbol_error}"
+                )
                 continue
 
         if nasdaq_data and nasdaq_data.get("rt_cd") == "0":
@@ -240,7 +261,9 @@ def get_all_markets(request):
                 )
             else:
                 # 빈 데이터 시 기본값
-                logger.warning("NASDAQ API returned empty price data, using placeholder")
+                logger.warning(
+                    "NASDAQ API returned empty price data, using placeholder"
+                )
                 results.append(
                     create_standardized_response(
                         title="나스닥 종합지수",
@@ -252,7 +275,9 @@ def get_all_markets(request):
                     )
                 )
         else:
-            logger.warning(f"KIS API error for NASDAQ: {nasdaq_data.get('msg1', 'Unknown error') if nasdaq_data else 'No response'}")
+            logger.warning(
+                f"KIS API error for NASDAQ: {nasdaq_data.get('msg1', 'Unknown error') if nasdaq_data else 'No response'}"
+            )
             # API 오류 시 기본값
             results.append(
                 create_standardized_response(
@@ -280,7 +305,9 @@ def get_all_markets(request):
     # 결과가 하나도 없으면 서비스 불가 상태 반환
     if not results:
         logger.warning("No market data retrieved from any source")
-        raise StockAPIException(detail="현재 시장 데이터를 조회할 수 없습니다. 잠시 후 다시 시도해주세요.")
+        raise StockAPIException(
+            detail="현재 시장 데이터를 조회할 수 없습니다. 잠시 후 다시 시도해주세요."
+        )
 
     logger.info(f"Successfully retrieved {len(results)} market data entries")
     return Response(results, status=status.HTTP_200_OK)
