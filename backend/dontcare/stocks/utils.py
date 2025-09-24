@@ -22,6 +22,8 @@ import logging
 from typing import Dict, Optional, Any
 from datetime import datetime, timedelta
 
+from .token_manager import get_token_manager, KISTokenError
+
 logger = logging.getLogger(__name__)
 
 
@@ -64,17 +66,18 @@ class KISAPIClient:
                 "KIS_APP_KEY and KIS_APP_SECRET environment variables are required"
             )
 
-        self.access_token = None
-        self.token_expires_at = None
+        # Redis 기반 토큰 매니저 사용
+        self.token_manager = get_token_manager()
 
     def _is_token_valid(self, is_overseas: bool = False) -> bool:
-        """토큰 유효성 체크"""
-        # 일단 국내 토큰을 해외에서도 사용
-        return (
-            self.access_token is not None
-            and self.token_expires_at is not None
-            and datetime.now() < self.token_expires_at
-        )
+        """토큰 유효성 체크 - 이제 토큰 매니저가 관리"""
+        try:
+            # 토큰 매니저에서 토큰 정보 조회
+            token_info = self.token_manager.get_token_info()
+            return token_info.get("is_valid", False)
+        except Exception as e:
+            logger.warning(f"Error checking token validity: {e}")
+            return False
 
     def _get_headers(
         self, tr_id: str, custtype: str = "P", is_overseas: bool = False
@@ -87,12 +90,12 @@ class KISAPIClient:
             custtype: 고객구분 (P: 개인)
             is_overseas: 해외주식 API 여부
         """
-        # 토큰 유효성 체크 후 필요시에만 재발급
-        if not self._is_token_valid(is_overseas):
-            self._refresh_token(is_overseas)
-
-        # 사용할 토큰 선택 (모든 경우에 국내 토큰 사용)
-        token = self.access_token
+        try:
+            # 토큰 매니저에서 유효한 토큰 가져오기 (자동 갱신 포함)
+            token = self.token_manager.get_token()
+        except KISTokenError as e:
+            logger.error(f"Failed to get valid token: {e}")
+            raise KISAPIAuthenticationError(f"토큰 획득 실패: {str(e)}")
 
         return {
             "Content-Type": "application/json",
@@ -106,75 +109,6 @@ class KISAPIClient:
     def _is_token_expired(self) -> bool:
         """토큰 만료 여부 확인 (하위호환성 유지)"""
         return not self._is_token_valid(is_overseas=False)
-
-    def _refresh_token(self, is_overseas: bool = False):
-        """
-        Access Token 발급/갱신
-
-        Args:
-            is_overseas: 해외주식 API 여부 (False: 국내주식, True: 해외주식)
-        """
-        # 이미 유효한 토큰이 있으면 재발급하지 않음
-        if self._is_token_valid(is_overseas):
-            logger.info(
-                f"Using cached token ({'overseas' if is_overseas else 'domestic'})"
-            )
-            return
-
-        # 일단 모든 경우에 국내 토큰(tokenP) 사용
-        endpoint = "/oauth2/tokenP"
-        url = f"{self.base_url}{endpoint}"
-        headers = {"Content-Type": "application/json"}
-        data = {
-            "grant_type": "client_credentials",
-            "appkey": self.app_key,
-            "appsecret": self.app_secret,
-        }
-
-        try:
-            logger.info(f"Requesting new token from {endpoint}")
-            response = requests.post(url, json=data, headers=headers, timeout=30)
-            response.raise_for_status()
-
-            token_data = response.json()
-            token = token_data.get("access_token")
-
-            if not token:
-                raise KISAPIAuthenticationError(
-                    f"No access token received from {endpoint}"
-                )
-
-            # 토큰 만료 시간 설정 (일반적으로 24시간)
-            expires_in = token_data.get("expires_in", 86400)  # 기본값 24시간
-            expires_at = datetime.now() + timedelta(
-                seconds=expires_in - 300
-            )  # 5분 여유
-
-            # 국내 토큰으로 저장
-            self.access_token = token
-            self.token_expires_at = expires_at
-
-            logger.info(
-                f"KIS API access token refreshed successfully ({'overseas' if is_overseas else 'domestic'}), expires at {expires_at}"
-            )
-
-        except requests.exceptions.Timeout:
-            logger.error(f"Token refresh timeout for {endpoint}")
-            raise KISAPIConnectionError(f"토큰 요청 시간 초과: {endpoint}")
-        except requests.exceptions.ConnectionError:
-            logger.error(f"Connection error during token refresh for {endpoint}")
-            raise KISAPIConnectionError(f"토큰 요청 연결 오류: {endpoint}")
-        except requests.HTTPError as e:
-            logger.error(f"HTTP error during token refresh ({endpoint}): {e}")
-            if e.response.status_code == 403:
-                raise KISAPIAuthenticationError(f"토큰 요청 권한 오류: {endpoint}")
-            elif e.response.status_code == 429:
-                raise KISAPIRateLimitError(f"토큰 요청 횟수 초과: {endpoint}")
-            else:
-                raise KISAPIError(f"토큰 요청 HTTP 오류: {e}")
-        except requests.RequestException as e:
-            logger.error(f"Failed to refresh KIS API token ({endpoint}): {e}")
-            raise KISAPIConnectionError(f"토큰 갱신 실패: {str(e)}")
 
     def _make_request(
         self,
@@ -212,6 +146,9 @@ class KISAPIClient:
         except requests.HTTPError as e:
             logger.error(f"KIS API HTTP error: {e}")
             if e.response.status_code == 403:
+                # 토큰 관련 오류 시 캐시 무효화
+                logger.warning("Token authentication failed, invalidating cache")
+                self.token_manager.invalidate_token()
                 raise KISAPIAuthenticationError(f"API 권한 오류: {endpoint}")
             elif e.response.status_code == 429:
                 raise KISAPIRateLimitError(f"API 요청 횟수 초과: {endpoint}")
