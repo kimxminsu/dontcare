@@ -34,13 +34,13 @@ export function useMarketData(refreshMs = 60_000) {
       setError(null);
       const rows = await fetchStocks();
       const normalized = rows.map(normalize);
-      latestCache = { data: normalized, at: Date.now() };       // ✅ 성공 시 캐시 갱신
-      setData(normalized);                                      // ✅ 화면 갱신
+      latestCache = { data: normalized, at: Date.now() }; // ✅ 성공 시 캐시 갱신
+      setData(normalized); // ✅ 화면 갱신
       setUpdatedAt(new Date().toLocaleTimeString());
       setLoading(false);
-    } catch (e: any) {
+    } catch (e: unknown) {
       // ✅ 실패 시 setData를 건드리지 않아 이전 값 유지
-      setError(e?.message ?? 'failed to load');
+      setError(e instanceof Error ? e.message : 'failed to load');
       setLoading(false);
     }
   }, []);
@@ -62,10 +62,10 @@ export function useMarketData(refreshMs = 60_000) {
     };
     const onVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        load();   // 보이자마자 한번 갱신 시도
+        load(); // 보이자마자 한번 갱신 시도
         start();
       } else {
-        stop();   // 숨기면 폴링 중지
+        stop(); // 숨기면 폴링 중지
       }
     };
 

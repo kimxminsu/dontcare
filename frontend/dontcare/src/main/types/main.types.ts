@@ -15,12 +15,11 @@ export interface MarketData {
 export interface ApiStockItem {
   title: string;
   market: string;
-  price: string;      // "3448.45"
-  change: string;     // "-37.74"
+  price: string; // "3448.45"
+  change: string; // "-37.74"
   changeRate: string; // "-1.08"
-  sign: string;       // "5" | "+" ...
+  sign: string; // "5" | "+" ...
 }
-
 
 // src/main/types/main.types.ts
 export interface NewsItem {
@@ -60,6 +59,17 @@ export interface Session {
   createdAt?: Date;
   updatedAt?: Date;
   isActive?: boolean;
+  events?: Array<{
+    content?: {
+      role?: string;
+      parts?: Array<{
+        text?: string;
+        [key: string]: unknown;
+      }>;
+    };
+    author?: string;
+    [key: string]: unknown;
+  }>;
 }
 
 export interface MainStore {

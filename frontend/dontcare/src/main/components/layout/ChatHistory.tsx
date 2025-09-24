@@ -90,7 +90,9 @@ export function ChatHistory() {
                   : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
               }`}
             >
-              {session.displayName}
+              {session.displayName && session.displayName.trim() !== ''
+                ? session.displayName
+                : `Session ${session.id.slice(0, 8)}...`}
             </div>
           ))}
         </div>

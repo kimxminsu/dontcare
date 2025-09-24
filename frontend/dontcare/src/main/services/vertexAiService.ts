@@ -1,18 +1,7 @@
+import type { Session } from '@/main/types/main.types';
+
 interface UserInfo {
   email: string;
-}
-
-interface Session {
-  id: string;
-  displayName: string;
-  state: Record<string, unknown>;
-  events?: Event[];
-  userId?: string;
-  appName?: string;
-  lastUpdateTime?: number;
-  createdAt?: Date;
-  updatedAt?: Date;
-  isActive?: boolean;
 }
 
 interface Event {
@@ -53,14 +42,19 @@ class VertexAIService {
     }
   }
 
-  async createSession(): Promise<Session> {
+  async createSession(displayName?: string): Promise<Session> {
     const userId = this.getUserId();
 
     const url = `${this.API_BASE}/sessions`;
-    const body = {
+    const body: { user_id: string; state: Record<string, unknown>; displayName?: string } = {
       user_id: userId,
       state: {},
     };
+
+    // displayName이 제공되면 포함
+    if (displayName) {
+      body.displayName = displayName;
+    }
 
     const response = await fetch(url, {
       method: 'POST',
@@ -73,17 +67,14 @@ class VertexAIService {
     }
 
     const data = await response.json();
+    const sessionData = data.output || data; // 백엔드 응답 구조 호환성
+
     return {
-      id: data.output.id,
-      displayName: data.output.displayName || `Session ${data.output.id}`,
-      state: data.output.state || {},
-      events: data.output.events || [],
-      userId: data.output.userId,
-      appName: data.output.appName,
-      lastUpdateTime: data.output.lastUpdateTime,
-      createdAt: data.output.createdAt ? new Date(data.output.createdAt) : new Date(),
-      updatedAt: data.output.updatedAt ? new Date(data.output.updatedAt) : new Date(),
-      isActive: data.output.isActive || true,
+      id: sessionData.id,
+      displayName: sessionData.displayName || `Session ${sessionData.id?.slice(0, 8)}...`,
+      state: sessionData.state || sessionData.sessionState || {},
+      createdAt: sessionData.createdAt ? new Date(sessionData.createdAt) : new Date(),
+      updatedAt: sessionData.updatedAt ? new Date(sessionData.updatedAt) : new Date(),
     };
   }
 
@@ -98,19 +89,15 @@ class VertexAIService {
     }
 
     const data = await response.json();
-    const sessions = data.output?.sessions || [];
+    const sessions = data.output?.sessions || data.sessions || [];
 
     return sessions.map((session: Record<string, unknown>) => ({
       id: session.id as string,
-      displayName: (session.displayName as string) || `Session ${session.id}`,
-      state: (session.state as Record<string, unknown>) || {},
-      events: (session.events as Event[]) || [],
-      userId: session.userId as string,
-      appName: session.appName as string,
-      lastUpdateTime: session.lastUpdateTime as number,
+      displayName:
+        (session.displayName as string) || `Session ${(session.id as string)?.slice(0, 8)}...`,
+      state: ((session.state || session.sessionState) as Record<string, unknown>) || {},
       createdAt: session.createdAt ? new Date(session.createdAt as string) : new Date(),
       updatedAt: session.updatedAt ? new Date(session.updatedAt as string) : new Date(),
-      isActive: (session.isActive as boolean) || true,
     }));
   }
 
@@ -125,19 +112,15 @@ class VertexAIService {
     }
 
     const data = await response.json();
-    const sessionData = data.output;
+    const sessionData = data.output || data;
 
     return {
       id: sessionData.id,
-      displayName: sessionData.displayName || `Session ${sessionData.id}`,
-      state: sessionData.state || {},
-      events: sessionData.events || [],
-      userId: sessionData.userId,
-      appName: sessionData.appName,
-      lastUpdateTime: sessionData.lastUpdateTime,
+      displayName: sessionData.displayName || `Session ${sessionData.id?.slice(0, 8)}...`,
+      state: sessionData.state || sessionData.sessionState || {},
       createdAt: sessionData.createdAt ? new Date(sessionData.createdAt) : new Date(),
       updatedAt: sessionData.updatedAt ? new Date(sessionData.updatedAt) : new Date(),
-      isActive: sessionData.isActive || true,
+      events: sessionData.events || [],
     };
   }
 
@@ -244,23 +227,7 @@ class VertexAIService {
       onError(error instanceof Error ? error : new Error('Streaming failed'));
     }
   }
-  async updateSession(sessionId: string, displayName: string): Promise<void> {
-    const userId = this.getUserId();
-    const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
-    const body = {
-      displayName: displayName,
-    };
-
-    const response = await fetch(url, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-
-    if (!response.ok) {
-      throw new Error(`Update session failed: ${response.status}`);
-    }
-  }
+  // updateSession 메소드 제거됨 - 세션 생성 시 displayName 직접 설정 가능
 
   async deleteSession(sessionId: string): Promise<void> {
     const userId = this.getUserId();

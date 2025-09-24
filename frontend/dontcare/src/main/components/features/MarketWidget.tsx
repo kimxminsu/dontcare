@@ -4,12 +4,12 @@ import type { MarketData } from '@/main/types/main.types';
 import { API_BASE } from '@/main/lib/newsApiClient';
 
 type ApiStockItem = {
-  title: string;       // "코스피" | "코스닥" | "나스닥 종합지수"
-  market: string;      // "코스피" | "코스닥" | "나스닥"
-  price: string;       // "3448.45" ...
-  change: string;      // "-37.74"
-  changeRate: string;  // "-1.08"
-  sign: string;        // 서버 제공값 (무시해도 됨)
+  title: string; // "코스피" | "코스닥" | "나스닥 종합지수"
+  market: string; // "코스피" | "코스닥" | "나스닥"
+  price: string; // "3448.45" ...
+  change: string; // "-37.74"
+  changeRate: string; // "-1.08"
+  sign: string; // 서버 제공값 (무시해도 됨)
 };
 
 export function MarketWidget() {
@@ -24,31 +24,31 @@ export function MarketWidget() {
     return n.toLocaleString(undefined, { maximumFractionDigits: 2 });
   };
 
-  const normalize = (item: ApiStockItem): MarketData => {
-    const rate = Number(item.changeRate);
-    const isPositive = !Number.isNaN(rate) ? rate >= 0 : String(item.changeRate)[0] !== '-';
-    const symbol = item.market || item.title; // 화면엔 더 짧은 market 우선
-    const price = formatNumber(item.price);
-    const change = `${isPositive ? '+' : ''}${rate.toFixed(2)}%`;
-    return { symbol, price, change, isPositive };
-  };
-
-  const fetchStocks = async () => {
-    try {
-      setError(null);
-      const res = await fetch(`${API_BASE}/stocks/`, { method: 'GET' });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const data: ApiStockItem[] = await res.json();
-      setMarketData(data.map(normalize));
-      setUpdatedAt(new Date().toLocaleTimeString());
-    } catch (e: any) {
-      setError(e?.message ?? 'failed to load');
-    } finally {
-      setLoading(false);
-    }
-  };
-
   useEffect(() => {
+    const normalize = (item: ApiStockItem): MarketData => {
+      const rate = Number(item.changeRate);
+      const isPositive = !Number.isNaN(rate) ? rate >= 0 : String(item.changeRate)[0] !== '-';
+      const symbol = item.market || item.title; // 화면엔 더 짧은 market 우선
+      const price = formatNumber(item.price);
+      const change = `${isPositive ? '+' : ''}${rate.toFixed(2)}%`;
+      return { symbol, price, change, isPositive };
+    };
+
+    const fetchStocks = async () => {
+      try {
+        setError(null);
+        const res = await fetch(`${API_BASE}/stocks/`, { method: 'GET' });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data: ApiStockItem[] = await res.json();
+        setMarketData(data.map(normalize));
+        setUpdatedAt(new Date().toLocaleTimeString());
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : 'failed to load');
+      } finally {
+        setLoading(false);
+      }
+    };
+
     fetchStocks();
     // 원하면 주기적 갱신 (예: 30초)
     const id = setInterval(fetchStocks, 30000);
@@ -77,7 +77,9 @@ export function MarketWidget() {
             >
               <div className="mb-1 text-xs font-semibold text-text-muted">{item.symbol}</div>
               <div className="mb-1 text-lg font-bold">{item.price}</div>
-              <div className={`text-xs font-medium ${item.isPositive ? 'text-success' : 'text-error'}`}>
+              <div
+                className={`text-xs font-medium ${item.isPositive ? 'text-success' : 'text-error'}`}
+              >
                 {item.change}
               </div>
             </div>
