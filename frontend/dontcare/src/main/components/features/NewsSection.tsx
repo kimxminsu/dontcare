@@ -36,9 +36,13 @@ export const NewsSection = memo(function NewsSection() {
   const requestFocus = useComposerStore((s) => s.requestFocus);
 
   const askAboutNews = useCallback(
-    (headline: string) => {
+    (headline: string, url?: string, source?: string) => {
       const prompt = `다음 기사에 대해 자세히 알려줘: ${headline}`;
-      setDraft(prompt);
+      const metadata = (url || source) ? { 
+        ...(url ? { url } : {}),
+        ...(source ? { source } : {})
+      } : undefined;
+      setDraft(prompt, metadata);
       requestFocus();
     },
     [setDraft, requestFocus],
@@ -92,7 +96,7 @@ export const NewsSection = memo(function NewsSection() {
               <div
                 key={item.id}
                 className="cursor-pointer rounded-lg border border-border-color bg-bg-secondary px-4 py-3.5 text-left transition-all duration-300 hover:translate-x-1 hover:border-accent-primary hover:bg-bg-tertiary"
-                onClick={() => askAboutNews(item.headline)}
+                onClick={() => askAboutNews(item.headline, item.url, item.source)}
               >
                 <div className="mb-2 flex flex-wrap items-center gap-2">
                   <span className="text-xs font-semibold text-accent-primary">{item.source}</span>
