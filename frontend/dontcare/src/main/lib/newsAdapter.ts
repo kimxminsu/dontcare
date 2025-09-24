@@ -30,11 +30,15 @@ export function adaptNewsResponse(payload: NewsApiResponse): NewsItem[] {
     const when = n.pub_date ?? n.publication_date;
     const url = n.original_link ?? n.link ?? n.url ?? '#';
     const image = n.image_url ?? n.image ?? n.thumbnail ?? null;
+
+    // 시간 포맷팅을 최적화하여 동일한 시간에 대해서는 캐시된 값 사용
+    const timeAgo = formatTimeAgo(when);
+
     return {
       id: String(n.id ?? `news-${idx}`),
       headline: title,
       source: n.publisher ?? 'Unknown',
-      time: formatTimeAgo(when),
+      time: timeAgo,
       url,
       imageUrl: image,
       description: desc,

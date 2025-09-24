@@ -1,14 +1,14 @@
 // src/main/components/NewsSection.tsx
-import { useCallback } from 'react';
+import { useCallback, memo } from 'react';
 import { useNews } from '@/main/hooks/useNews';
 
-export function NewsSection() {
-  const { data: news, loading, error, refresh } = useNews({ autoRefreshMs: 60_000 });
+export const NewsSection = memo(function NewsSection() {
+  const { data: news, loading, isFetching, error, refresh } = useNews({ autoRefreshMs: 60_000 });
 
   const askAboutNews = useCallback((headline: string) => {
     const input = document.getElementById('messageInput') as HTMLTextAreaElement | null;
     if (!input) return;
-    input.value = `다음 기사, 자세히 알려줘: ${headline}`;
+    input.value = `다음 기사에 대해 자세히 알려줘: ${headline}`;
     input.focus();
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 200) + 'px';
@@ -21,12 +21,18 @@ export function NewsSection() {
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 text-xs text-text-muted">
             <span
-              className={`h-1.5 w-1.5 rounded-full ${loading ? 'animate-pulse bg-warning' : 'bg-success'}`}
+              className={`h-1.5 w-1.5 rounded-full ${
+                loading
+                  ? 'animate-pulse bg-warning'
+                  : isFetching
+                    ? 'animate-pulse bg-accent-primary'
+                    : 'bg-success'
+              }`}
             ></span>
-            {loading ? 'Loading...' : 'Live updates'}
+            {loading ? 'Loading...' : isFetching ? 'Updating...' : 'Live updates'}
           </span>
           <button
-            onClick={refresh}
+            onClick={() => refresh()}
             className="rounded bg-accent-primary/10 px-2 py-1 text-xs text-accent-primary hover:bg-accent-primary/20"
           >
             Refresh
@@ -88,4 +94,4 @@ export function NewsSection() {
       </div>
     </div>
   );
-}
+});

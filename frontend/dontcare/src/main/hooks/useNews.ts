@@ -1,73 +1,67 @@
 // src/main/hooks/useNews.ts
-import { useCallback, useEffect, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
+import { fetchNews, NEWS_QUERY_KEY } from '@/main/lib/newsQuery';
 import type { NewsItem } from '@/main/types/main.types';
-import { NEWS_API_URL, getJson } from '@/main/lib/newsApiClient';
-import { adaptNewsResponse } from '@/main/lib/newsAdapter';
-
-type RawNews = {
-  id?: string | number;
-  title?: string;
-  description?: string | null;
-  pub_date?: string;
-  publication_date?: string;
-  publisher?: string;
-  original_link?: string;
-  link?: string;
-  url?: string;
-  image_url?: string | null;
-  image?: string | null;
-  thumbnail?: string | null;
-};
-
-type NewsApiResponse = {
-  success?: boolean;
-  items?: RawNews[];
-};
 
 type UseNewsOptions = {
   autoRefreshMs?: number; // 예: 60_000
+  enabled?: boolean; // 쿼리 활성화 여부
 };
 
 export function useNews(options: UseNewsOptions = {}) {
-  const { autoRefreshMs } = options;
-  const [data, setData] = useState<NewsItem[]>([]);
-  const [loading, setLoading] = useState<boolean>(false);
-  const [error, setError] = useState<string | null>(null);
+  const { autoRefreshMs = 60_000, enabled = true } = options;
 
-  const refresh = useCallback(async () => {
-    try {
-      setLoading(true);
-      setError(null);
-      const raw = await getJson<NewsApiResponse>(NEWS_API_URL);
-      // Django: { success, items } 가정
-      if (!raw?.items || !Array.isArray(raw.items)) {
-        throw new Error('No news data available from the API');
+  const {
+    data = [],
+    isLoading,
+    isFetching,
+    error,
+    refetch,
+  } = useQuery({
+    queryKey: NEWS_QUERY_KEY,
+    queryFn: fetchNews,
+    enabled,
+    // 60초마다 자동 리페칭
+    refetchInterval: autoRefreshMs,
+    // 실패 시 기존 데이터 유지 (캐시된 데이터 표시)
+    placeholderData: (previousData) => previousData,
+    // 30초 동안 fresh 상태 유지 (불필요한 리페칭 방지)
+    staleTime: 30_000,
+    // 5분간 캐시 유지
+    gcTime: 5 * 60 * 1000,
+    // 에러 재시도 설정
+    retry: (failureCount, error) => {
+      // 네트워크 에러가 아닌 경우 재시도하지 않음
+      if (error instanceof Error && error.message.includes('No news data')) {
+        return false;
       }
-      setData(adaptNewsResponse(raw));
-    } catch (e: unknown) {
-      const msg =
-        e instanceof Error && e.name === 'TypeError' && e.message.includes('fetch')
-          ? 'CORS/Network error: backend 연결 불가'
-          : e instanceof Error
-            ? e.message
-            : 'Unknown error';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+      // 최대 2회 재시도
+      return failureCount < 2;
+    },
+    // 에러 메시지 포맷팅
+    select: (data) => {
+      // 데이터가 없거나 빈 배열인 경우 처리
+      if (!data || data.length === 0) {
+        return [];
+      }
+      return data;
+    },
+  });
 
-  // 초기 로드
-  useEffect(() => {
-    refresh();
-  }, [refresh]);
+  // 에러 메시지 포맷팅
+  const errorMessage = error
+    ? error instanceof Error && error.message.includes('fetch')
+      ? 'CORS/Network error: backend 연결 불가'
+      : error instanceof Error
+        ? error.message
+        : 'Unknown error'
+    : null;
 
-  // 옵션에 따라 자동 새로고침
-  useEffect(() => {
-    if (!autoRefreshMs) return;
-    const id = setInterval(refresh, autoRefreshMs);
-    return () => clearInterval(id);
-  }, [autoRefreshMs, refresh]);
-
-  return { data, loading, error, refresh };
+  return {
+    data: data as NewsItem[],
+    loading: isLoading,
+    isFetching,
+    error: errorMessage,
+    refresh: refetch,
+  };
 }
