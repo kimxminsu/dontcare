@@ -121,29 +121,43 @@ class KISTokenManager:
 
                 if not lock_acquired:
                     # 다른 프로세스가 토큰을 갱신 중일 수 있음
-                    # 잠시 대기 후 다시 토큰 조회
+                    # 지수 백오프로 여러 번 재시도하여 락을 획득한 프로세스가 작업을 완료할 시간 제공
                     logger.info(
-                        "Token refresh in progress by another process, waiting..."
+                        "Token refresh in progress by another process, waiting with backoff..."
                     )
                     import time
 
-                    time.sleep(1)
+                    max_retries = 5
+                    base_wait_time = 2  # 2초부터 시작
 
-                    # 다시 토큰 조회
-                    token = cache.get(self.TOKEN_KEY)
-                    expires_str = cache.get(self.TOKEN_EXPIRES_KEY)
+                    for retry in range(max_retries):
+                        wait_time = base_wait_time * (
+                            2**retry
+                        )  # 지수 백오프: 2, 4, 8, 16, 32초
+                        logger.info(
+                            f"Waiting {wait_time}s for token refresh (attempt {retry + 1}/{max_retries})"
+                        )
+                        time.sleep(wait_time)
 
-                    if token and expires_str:
-                        try:
-                            expires_at = datetime.fromisoformat(expires_str)
-                            if datetime.now() < expires_at:
-                                logger.info("Token refreshed by another process")
-                                return token
-                        except (ValueError, TypeError):
-                            pass
+                        # 각 재시도마다 토큰 조회
+                        token = cache.get(self.TOKEN_KEY)
+                        expires_str = cache.get(self.TOKEN_EXPIRES_KEY)
 
-                    # 여전히 유효한 토큰이 없으면 직접 발급
-                    logger.warning("Lock timeout, attempting direct token request")
+                        if token and expires_str:
+                            try:
+                                expires_at = datetime.fromisoformat(expires_str)
+                                if datetime.now() < expires_at:
+                                    logger.info(
+                                        "Token refreshed by another process during backoff"
+                                    )
+                                    return token
+                            except (ValueError, TypeError):
+                                pass
+
+                    # 모든 재시도 후에도 유효한 토큰이 없으면 직접 발급
+                    logger.warning(
+                        "All retries exhausted, attempting direct token request"
+                    )
                     return self._request_new_token_direct()
 
                 try:
@@ -278,6 +292,26 @@ class KISTokenManager:
 
             if not token:
                 raise KISTokenError("No access token received from KIS API")
+
+            # 토큰 만료 시간 계산 (기본 24시간에서 버퍼 시간 제외)
+            expires_in = token_data.get("expires_in", 86400)  # 기본값 24시간
+            expires_at = datetime.now() + timedelta(
+                seconds=expires_in - self.TOKEN_BUFFER_TIME
+            )
+
+            # 가능하면 Redis에 토큰과 만료시간 저장 (실패해도 토큰은 반환)
+            try:
+                cache.set(self.TOKEN_KEY, token, timeout=expires_in)
+                cache.set(
+                    self.TOKEN_EXPIRES_KEY, expires_at.isoformat(), timeout=expires_in
+                )
+                logger.info(
+                    f"Direct token cached for fallback use, expires at {expires_at}"
+                )
+            except Exception as cache_error:
+                logger.warning(
+                    f"Failed to cache direct token (fallback will continue): {cache_error}"
+                )
 
             logger.info("Direct token request successful")
             return token
