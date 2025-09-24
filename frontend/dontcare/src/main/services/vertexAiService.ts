@@ -139,9 +139,11 @@ class VertexAIService {
     const userId = this.getUserId();
 
     const payload = {
-      message: message,
+      app_name: 'agents', // 또는 적절한 앱 이름
       user_id: userId,
       session_id: sessionId,
+      new_message: { role: 'user', parts: [{ text: message }] },
+      streaming: true,
     };
 
     try {
