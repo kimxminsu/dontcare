@@ -1,6 +1,6 @@
 from fastapi import APIRouter, Request
 from fastapi.responses import JSONResponse, StreamingResponse
-import os, json, asyncio, httpx, logging
+import os, json, asyncio, httpx
 import google.auth
 from google.auth.transport.requests import Request as GoogleRequest
 from pathlib import Path
@@ -96,14 +96,10 @@ async def create_session(body: dict) -> JSONResponse:
     if display_name and "output" in session_data and "id" in session_data["output"]:
         session_id = session_data["output"]["id"]
         session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
-        patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}?updateMask=displayName"
+        patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
 
-        # 올바른 API 형식: session 객체로 감싸고 updateMask 사용
-        update_payload = {
-            "session": {
-                "displayName": display_name
-            }
-        }
+        update_payload = {"displayName": display_name}
+
 
         async with httpx.AsyncClient(timeout=30) as client:
             patch_r = await client.patch(
@@ -112,12 +108,10 @@ async def create_session(body: dict) -> JSONResponse:
                 json=update_payload
             )
 
+
         # displayName 업데이트가 성공했으면 응답에 포함
         if patch_r.status_code < 400:
             session_data["output"]["displayName"] = display_name
-        else:
-            # PATCH 실패 로깅 (디버깅용)
-            logging.error(f"Failed to update displayName for session {session_id}: {patch_r.status_code}, {patch_r.text}")
 
     return JSONResponse(session_data)
 
@@ -181,25 +175,16 @@ async def update_session(session_id: str, body: dict) -> JSONResponse:
     # Google Cloud API를 직접 호출하여 displayName 업데이트
     session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
 
-    # 올바른 API 형식: session 객체로 감싸고 updateMask 사용
-    update_payload = {
-        "session": {
-            "displayName": display_name
-        }
-    }
+    update_payload = {"displayName": display_name}
 
-    # Google Cloud API PATCH 요청 (updateMask 포함)
-    patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}?updateMask=displayName"
+    # Google Cloud API PATCH 요청
+    patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
 
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.patch(patch_url, headers=_headers(), json=update_payload)
 
-    if r.status_code >= 400:
-        # 실패 로깅 (디버깅용)
-        logging.error(f"Failed to update session {session_id} displayName: {r.status_code}, {r.text}")
-        return _err(r)
 
-    return JSONResponse(r.json())
+    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
 
 # 5) 세션 삭제
