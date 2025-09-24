@@ -45,7 +45,7 @@ services:
     ports:
       - "9000:9000"
     volumes:
-      - ./ai/dontcare/sa.json:/app/secrets/sa.json:ro 
+      - ./ai/dontcare/sa.json:/app/secrets:ro 
     environment:
       - PYTHONUNBUFFERED=1
       - GOOGLE_APPLICATION_CREDENTIALS=/app/secrets/sa.json
