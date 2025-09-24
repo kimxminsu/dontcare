@@ -53,13 +53,14 @@ class VertexAIService {
     }
   }
 
-  async createSession(): Promise<Session> {
+  async createSession(displayName?: string): Promise<Session> {
     const userId = this.getUserId();
 
     const url = `${this.API_BASE}/sessions`;
     const body = {
       user_id: userId,
       state: {},
+      ...(displayName && { display_name: displayName }), // display_name 추가 (선택적)
     };
 
     const response = await fetch(url, {
@@ -75,7 +76,7 @@ class VertexAIService {
     const data = await response.json();
     return {
       id: data.output.id,
-      displayName: data.output.displayName || `Session ${data.output.id}`,
+      displayName: data.output.displayName || displayName || `Session ${data.output.id}`,
       state: data.output.state || {},
       events: data.output.events || [],
       userId: data.output.userId,
