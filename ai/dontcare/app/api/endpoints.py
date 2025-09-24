@@ -267,15 +267,16 @@ async def ai_stream(request: Request):
         "x-goog-user-project": PROJECT_ID,
     }
 
-    input_payload = {
-        "message": body.get("message", ""),
-        "user_id": body.get("user_id"),
-    }
-
+    # Vertex AI Reasoning Engine은 단순한 input 형태를 요구합니다
+    payload = {"input": body.get("message", "")}
+    
+    # session_id가 있으면 별도 필드로 전달
     if "session_id" in body and body["session_id"]:
-        input_payload["session_id"] = body["session_id"]
-
-    payload = {"input": input_payload}
+        payload["sessionId"] = body["session_id"]
+    
+    # user_id 처리 (필요한 경우)
+    if "user_id" in body and body["user_id"]:
+        payload["userId"] = body["user_id"]
 
     async def sse_gen():
         async with httpx.AsyncClient(timeout=None) as client:
