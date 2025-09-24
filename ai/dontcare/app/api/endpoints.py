@@ -275,7 +275,7 @@ async def ai_stream(request: Request):
     if "session_id" in body and body["session_id"]:
         input_payload["session_id"] = body["session_id"]
 
-    payload = {"input": input_payload}
+    payload = {"classMethod": "async_stream_query", "input": input_payload}
 
     async def sse_gen():
         async with httpx.AsyncClient(timeout=None) as client:
