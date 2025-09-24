@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { ChatMessage } from '@/main/types/main.types';
+import { decodeHtmlEntities } from '@/shared/lib/utils';
 
 interface ChatMessagesProps {
   messages: ChatMessage[];
@@ -117,7 +118,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
             {message.type === 'user' ? (
               <div className="flex justify-end">
                 <div className="max-w-[70%] rounded-2xl rounded-br-sm bg-bg-user-message px-3 py-2 text-sm leading-relaxed text-white md:px-4 md:py-3 md:text-base lg:text-lg">
-                  {message.content}
+                  {decodeHtmlEntities(message.content)}
                 </div>
               </div>
             ) : (
@@ -161,7 +162,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                         ),
                       }}
                     >
-                      {message.content}
+                      {decodeHtmlEntities(message.content)}
                     </ReactMarkdown>
                   </div>
                 </div>

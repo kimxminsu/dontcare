@@ -107,7 +107,7 @@ export const NewsSection = memo(function NewsSection() {
                 </div>
 
                 <div className="mb-1.5 text-sm font-medium leading-relaxed text-text-primary">
-                  {item.headline}
+                  {decodeHtmlEntities(item.headline)}
                 </div>
 
                 {item.description ? (
