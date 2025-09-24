@@ -43,7 +43,11 @@ interface ApiConfig {
 }
 
 const API_CONFIG: ApiConfig = {
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000',
+  baseURL:
+    import.meta.env.VITE_API_BASE_URL ||
+    (() => {
+      throw new Error('VITE_API_BASE_URL environment variable is required');
+    })(),
   timeout: 10000,
   retryAttempts: 1, // 재시도 횟수를 1회로 줄임 (과도한 재시도 방지)
   retryDelay: 1000,

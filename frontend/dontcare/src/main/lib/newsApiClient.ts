@@ -1,5 +1,9 @@
 // src/main/lib/newsApiClient.ts
-export const API_BASE = import.meta.env?.VITE_API_BASE_URL ?? 'http://localhost:8000';
+export const API_BASE =
+  import.meta.env?.VITE_API_BASE_URL ??
+  (() => {
+    throw new Error('VITE_API_BASE_URL environment variable is required');
+  })();
 export const NEWS_API_URL = `${API_BASE}/crawlings/news/`;
 
 // fetch 래퍼
