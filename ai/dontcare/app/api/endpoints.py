@@ -68,10 +68,10 @@ def _err(r: httpx.Response):
 @router.post("/sessions")
 async def create_session(body: dict) -> JSONResponse:
     """
-    body: { "user_id": "u_123", "state": {...}, "display_name": "표시이름"(선택) }
+    body: { "user_id": "u_123", "state": {...}, "displayName": "표시이름"(선택) }
     """
     user_id = body.get("user_id")
-    display_name = body.get("display_name")
+    displayName = body.get("displayName")
 
     payload = {
         "classMethod": "async_create_session",
@@ -81,8 +81,8 @@ async def create_session(body: dict) -> JSONResponse:
         },
     }
 
-    # Google Cloud Vertex AI Agent Engine이 display_name을 지원하지 않으므로 제거
-    # display_name은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
+    # Google Cloud Vertex AI Agent Engine이 displayName을 지원하지 않으므로 제거
+    # displayName은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
 
 
     async with httpx.AsyncClient(timeout=30) as client:
@@ -106,8 +106,8 @@ async def list_sessions(user_id: str) -> JSONResponse:
     response_data = r.json()
     if "output" in response_data and "sessions" in response_data["output"]:
         for session in response_data["output"]["sessions"]:
-            if "display_name" in session:
-                session["displayName"] = session.pop("display_name")
+            if "displayName" in session:
+                session["displayName"] = session.pop("displayName")
 
     return JSONResponse(response_data)
 
@@ -127,9 +127,9 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
 
     # 응답에서 displayName 필드명을 displayName으로 통일
     response_data = r.json()
-    if "output" in response_data and "display_name" in response_data["output"]:
+    if "output" in response_data and "displayName" in response_data["output"]:
         response_data["output"]["displayName"] = response_data["output"].pop(
-            "display_name"
+            "displayName"
         )
 
     return JSONResponse(response_data)
@@ -139,19 +139,19 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
 @router.patch("/sessions/{session_id}")
 async def update_session(session_id: str, body: dict) -> JSONResponse:
     """
-    body: { "display_name": "표시이름" }
+    body: { "displayName": "표시이름" }
     """
-    display_name = body.get("display_name")
+    displayName = body.get("displayName")
 
-    if not display_name:
+    if not displayName:
         return JSONResponse(
-            status_code=400, content={"error": "display_name is required"}
+            status_code=400, content={"error": "displayName is required"}
         )
 
     # Google Cloud API를 직접 호출하여 displayName 업데이트
     session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
 
-    update_payload = {"displayName": display_name}
+    update_payload = {"displayName": displayName}
 
     # Google Cloud API PATCH 요청
     patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
