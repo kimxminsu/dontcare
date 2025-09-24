@@ -30,6 +30,7 @@ def _access_token() -> str:
     creds, _ = google.auth.default(scopes=_SCOPES)
     if not creds.valid:
         creds.refresh(GoogleRequest())
+    print("Service Account:", getattr(creds, "service_account_email", None))
     return creds.token
 
 
@@ -73,7 +74,6 @@ async def create_session(body: dict) -> JSONResponse:
     user_id = body.get("user_id")
     display_name = body.get("display_name")
 
-    # 1단계: Google Cloud API로 세션 생성
     payload = {
         "classMethod": "async_create_session",
         "input": {
@@ -82,38 +82,18 @@ async def create_session(body: dict) -> JSONResponse:
         },
     }
 
+    # Google Cloud Vertex AI Agent Engine이 display_name을 지원하지 않으므로 제거
+    # display_name은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
+
+    print(">>> create_session payload =", json.dumps(payload, ensure_ascii=False))
 
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
+    print(">>> upstream status =", r.status_code)
+    print(">>> upstream body   =", r.text[:2000])
 
-    if r.status_code >= 400:
-        return _err(r)
-
-    session_data = r.json()
-
-    # 2단계: display_name이 제공되었으면 v1beta1 API로 업데이트
-    if display_name and "output" in session_data and "id" in session_data["output"]:
-        session_id = session_data["output"]["id"]
-        session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
-        patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
-
-        update_payload = {"displayName": display_name}
-
-
-        async with httpx.AsyncClient(timeout=30) as client:
-            patch_r = await client.patch(
-                patch_url,
-                headers=_headers(),
-                json=update_payload
-            )
-
-
-        # displayName 업데이트가 성공했으면 응답에 포함
-        if patch_r.status_code < 400:
-            session_data["output"]["displayName"] = display_name
-
-    return JSONResponse(session_data)
+    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
 
 # 2) 세션 목록
@@ -183,6 +163,8 @@ async def update_session(session_id: str, body: dict) -> JSONResponse:
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.patch(patch_url, headers=_headers(), json=update_payload)
 
+    print(">>> patch session status =", r.status_code)
+    print(">>> patch session body   =", r.text[:2000])
 
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
