@@ -1,8 +1,8 @@
-import { useState, useCallback, useEffect, useRef } from 'react';
-import { useMainStore } from '@/main/stores/mainStore';
 import { vertexAIService } from '@/main/services/vertexAiService';
+import { useMainStore } from '@/main/stores/mainStore';
 import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage } from '@/main/types/main.types';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
@@ -140,6 +140,13 @@ export function ChatInterface() {
       addMessage(aiMessage);
 
       // Stream the response
+      if (!sessionToUse) {
+        console.error('Session is null, cannot stream message');
+        setIsTyping(false);
+        setActiveAgent(null);
+        return;
+      }
+
       await vertexAIService.streamMessage(
         sessionToUse.id,
         messageText,

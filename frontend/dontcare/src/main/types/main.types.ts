@@ -56,20 +56,31 @@ export interface Session {
   id: string;
   displayName: string;
   state: Record<string, unknown>;
+  events?: Event[];
+  userId?: string;
+  appName?: string;
+  lastUpdateTime?: number;
   createdAt?: Date;
   updatedAt?: Date;
   isActive?: boolean;
-  events?: Array<{
-    content?: {
-      role?: string;
-      parts?: Array<{
-        text?: string;
-        [key: string]: unknown;
-      }>;
-    };
-    author?: string;
-    [key: string]: unknown;
-  }>;
+}
+
+export interface Event {
+  author?: string;
+  content?: {
+    role?: string;
+    parts?: Array<{
+      text?: string;
+      functionCall?: {
+        name: string;
+        args: Record<string, unknown>;
+      };
+      functionResponse?: {
+        name: string;
+        response: Record<string, unknown>;
+      };
+    }>;
+  };
 }
 
 export interface MainStore {

@@ -38,10 +38,13 @@ export const NewsSection = memo(function NewsSection() {
   const askAboutNews = useCallback(
     (headline: string, url?: string, source?: string) => {
       const prompt = `다음 기사에 대해 자세히 알려줘: ${headline}`;
-      const metadata = (url || source) ? { 
-        ...(url ? { url } : {}),
-        ...(source ? { source } : {})
-      } : undefined;
+      const metadata =
+        url || source
+          ? {
+              ...(url ? { url } : {}),
+              ...(source ? { source } : {}),
+            }
+          : undefined;
       setDraft(prompt, metadata);
       requestFocus();
     },

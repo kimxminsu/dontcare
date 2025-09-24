@@ -19,11 +19,12 @@ export const useComposerStore = create<ComposerState>()(
       focusTick: 0,
       isNewsDraft: false,
       newsMetadata: null,
-      setDraft: (text, metadata) => set({ 
-        draft: text,
-        isNewsDraft: !!metadata,
-        newsMetadata: metadata || null
-      }),
+      setDraft: (text, metadata) =>
+        set({
+          draft: text,
+          isNewsDraft: !!metadata,
+          newsMetadata: metadata || null,
+        }),
       requestFocus: () => set((s) => ({ focusTick: s.focusTick + 1 })),
       clear: () => set({ draft: '', isNewsDraft: false, newsMetadata: null }),
     }),
