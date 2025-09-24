@@ -45,10 +45,10 @@ services:
     ports:
       - "9000:9000"
     volumes:
-      - ./ai/dontcare/sa.json:/sa.json:ro 
+      - ./ai/dontcare/sa.json:/secrets:ro 
     environment:
       - PYTHONUNBUFFERED=1
-      - GOOGLE_APPLICATION_CREDENTIALS=/sa.json
+      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/sa.json
 
   # adk:
   #   build: 
