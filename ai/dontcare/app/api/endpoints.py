@@ -6,8 +6,6 @@ from google.auth.transport.requests import Request as GoogleRequest
 from pathlib import Path
 from dotenv import load_dotenv
 from google.oauth2 import id_token
-from datetime import datetime
-import time
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -66,194 +64,119 @@ def _err(r: httpx.Response):
     return JSONResponse(status_code=r.status_code, content=content)
 
 
-# 1) 세션 생성 (표준 REST API 사용)
+# 1) 세션 생성
 @router.post("/sessions")
 async def create_session(body: dict) -> JSONResponse:
     """
     body: { "user_id": "u_123", "state": {...}, "displayName": "표시이름"(선택) }
     """
     user_id = body.get("user_id")
-    display_name = body.get("displayName")
-    state = body.get("state") or {}
+    displayName = body.get("displayName")
 
-    # 표준 REST API 호출
-    sessions_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions"
-    
-    # 표준 Session 객체 구성
-    session_data = {
-        "userId": user_id,
-        "sessionState": state
+    payload = {
+        "classMethod": "async_create_session",
+        "input": {
+            "user_id": user_id,
+            "state": body.get("state") or {},
+        },
     }
-    
-    # displayName이 제공되면 포함
-    if display_name:
-        session_data["displayName"] = display_name
+
+    # Google Cloud Vertex AI Agent Engine이 displayName을 지원하지 않으므로 제거
+    # displayName은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
+
 
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.post(sessions_url, headers=_headers(), json=session_data)
-
-    if r.status_code >= 400:
-        return _err(r)
-    
-    # 표준 REST API 응답 처리
-    data = r.json()
-    
-    # 프론트엔드 호환성을 위해 응답 구조 조정
-    if "name" in data:
-        # Session name에서 ID 추출
-        data["id"] = data["name"].split("/")[-1]
-        
-        # createTime/updateTime을 lastUpdateTime으로 매핑
-        if "updateTime" in data:
-            try:
-                dt = datetime.fromisoformat(data["updateTime"].replace("Z", "+00:00"))
-                data["lastUpdateTime"] = time.mktime(dt.timetuple())
-            except:
-                data["lastUpdateTime"] = 0
-    
-    # ADK 스타일 응답 구조로 래핑 (기존 프론트엔드 호환성)
-    return JSONResponse({"output": data})
+        r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
 
-# 2) 세션 목록 (표준 REST API 사용)
+    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
+
+
+# 2) 세션 목록
 @router.get("/sessions")
 async def list_sessions(user_id: str) -> JSONResponse:
-    # 표준 REST API 호출
-    sessions_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions"
-    
-    # 특정 사용자의 세션만 필터링
-    params = {"filter": f'userId="{user_id}"'}
-    
+    payload = {"classMethod": "async_list_sessions", "input": {"user_id": user_id}}
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.get(sessions_url, headers=_headers(), params=params)
+        r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
     if r.status_code >= 400:
         return _err(r)
 
-    # 표준 REST API 응답 (displayName 자동 포함)
-    data = r.json()
-    
-    # 프론트엔드 호환성을 위해 응답 구조 조정
-    if "sessions" in data:
-        # Session name에서 ID 추출 (프론트엔드에서 session.id 사용 중)
-        for session in data["sessions"]:
-            if "name" in session:
-                # projects/.../sessions/{session_id}에서 session_id 추출
-                session["id"] = session["name"].split("/")[-1]
-            
-            # createTime/updateTime을 lastUpdateTime으로 매핑 (호환성)
-            if "updateTime" in session:
-                # RFC 3339를 Unix timestamp로 변환 (기존 프론트엔드 호환성)
-                try:
-                    dt = datetime.fromisoformat(session["updateTime"].replace("Z", "+00:00"))
-                    session["lastUpdateTime"] = time.mktime(dt.timetuple())
-                except:
-                    session["lastUpdateTime"] = 0
-    
-    # ADK 스타일 응답 구조로 래핑 (기존 프론트엔드 호환성)
-    return JSONResponse({"output": data})
+    # 응답에서 displayName 필드명을 displayName으로 통일
+    response_data = r.json()
+    if "output" in response_data and "sessions" in response_data["output"]:
+        for session in response_data["output"]["sessions"]:
+            if "displayName" in session:
+                session["displayName"] = session.pop("displayName")
+
+    return JSONResponse(response_data)
 
 
-# 3) 세션 조회 (표준 REST API 사용)
+# 3) 세션 조회
 @router.get("/sessions/{session_id}")
 async def get_session(user_id: str, session_id: str) -> JSONResponse:
-    # 표준 REST API 호출
-    session_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
-    
+    payload = {
+        "classMethod": "async_get_session",
+        "input": {"user_id": user_id, "session_id": session_id},
+    }
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.get(session_url, headers=_headers())
+        r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
     if r.status_code >= 400:
         return _err(r)
 
-    # 표준 REST API 응답 처리 (displayName 자동 포함)
-    data = r.json()
-    
-    # 프론트엔드 호환성을 위해 응답 구조 조정
-    if "name" in data:
-        data["id"] = data["name"].split("/")[-1]
-        
-        if "updateTime" in data:
-            from datetime import datetime
-            import time
-            try:
-                dt = datetime.fromisoformat(data["updateTime"].replace("Z", "+00:00"))
-                data["lastUpdateTime"] = time.mktime(dt.timetuple())
-            except:
-                data["lastUpdateTime"] = 0
-    
-    # ADK 스타일 응답 구조로 래핑 (기존 프론트엔드 호환성)
-    return JSONResponse({"output": data})
+    # 응답에서 displayName 필드명을 displayName으로 통일
+    response_data = r.json()
+    if "output" in response_data and "displayName" in response_data["output"]:
+        response_data["output"]["displayName"] = response_data["output"].pop(
+            "displayName"
+        )
+
+    return JSONResponse(response_data)
 
 
-# 4) 세션 업데이트 (표준 REST API 사용)
+# 4) 세션 업데이트 (displayName 설정)
 @router.patch("/sessions/{session_id}")
 async def update_session(session_id: str, user_id: str, body: dict) -> JSONResponse:
     """
-    body: { "displayName": "표시이름", "sessionState": {...} }
+    body: { "displayName": "표시이름" }
     query params: user_id
     """
-    display_name = body.get("displayName")
-    session_state = body.get("sessionState")
+    displayName = body.get("displayName")
 
-    if not display_name and not session_state:
+    if not displayName:
         return JSONResponse(
-            status_code=400, content={"error": "displayName or sessionState is required"}
+            status_code=400, content={"error": "displayName is required"}
         )
 
-    # 표준 REST API 호출
-    session_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
+    # Google Cloud API를 직접 호출하여 displayName 업데이트
+    session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
 
-    # 업데이트할 필드들만 포함
+    # user_id를 포함한 업데이트 페이로드
     update_payload = {
-        "userId": user_id,  # 필수 필드
+        "displayName": displayName,
+        "userId": user_id,
     }
-    
-    if display_name:
-        update_payload["displayName"] = display_name
-    
-    if session_state:
-        update_payload["sessionState"] = session_state
+
+    # Google Cloud API PATCH 요청
+    patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
 
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.patch(session_url, headers=_headers(), json=update_payload)
+        r = await client.patch(patch_url, headers=_headers(), json=update_payload)
 
-    if r.status_code >= 400:
-        return _err(r)
-    
-    # 표준 REST API 응답 처리
-    data = r.json()
-    
-    # 프론트엔드 호환성을 위해 응답 구조 조정
-    if "name" in data:
-        data["id"] = data["name"].split("/")[-1]
-        
-        if "updateTime" in data:
-            from datetime import datetime
-            import time
-            try:
-                dt = datetime.fromisoformat(data["updateTime"].replace("Z", "+00:00"))
-                data["lastUpdateTime"] = time.mktime(dt.timetuple())
-            except:
-                data["lastUpdateTime"] = 0
-    
-    return JSONResponse(data)
+    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
 
-# 5) 세션 삭제 (표준 REST API 사용)
+# 5) 세션 삭제
 @router.delete("/sessions/{session_id}")
 async def delete_session(user_id: str, session_id: str) -> JSONResponse:
-    # 표준 REST API 호출
-    session_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
-    
+    payload = {
+        "classMethod": "async_delete_session",
+        "input": {"user_id": user_id, "session_id": session_id},
+    }
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.delete(session_url, headers=_headers())
-    
-    if r.status_code >= 400:
-        return _err(r)
-        
-    # 삭제 성공 응답 (일반적으로 빈 객체)
-    return JSONResponse(r.json() if r.text else {})
+        r = await client.post(QUERY_URL, headers=_headers(), json=payload)
+    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
 
 # 5) 스트리밍
