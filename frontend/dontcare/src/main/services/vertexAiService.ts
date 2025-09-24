@@ -53,15 +53,28 @@ class VertexAIService {
     }
   }
 
-  async createSession(displayName?: string): Promise<Session> {
+  async createSession(displayName?: string, message?: string): Promise<Session> {
     const userId = this.getUserId();
+
+    // message에서 display name 추출하는 로직
+    let extractedDisplayName = displayName;
+    if (!displayName && message) {
+      // message의 첫 64자를 사용하거나, 첫 번째 문장을 사용
+      const firstSentence = message.split(/[.!?]/)[0];
+      const extracted = firstSentence && firstSentence.length > 0 ? firstSentence : message;
+      extractedDisplayName =
+        extracted && extracted.length > 64 ? extracted.substring(0, 64) : extracted;
+    }
 
     const url = `${this.API_BASE}/sessions`;
     const body = {
       user_id: userId,
       state: {},
-      ...(displayName && {
-        display_name: displayName.length > 64 ? displayName.substring(0, 64) : displayName,
+      ...(extractedDisplayName && {
+        display_name:
+          extractedDisplayName.length > 64
+            ? extractedDisplayName.substring(0, 64)
+            : extractedDisplayName,
       }),
     };
 
