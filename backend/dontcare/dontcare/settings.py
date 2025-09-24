@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     "accounts",
     "portfolio",
     "crawlings",
+    "stocks",
     # REST 프레임워크 및 JWT
     "rest_framework",
     "rest_framework.authtoken",

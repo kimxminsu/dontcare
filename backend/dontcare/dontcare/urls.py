@@ -27,6 +27,7 @@ urlpatterns = [
     path("auth/", include("accounts.urls")),
     path("portfolio/", include("portfolio.urls")),
     path("crawlings/", include("crawlings.urls")),
+    path("stocks/", include("stocks.urls")),
 ]
 
 # 개발 환경에서 미디어 파일 서빙
