@@ -1,7 +1,9 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useMainStore } from '@/main/stores/mainStore';
-import { vertexAIService } from '@/main/services/vertexAiService';
+import { useSessionsInfiniteQuery } from '@/main/hooks/useSessionsInfiniteQuery';
 import type { Session } from '@/main/types/main.types';
+import { DeleteSessionModal } from '@/main/components/ui/DeleteSessionModal';
+import { useSessionActions } from '@/main/hooks/useSessionActions';
 
 // Helper function to group sessions by time period
 function groupSessionsByTime(sessions: Session[]): Array<{ title: string; items: Session[] }> {
@@ -41,29 +43,57 @@ function groupSessionsByTime(sessions: Session[]): Array<{ title: string; items:
 }
 
 export function ChatHistory() {
-  const { sessions, activeSession, setSessions, loadSessionMessages, isLoading } = useMainStore();
+  const { activeSession } = useMainStore();
 
-  // Load sessions on component mount
+  // 무한 스크롤 훅 사용
+  const {
+    sessions,
+    isLoading: isLoadingSessions,
+    isFetchingNextPage,
+    hasNextPage,
+    fetchNextPage,
+    handleSessionDeleted,
+  } = useSessionsInfiniteQuery({ pageSize: 20 });
+
+  // 세션 액션 훅 사용
+  const { handleSessionClick, handleDeleteSession, isDeleting } = useSessionActions();
+
+  // Intersection Observer를 위한 ref
+  const loadMoreRef = useRef<HTMLDivElement>(null);
+
+  // Intersection Observer 설정
   useEffect(() => {
-    const loadSessions = async () => {
-      try {
-        const sessionList = await vertexAIService.listSessions();
-        setSessions(sessionList);
-      } catch (error) {
-        console.error('Failed to load sessions:', error);
-      }
+    const currentRef = loadMoreRef.current;
+    if (!currentRef) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) {
+          fetchNextPage();
+        }
+      },
+      {
+        root: null,
+        rootMargin: '100px', // 100px 전에 미리 로드 시작
+        threshold: 0.1,
+      },
+    );
+
+    observer.observe(currentRef);
+
+    return () => {
+      observer.unobserve(currentRef);
     };
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
-    loadSessions();
-  }, [setSessions]);
-
-  const handleSessionClick = async (sessionId: string) => {
-    if (isLoading) return;
-
+  // Custom hook에서 handleDeleteSession을 래핑하여 handleSessionDeleted도 호출
+  const wrappedHandleDeleteSession = async (sessionId: string) => {
     try {
-      await loadSessionMessages(sessionId);
+      await handleDeleteSession(sessionId);
+      // 캐시 업데이트 (세션 목록 새로고침)
+      handleSessionDeleted();
     } catch (error) {
-      console.error('Failed to load session:', error);
+      throw error; // Re-throw to let the modal handle the error state
     }
   };
 
@@ -71,8 +101,8 @@ export function ChatHistory() {
 
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 md:px-4 md:py-4">
-      {isLoading && (
-        <div className="mb-4 px-2 text-xs text-text-muted md:text-sm">Loading sessions...</div>
+      {isLoadingSessions && sessions.length === 0 && (
+        <div className="mb-4 px-2 text-xs text-text-muted md:text-sm">세션을 불러오는 중...</div>
       )}
 
       {sessionGroups.map((group, index) => (
@@ -83,24 +113,74 @@ export function ChatHistory() {
           {group.items.map((session) => (
             <div
               key={session.id}
-              onClick={() => handleSessionClick(session.id)}
-              className={`mb-0.5 cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap rounded-md px-2.5 py-2 text-xs transition-all duration-200 md:px-3 md:py-2.5 md:text-sm ${
+              onClick={(e) => {
+                // Don't handle session click if clicking on delete button or its children
+                if ((e.target as HTMLElement).closest('button[aria-label="Delete session"]')) {
+                  return;
+                }
+                handleSessionClick(session.id);
+              }}
+              className={`group relative mb-0.5 cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap rounded-md px-2.5 py-2 text-xs transition-all duration-200 md:px-3 md:py-2.5 md:text-sm ${
                 activeSession?.id === session.id
                   ? 'bg-bg-tertiary text-text-primary'
                   : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
-              }`}
+              } ${isDeleting(session.id) ? 'pointer-events-none opacity-50' : ''}`}
             >
-              {session.displayName && session.displayName.trim() !== ''
-                ? session.displayName.length > 15
-                  ? `${session.displayName.slice(0, 15)}...`
-                  : session.displayName
-                : `Session ${session.id.slice(0, 15)}...`}
+              <span className="block truncate">
+                {session.displayName && session.displayName.trim() !== ''
+                  ? session.displayName.length > 15
+                    ? `${session.displayName.slice(0, 15)}...`
+                    : session.displayName
+                  : `Session ${session.id.slice(0, 15)}...`}
+              </span>
+
+              {/* 삭제 버튼 */}
+              <DeleteSessionModal
+                onConfirm={() => wrappedHandleDeleteSession(session.id)}
+                sessionName={
+                  session.displayName && session.displayName.trim() !== ''
+                    ? session.displayName
+                    : `Session ${session.id.slice(0, 15)}...`
+                }
+                trigger={(openModal) => (
+                  <button
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      openModal();
+                    }}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 opacity-0 transition-opacity group-hover:opacity-100"
+                    aria-label="Delete session"
+                  >
+                    <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                        strokeWidth={2}
+                        d="M6 18L18 6M6 6l12 12"
+                      />
+                    </svg>
+                  </button>
+                )}
+              />
             </div>
           ))}
         </div>
       ))}
 
-      {sessions.length === 0 && !isLoading && (
+      {/* 무한 스크롤 로더 */}
+      <div ref={loadMoreRef} className="py-4">
+        {isFetchingNextPage && (
+          <div className="text-center text-xs text-text-muted md:text-sm">더 불러오는 중...</div>
+        )}
+        {!hasNextPage && sessions.length > 0 && (
+          <div className="text-center text-xs text-text-muted md:text-sm">
+            모든 세션을 불러왔습니다
+          </div>
+        )}
+      </div>
+
+      {sessions.length === 0 && !isLoadingSessions && (
         <div className="px-2 text-xs text-text-muted md:text-sm">아직 채팅 기록이 없습니다.</div>
       )}
     </div>

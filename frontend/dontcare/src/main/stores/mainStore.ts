@@ -255,9 +255,43 @@ export const useMainStore = create<MainStore>((set) => ({
         isFirstMessage: messages.length === 0,
         isLoading: false,
       });
-    } catch (error) {
-      console.error('Failed to load session messages:', error);
-      set({ isLoading: false });
+    } catch (error: unknown) {
+      // 세션이 삭제되었거나 존재하지 않는 경우 (404, 400 에러) 웰컴 화면으로 이동
+      const errorMessage =
+        error &&
+        typeof error === 'object' &&
+        'message' in error &&
+        typeof error.message === 'string'
+          ? error.message
+          : '';
+      const errorStatus =
+        error && typeof error === 'object' && 'status' in error && typeof error.status === 'number'
+          ? error.status
+          : 0;
+      const isSessionNotFound =
+        errorMessage.includes('Get session failed: 404') ||
+        errorMessage.includes('Get session failed: 400') ||
+        errorMessage.includes('Get session failed: 410') ||
+        errorStatus === 404 ||
+        errorStatus === 400 ||
+        errorStatus === 410;
+
+      if (isSessionNotFound) {
+        // 세션이 삭제되었거나 존재하지 않는 경우 조용히 웰컴 화면으로 이동
+        set({
+          messages: [],
+          isFirstMessage: true,
+          activeSession: null,
+          activeAgent: null,
+          isTyping: false,
+          streamingMessageId: null,
+          isLoading: false,
+        });
+      } else {
+        // 예상하지 못한 에러만 로그에 기록
+        console.error('Failed to load session messages:', error);
+        set({ isLoading: false });
+      }
     }
   },
 }));

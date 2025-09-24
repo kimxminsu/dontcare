@@ -87,9 +87,24 @@ class VertexAIService {
     };
   }
 
-  async listSessions(): Promise<Session[]> {
+  async listSessions(
+    pageToken?: string,
+    pageSize: number = 20,
+  ): Promise<{
+    sessions: Session[];
+    nextPageToken: string | null;
+  }> {
     const userId = this.getUserId();
-    const url = `${this.API_BASE}/sessions?user_id=${encodeURIComponent(userId)}`;
+    const params = new URLSearchParams({
+      user_id: userId,
+      page_size: pageSize.toString(),
+    });
+
+    if (pageToken) {
+      params.append('page_token', pageToken);
+    }
+
+    const url = `${this.API_BASE}/sessions?${params.toString()}`;
 
     const response = await fetch(url, { method: 'GET' });
 
@@ -98,9 +113,10 @@ class VertexAIService {
     }
 
     const data = await response.json();
-    const sessions = data.output?.sessions || [];
+    const sessionsData = data.output?.sessions || [];
+    const nextPageToken = data.output?.nextPageToken || null;
 
-    return sessions.map((session: Record<string, unknown>) => ({
+    const sessions = sessionsData.map((session: Record<string, unknown>) => ({
       id: session.id as string,
       displayName: (session.displayName as string) || `Session ${session.id}`,
       state: (session.state as Record<string, unknown>) || {},
@@ -112,6 +128,8 @@ class VertexAIService {
       updatedAt: session.updatedAt ? new Date(session.updatedAt as string) : new Date(),
       isActive: (session.isActive as boolean) || true,
     }));
+
+    return { sessions, nextPageToken };
   }
 
   async getSession(sessionId: string): Promise<Session> {

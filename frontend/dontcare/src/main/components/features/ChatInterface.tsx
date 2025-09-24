@@ -1,12 +1,14 @@
 import { vertexAIService } from '@/main/services/vertexAiService';
 import { useMainStore } from '@/main/stores/mainStore';
 import { useComposerStore } from '@/main/stores/useComposerStore';
-import type { ChatMessage } from '@/main/types/main.types';
+import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const queryClient = useQueryClient();
   const { draft, focusTick, clear } = useComposerStore();
   const {
     agents,
@@ -98,10 +100,14 @@ export function ChatInterface() {
           await vertexAIService.updateSession(sessionToUse.id, displayName);
 
           // 4. 세션 리스트 조회로 최신 정보 가져오기
-          const updatedSessions = await vertexAIService.listSessions();
+          const updatedSessionsResponse = await vertexAIService.listSessions();
+          const updatedSessions = updatedSessionsResponse.sessions;
           setSessions(updatedSessions);
 
-          // 5. 업데이트된 세션 정보로 activeSession 설정
+          // 5. TanStack Query 캐시 무효화하여 ChatHistory 세션 목록 새로고침
+          queryClient.invalidateQueries({ queryKey: ['sessions'] });
+
+          // 6. 업데이트된 세션 정보로 activeSession 설정
           if (!sessionToUse) {
             console.error('Session creation failed: sessionToUse is null');
             setActiveAgent(null);
@@ -109,7 +115,7 @@ export function ChatInterface() {
           }
 
           const sessionId = sessionToUse.id;
-          const updatedSession = updatedSessions.find((s) => s.id === sessionId);
+          const updatedSession = updatedSessions.find((s: Session) => s.id === sessionId);
           if (updatedSession) {
             sessionToUse = updatedSession;
             setActiveSession(updatedSession);
@@ -202,6 +208,7 @@ export function ChatInterface() {
     addSession,
     setSessions,
     clear,
+    queryClient,
   ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
