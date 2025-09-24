@@ -9,7 +9,7 @@
  * @returns True if the name contains Korean characters
  */
 function isKoreanName(name: string): boolean {
-  // Check for Korean characters (Hangul Syllables: U+AC00 ~ U+D7AF)
+  // 한국어 문자 확인 (한글 음절: U+AC00 ~ U+D7AF)
   return /[\uAC00-\uD7AF]/.test(name);
 }
 
@@ -20,14 +20,14 @@ function isKoreanName(name: string): boolean {
  * @returns The initials or default avatar
  *
  * @example
- * generateInitials('John Doe') // returns 'JD'
- * generateInitials('Maria') // returns 'MA'
- * generateInitials('') // returns 'U'
- * generateInitials('김철수') // returns '김'
+ * generateInitials('John Doe') // 'JD' 반환
+ * generateInitials('Maria') // 'MA' 반환
+ * generateInitials('') // 'U' 반환
+ * generateInitials('김철수') // '김' 반환
  */
 export function generateInitials(name: string): string {
   if (!name || typeof name !== 'string') {
-    return 'U'; // Default for "User"
+    return 'U'; // "User"의 기본값
   }
 
   const trimmedName = name.trim();
@@ -36,13 +36,13 @@ export function generateInitials(name: string): string {
     return 'U';
   }
 
-  // For Korean names, return only the first character
+  // 한국어 이름의 경우, 첫 번째 글자만 반환
   if (isKoreanName(trimmedName)) {
     return trimmedName.charAt(0);
   }
 
-  // For non-Korean names, use the existing logic
-  // Split by spaces and filter out empty strings
+  // 한국어가 아닌 이름의 경우, 기존 로직 사용
+  // 공백으로 분리하고 빈 문자열 필터링
   const nameParts = trimmedName.split(/\s+/).filter((part) => part.length > 0);
 
   if (nameParts.length === 0) {
@@ -50,7 +50,7 @@ export function generateInitials(name: string): string {
   }
 
   if (nameParts.length === 1) {
-    // Single name: take first 2 characters
+    // 단일 이름: 첫 2글자 사용
     const singleName = nameParts[0];
     if (!singleName) return 'U';
 
@@ -59,7 +59,7 @@ export function generateInitials(name: string): string {
       : singleName.toUpperCase().padEnd(1, 'U');
   }
 
-  // Multiple names: take first character of first two names
+  // 여러 이름: 첫 번째와 두 번째 이름의 첫 글자 사용
   const firstName = nameParts[0];
   const secondName = nameParts[1];
 

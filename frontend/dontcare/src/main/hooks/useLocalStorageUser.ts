@@ -23,9 +23,9 @@ export function useLocalStorageUser(): User | null {
           return;
         }
 
-        // Transform SafeUserInfo to Main User format
+        // SafeUserInfo를 Main User 형식으로 변환
         const transformedUser: User = {
-          id: safeUserInfo.email, // Use email as ID since pk is not available in SafeUserInfo
+          id: safeUserInfo.email, // SafeUserInfo에서는 pk를 사용할 수 없으므로 email을 ID로 사용
           name: safeUserInfo.name,
           email: safeUserInfo.email,
           avatar: createDefaultAvatar(safeUserInfo.name),
@@ -38,10 +38,10 @@ export function useLocalStorageUser(): User | null {
       }
     };
 
-    // Load user immediately
+    // 사용자 정보를 즉시 로드
     loadUser();
 
-    // Listen for localStorage changes (e.g., from other tabs)
+    // localStorage 변경 감지 (예: 다른 탭에서의 변경)
     const handleStorageChange = (event: StorageEvent) => {
       if (event.key === 'userInfo') {
         loadUser();

@@ -23,9 +23,9 @@ export interface ApiStockItem {
 
 // src/main/types/main.types.ts
 export interface NewsItem {
-  id: string; // 고유식별자(없으면 생성)
-  headline: string; // title
-  source: string; // publisher
+  id: string; // 고유 식별자(없으면 생성)
+  headline: string; // 제목
+  source: string; // 출처
   time: string; // "x minutes ago" 같은 상대 시각 문자열
   url?: string; // 뉴스 원문 링크
   imageUrl?: string | null; // 썸네일
@@ -53,7 +53,7 @@ export interface ChatMessage {
 }
 
 export interface Session {
-  name: string; // Google Cloud resource name: projects/.../sessions/{sessionId}
+  name: string; // Google Cloud 리소스 이름: projects/.../sessions/{sessionId}
   displayName: string;
   state: Record<string, unknown>;
   events?: Event[];

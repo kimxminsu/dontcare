@@ -28,7 +28,7 @@ export function ChatInterface() {
   useEffect(() => {
     if (draft && draft !== inputValue) {
       setInputValue(draft);
-      // Auto-resize textarea
+      // 텍스트에어리어 자동 크기 조정
       if (textareaRef.current) {
         textareaRef.current.style.height = 'auto';
         textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + 'px';
@@ -53,7 +53,7 @@ export function ChatInterface() {
         }
       }
 
-      return 'finance'; // Default agent
+      return 'finance'; // 기본 에이전트
     },
     [agents],
   );
@@ -66,14 +66,14 @@ export function ChatInterface() {
     clear(); // ComposerStore의 draft 상태도 초기화
 
     try {
-      // Hide welcome screen on first message
+      // 첫 번째 메시지에서 웰컴 화면 숨기기
       setIsFirstMessage(false);
 
-      // Determine and set active agent
+      // 활성 에이전트 결정 및 설정
       const agentId = determineAgent(messageText);
       setActiveAgent(agentId);
 
-      // Add user message
+      // 사용자 메시지 추가
       const userMessage: ChatMessage = {
         id: Date.now().toString(),
         content: messageText,
@@ -84,7 +84,7 @@ export function ChatInterface() {
 
       let sessionToUse = activeSession;
 
-      // Create session if this is the first message
+      // 첫 번째 메시지인 경우 세션 생성
       if (!sessionToUse) {
         try {
           // 1. 세션 생성 (displayName 없이)
@@ -130,10 +130,10 @@ export function ChatInterface() {
         }
       }
 
-      // Start streaming response
+      // 스트리밍 응답 시작
       setIsTyping(true);
 
-      // Create AI message placeholder for streaming
+      // 스트리밍을 위한 AI 메시지 자리표시자 생성
       const aiMessageId = (Date.now() + 1).toString();
       const aiMessage: ChatMessage = {
         id: aiMessageId,
@@ -145,7 +145,7 @@ export function ChatInterface() {
       };
       addMessage(aiMessage);
 
-      // Stream the response
+      // 응답 스트리밍
       if (!sessionToUse) {
         console.error('Session is null, cannot stream message');
         setIsTyping(false);
@@ -156,29 +156,29 @@ export function ChatInterface() {
       await vertexAIService.streamMessage(
         extractSessionId(sessionToUse.name),
         messageText,
-        // onToken: append text to streaming message
+        // onToken: 스트리밍 메시지에 텍스트 추가
         (content: string) => {
           updateStreamingMessage(aiMessageId, content);
         },
-        // onToolCall: handle tool calls (can log or display)
+        // onToolCall: 도구 호출 처리 (로깅 또는 표시 가능)
         (name: string, args: Record<string, unknown>) => {
           console.log('Tool call:', name, args);
         },
-        // onToolResult: handle tool results (can log or display)
+        // onToolResult: 도구 결과 처리 (로깅 또는 표시 가능)
         (name: string, response: Record<string, unknown>) => {
           console.log('Tool result:', name, response);
         },
-        // onComplete: finish streaming
+        // onComplete: 스트리밍 완료
         () => {
           setIsTyping(false);
           setActiveAgent(null);
         },
-        // onError: handle errors
+        // onError: 에러 처리
         (error: Error) => {
           console.error('Streaming error:', error);
           setIsTyping(false);
           setActiveAgent(null);
-          // Add error message
+          // 에러 메시지 추가
           const errorMessage: ChatMessage = {
             id: (Date.now() + 2).toString(),
             content:
@@ -221,7 +221,7 @@ export function ChatInterface() {
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     setInputValue(e.target.value);
 
-    // Auto-resize textarea
+    // 텍스트에어리어 자동 크기 조정
     e.target.style.height = 'auto';
     e.target.style.height = Math.min(e.target.scrollHeight, 200) + 'px';
   };

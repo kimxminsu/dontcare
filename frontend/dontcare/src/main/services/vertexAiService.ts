@@ -2,13 +2,13 @@ interface UserInfo {
   email: string;
 }
 
-// Helper function to extract session ID from Google Cloud resource name
+// Google Cloud 리소스 이름에서 세션 ID를 추출하는 헬퍼 함수
 export function extractSessionId(sessionName: string): string {
   return sessionName.split('/').pop() || '';
 }
 
 interface Session {
-  name: string; // Google Cloud resource name: projects/.../sessions/{sessionId}
+  name: string; // Google Cloud 리소스 이름: projects/.../sessions/{sessionId}
   displayName: string;
   state: Record<string, unknown>;
   events?: Event[];
@@ -208,7 +208,7 @@ class VertexAIService {
 
         buffer += decoder.decode(value, { stream: true });
 
-        // Process SSE events (separated by \n\n)
+        // SSE 이벤트 처리 (\n\n로 구분됨)
         let idx;
         while ((idx = buffer.indexOf('\n\n')) !== -1) {
           const rawEvent = buffer.slice(0, idx);
@@ -228,7 +228,7 @@ class VertexAIService {
             const parts = eventObj?.content?.parts;
             if (Array.isArray(parts)) {
               for (const part of parts) {
-                // Handle tool calls
+                // 도구 호출 처리
                 const fc = part.functionCall || part.function_call;
                 if (fc && typeof fc.name === 'string') {
                   let argsObj = fc.args;
@@ -242,7 +242,7 @@ class VertexAIService {
                   onToolCall(fc.name, argsObj || {});
                 }
 
-                // Handle tool results
+                // 도구 결과 처리
                 const fr = part.functionResponse || part.function_response;
                 if (fr && typeof fr.name === 'string') {
                   let respObj = fr.response;
@@ -256,7 +256,7 @@ class VertexAIService {
                   onToolResult(fr.name, respObj || {});
                 }
 
-                // Handle text content
+                // 텍스트 콘텐츠 처리
                 if (typeof part.text === 'string') {
                   onToken(part.text);
                 }

@@ -6,7 +6,7 @@ import { DeleteSessionModal } from '@/main/components/ui/DeleteSessionModal';
 import { useSessionActions } from '@/main/hooks/useSessionActions';
 import { extractSessionId } from '@/main/services/vertexAiService';
 
-// Helper function to group sessions by time period
+// 시간대별로 세션을 그룹화하는 헬퍼 함수
 function groupSessionsByTime(sessions: Session[]): Array<{ title: string; items: Session[] }> {
   const now = new Date();
   const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
@@ -94,7 +94,7 @@ export function ChatHistory() {
       // 캐시 업데이트 (세션 목록 새로고침)
       handleSessionDeleted();
     } catch (error) {
-      throw error; // Re-throw to let the modal handle the error state
+      throw error; // 모달이 에러 상태를 처리하도록 재전파
     }
   };
 
@@ -115,7 +115,7 @@ export function ChatHistory() {
             <div
               key={session.name}
               onClick={(e) => {
-                // Don't handle session click if clicking on delete button or its children
+                // 삭제 버튼 또는 그 자식 요소를 클릭하는 경우 세션 클릭 처리하지 않음
                 if ((e.target as HTMLElement).closest('button[aria-label="Delete session"]')) {
                   return;
                 }

@@ -8,12 +8,12 @@ export function useSessionActions() {
 
   const handleSessionClick = useCallback(
     async (sessionId: string) => {
-      // Block if session is being deleted
+      // 세션이 삭제 중이면 차단
       if (deletingSessionId === sessionId) {
         return;
       }
 
-      // Block if already loading
+      // 이미 로딩 중이면 차단
       const { isLoading } = useMainStore.getState();
       if (isLoading) return;
 
@@ -28,7 +28,7 @@ export function useSessionActions() {
 
   const handleDeleteSession = useCallback(
     async (sessionId: string) => {
-      // Prevent multiple simultaneous deletions
+      // 동시 삭제 방지
       if (deletingSessionId) {
         return;
       }
@@ -36,23 +36,23 @@ export function useSessionActions() {
       setDeletingSessionId(sessionId);
 
       try {
-        // Check if deleting active session
+        // 활성 세션 삭제 여부 확인
         const isActiveSession =
           activeSession?.name && activeSession.name.split('/').pop() === sessionId;
 
-        // Delete session from backend
+        // 백엔드에서 세션 삭제
         await vertexAIService.deleteSession(sessionId);
 
-        // Navigate to WelcomeScreen if active session deleted
+        // 활성 세션이 삭제되면 웰컴 화면으로 이동
         if (isActiveSession) {
           startNewChat();
         }
 
-        // Refresh session list (handled by useSessionsInfiniteQuery)
-        // Note: This will be handled by the component that uses this hook
+        // 세션 목록 새로고침 (useSessionsInfiniteQuery로 처리)
+        // 참고: 이는 이 훅을 사용하는 컴포넌트에서 처리됨
       } catch (error) {
         console.error('Failed to delete session:', error);
-        throw error; // Re-throw to let modal handle error state
+        throw error; // 모달이 에러 상태를 처리하도록 재전파
       } finally {
         setDeletingSessionId(null);
       }

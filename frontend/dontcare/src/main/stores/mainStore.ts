@@ -95,7 +95,7 @@ const defaultAgents: Agent[] = [
   },
 ];
 
-// default 없애고 localStorage에서 불러오도록 변경 필요
+// 기본값을 제거하고 localStorage에서 불러오도록 변경 필요
 const defaultUser: User = {
   id: '1',
   name: 'John Kim',
@@ -187,12 +187,12 @@ export const useMainStore = create<MainStore>((set) => ({
 
       const messages: ChatMessage[] = [];
 
-      // Convert events to messages
+      // 이벤트를 메시지로 변환
       for (const event of events) {
         const parts = event?.content?.parts || [];
         let textContent = '';
 
-        // Extract text from parts
+        // 파트에서 텍스트 추출
         for (const part of parts) {
           if (typeof part.text === 'string') {
             textContent += part.text;
