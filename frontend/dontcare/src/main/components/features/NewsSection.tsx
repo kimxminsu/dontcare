@@ -1,6 +1,5 @@
 // src/main/components/NewsSection.tsx
 import { useCallback } from 'react';
-import type { NewsItem } from '@/main/types/main.types';
 import { useNews } from '@/main/hooks/useNews';
 
 export function NewsSection() {
@@ -14,62 +13,6 @@ export function NewsSection() {
     input.style.height = 'auto';
     input.style.height = Math.min(input.scrollHeight, 200) + 'px';
   }, []);
-
-  const getImpactIcon = (impact: NewsItem['impact']) => {
-    if (impact === 'bullish') {
-      return (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
-        </svg>
-      );
-    } else if (impact === 'bearish') {
-      return (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
-        </svg>
-      );
-    } else {
-      return (
-        <svg
-          width="12"
-          height="12"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-        >
-          <line x1="5" y1="12" x2="19" y2="12"></line>
-        </svg>
-      );
-    }
-  };
-
-  const getImpactText = (impact: NewsItem['impact']) => {
-    switch (impact) {
-      case 'bullish':
-        return 'Bullish for Equities';
-      case 'bearish':
-        return 'Bearish Signal';
-      case 'neutral':
-        return 'Neutral Impact';
-      default:
-        return 'Market Impact';
-    }
-  };
 
   return (
     <div className="mt-8 w-full max-w-3xl animate-fade-in-up">
@@ -125,20 +68,7 @@ export function NewsSection() {
               </div>
             ) : null}
 
-            <div className="flex items-center justify-between">
-              <span
-                className={`inline-flex items-center gap-1 rounded px-2 py-1 text-xs ${
-                  item.impact === 'bullish'
-                    ? 'bg-success/10 text-success'
-                    : item.impact === 'bearish'
-                      ? 'bg-error/10 text-error'
-                      : 'bg-bg-chat text-text-muted'
-                }`}
-              >
-                {getImpactIcon(item.impact)}
-                {getImpactText(item.impact)}
-              </span>
-
+            <div className="flex items-center justify-end">
               {item.url ? (
                 <a
                   href={item.url.startsWith('http') ? item.url : `https://${item.url}`}
