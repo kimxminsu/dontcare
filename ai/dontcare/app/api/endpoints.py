@@ -21,9 +21,9 @@ LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION")
 AGENT_ENGINE_ID = os.getenv("AGENT_ENGINE_ID")
 
 BASE_V1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
-# BASE_V1BETA1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
+BASE_V1BETA1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
 QUERY_URL = f"{BASE_V1}:query"
-STREAM_QUERY_URL = f"{BASE_V1}:streamQuery"
+STREAM_QUERY_URL = f"{BASE_V1BETA1}:streamQuery"
 
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 
@@ -275,7 +275,7 @@ async def ai_stream(request: Request):
     if "session_id" in body and body["session_id"]:
         input_payload["session_id"] = body["session_id"]
 
-    payload = {"classMethod": "async_stream_query", "input": input_payload}
+    payload = {"input": input_payload}
 
     async def sse_gen():
         async with httpx.AsyncClient(timeout=None) as client:
