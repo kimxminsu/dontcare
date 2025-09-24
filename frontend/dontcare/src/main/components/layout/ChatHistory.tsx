@@ -91,10 +91,10 @@ export function ChatHistory() {
               }`}
             >
               {session.displayName && session.displayName.trim() !== ''
-                ? session.displayName.length > 8
-                  ? `${session.displayName.slice(0, 8)}...`
+                ? session.displayName.length > 15
+                  ? `${session.displayName.slice(0, 15)}...`
                   : session.displayName
-                : `Session ${session.id.slice(0, 8)}...`}
+                : `Session ${session.id.slice(0, 15)}...`}
             </div>
           ))}
         </div>
