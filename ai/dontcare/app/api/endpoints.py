@@ -75,9 +75,8 @@ async def create_session(body: dict) -> JSONResponse:
         },
     }
     
-    # display_name이 있을 때만 포함
-    if display_name:
-        payload["input"]["display_name"] = display_name
+    # Google Cloud Vertex AI Agent Engine이 display_name을 지원하지 않으므로 제거
+    # display_name은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
 
     print(">>> create_session payload =", json.dumps(payload, ensure_ascii=False))
 
@@ -136,7 +135,43 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
     
     return JSONResponse(response_data)
 
-# 4) 세션 삭제
+# 4) 세션 업데이트 (displayName 설정)
+@router.patch("/sessions/{session_id}")
+async def update_session(session_id: str, body: dict) -> JSONResponse:
+    """
+    body: { "display_name": "표시이름" }
+    """
+    display_name = body.get("display_name")
+    
+    if not display_name:
+        return JSONResponse(
+            status_code=400, 
+            content={"error": "display_name is required"}
+        )
+    
+    # Google Cloud API를 직접 호출하여 displayName 업데이트
+    session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
+    
+    update_payload = {
+        "displayName": display_name
+    }
+    
+    # Google Cloud API PATCH 요청
+    patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
+    
+    async with httpx.AsyncClient(timeout=30) as client:
+        r = await client.patch(
+            patch_url, 
+            headers=_headers(), 
+            json=update_payload
+        )
+    
+    print(">>> patch session status =", r.status_code)
+    print(">>> patch session body   =", r.text[:2000])
+    
+    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
+
+# 5) 세션 삭제
 @router.delete("/sessions/{session_id}")
 async def delete_session(user_id: str, session_id: str) -> JSONResponse:
     payload = {
