@@ -37,7 +37,8 @@ export function useSessionActions() {
 
       try {
         // Check if deleting active session
-        const isActiveSession = activeSession?.id === sessionId;
+        const isActiveSession =
+          activeSession?.name && activeSession.name.split('/').pop() === sessionId;
 
         // Delete session from backend
         await vertexAIService.deleteSession(sessionId);

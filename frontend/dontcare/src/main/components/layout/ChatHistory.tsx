@@ -113,7 +113,7 @@ export function ChatHistory() {
           </div>
           {group.items.map((session) => (
             <div
-              key={session.id}
+              key={session.name}
               onClick={(e) => {
                 // Don't handle session click if clicking on delete button or its children
                 if ((e.target as HTMLElement).closest('button[aria-label="Delete session"]')) {

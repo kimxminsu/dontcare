@@ -8,7 +8,7 @@ export function extractSessionId(sessionName: string): string {
 }
 
 interface Session {
-  id: string;
+  name: string; // Google Cloud resource name: projects/.../sessions/{sessionId}
   displayName: string;
   state: Record<string, unknown>;
   events?: Event[];
@@ -79,15 +79,17 @@ class VertexAIService {
 
     const data = await response.json();
     return {
-      id: data.output.id,
-      displayName: data.output.displayName || `Session ${data.output.id}`,
-      state: data.output.state || {},
+      name: data.output.name,
+      displayName:
+        data.output.displayName ||
+        `Session ${data.output.name ? data.output.name.split('/').pop()?.slice(0, 8) : 'unknown'}`,
+      state: data.output.sessionState || {},
       events: data.output.events || [],
       userId: data.output.userId,
       appName: data.output.appName,
       lastUpdateTime: data.output.lastUpdateTime,
-      createdAt: data.output.createdAt ? new Date(data.output.createdAt) : new Date(),
-      updatedAt: data.output.updatedAt ? new Date(data.output.updatedAt) : new Date(),
+      createdAt: data.output.createTime ? new Date(data.output.createTime) : new Date(),
+      updatedAt: data.output.updateTime ? new Date(data.output.updateTime) : new Date(),
       isActive: data.output.isActive || true,
     };
   }
@@ -123,7 +125,9 @@ class VertexAIService {
 
     const sessions = sessionsData.map((session: Record<string, unknown>) => ({
       name: session.name as string,
-      displayName: (session.displayName as string) || `Session ${session.name ? (session.name as string).split('/').pop()?.slice(0, 8) : 'unknown'}`,
+      displayName:
+        (session.displayName as string) ||
+        `Session ${session.name ? (session.name as string).split('/').pop()?.slice(0, 8) : 'unknown'}`,
       state: (session.sessionState as Record<string, unknown>) || {},
       events: (session.events as Event[]) || [],
       userId: session.userId as string,
@@ -151,15 +155,17 @@ class VertexAIService {
     const sessionData = data.output;
 
     return {
-      id: sessionData.id,
-      displayName: sessionData.displayName || `Session ${sessionData.id}`,
-      state: sessionData.state || {},
+      name: sessionData.name,
+      displayName:
+        sessionData.displayName ||
+        `Session ${sessionData.name ? sessionData.name.split('/').pop()?.slice(0, 8) : 'unknown'}`,
+      state: sessionData.sessionState || {},
       events: sessionData.events || [],
       userId: sessionData.userId,
       appName: sessionData.appName,
       lastUpdateTime: sessionData.lastUpdateTime,
-      createdAt: sessionData.createdAt ? new Date(sessionData.createdAt) : new Date(),
-      updatedAt: sessionData.updatedAt ? new Date(sessionData.updatedAt) : new Date(),
+      createdAt: sessionData.createTime ? new Date(sessionData.createTime) : new Date(),
+      updatedAt: sessionData.updateTime ? new Date(sessionData.updateTime) : new Date(),
       isActive: sessionData.isActive || true,
     };
   }

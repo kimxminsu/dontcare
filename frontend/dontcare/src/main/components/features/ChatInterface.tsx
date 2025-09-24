@@ -1,4 +1,4 @@
-import { vertexAIService } from '@/main/services/vertexAiService';
+import { vertexAIService, extractSessionId } from '@/main/services/vertexAiService';
 import { useMainStore } from '@/main/stores/mainStore';
 import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
@@ -97,7 +97,7 @@ export function ChatInterface() {
             extracted && extracted.length > 64 ? extracted.substring(0, 64) : extracted;
 
           // 3. PATCH 요청으로 displayName 설정
-          await vertexAIService.updateSession(sessionToUse.id, displayName);
+          await vertexAIService.updateSession(extractSessionId(sessionToUse.name), displayName);
 
           // 4. 세션 리스트 조회로 최신 정보 가져오기
           const updatedSessionsResponse = await vertexAIService.listSessions();
@@ -114,8 +114,8 @@ export function ChatInterface() {
             return;
           }
 
-          const sessionId = sessionToUse.id;
-          const updatedSession = updatedSessions.find((s: Session) => s.id === sessionId);
+          const sessionName = sessionToUse.name;
+          const updatedSession = updatedSessions.find((s: Session) => s.name === sessionName);
           if (updatedSession) {
             sessionToUse = updatedSession;
             setActiveSession(updatedSession);
@@ -154,7 +154,7 @@ export function ChatInterface() {
       }
 
       await vertexAIService.streamMessage(
-        sessionToUse.id,
+        extractSessionId(sessionToUse.name),
         messageText,
         // onToken: append text to streaming message
         (content: string) => {
