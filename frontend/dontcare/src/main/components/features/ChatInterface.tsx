@@ -118,39 +118,29 @@ export function ChatInterface() {
       addMessage(aiMessage);
 
       // Stream the response
-      console.log('[DEBUG] ChatInterface: streamMessage 호출 준비:', {
-        sessionId: sessionToUse.id,
-        messageText: messageText.substring(0, 50) + '...',
-        agentId,
-        aiMessageId,
-        isFirstMessage: !activeSession,
-      });
-
       await vertexAIService.streamMessage(
         sessionToUse.id,
         messageText,
         // onToken: append text to streaming message
         (content: string) => {
-          console.log('[DEBUG] ChatInterface: onToken 호출됨, 길이:', content.length);
           updateStreamingMessage(aiMessageId, content);
         },
         // onToolCall: handle tool calls (can log or display)
         (name: string, args: Record<string, unknown>) => {
-          console.log('[DEBUG] ChatInterface: Tool call:', name, args);
+          console.log('Tool call:', name, args);
         },
         // onToolResult: handle tool results (can log or display)
         (name: string, response: Record<string, unknown>) => {
-          console.log('[DEBUG] ChatInterface: Tool result:', name, response);
+          console.log('Tool result:', name, response);
         },
         // onComplete: finish streaming
         () => {
-          console.log('[DEBUG] ChatInterface: onComplete 호출됨');
           setIsTyping(false);
           setActiveAgent(null);
         },
         // onError: handle errors
         (error: Error) => {
-          console.error('[DEBUG] ChatInterface: onError 호출됨:', error);
+          console.error('Streaming error:', error);
           setIsTyping(false);
           setActiveAgent(null);
           // Add error message
@@ -165,8 +155,6 @@ export function ChatInterface() {
           addMessage(errorMessage);
         },
       );
-
-      console.log('[DEBUG] ChatInterface: streamMessage 호출 완료');
     } catch (error) {
       console.error('Send message error:', error);
       setIsTyping(false);
