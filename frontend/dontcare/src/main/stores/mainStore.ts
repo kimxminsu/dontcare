@@ -1,12 +1,5 @@
 import { create } from 'zustand';
-import type {
-  MainStore,
-  Agent,
-  ChatHistoryGroup,
-  User,
-  ChatMessage,
-  Session,
-} from '@/main/types/main.types';
+import type { MainStore, Agent, User, ChatMessage, Session } from '@/main/types/main.types';
 import { vertexAIService } from '@/main/services/vertexAiService';
 
 const defaultAgents: Agent[] = [
@@ -102,34 +95,6 @@ const defaultAgents: Agent[] = [
   },
 ];
 
-const defaultChatHistory: ChatHistoryGroup[] = [
-  {
-    title: '오늘',
-    items: [
-      { id: '1', title: '티원', isActive: true },
-      { id: '2', title: '파이팅', isActive: false },
-      { id: '3', title: '민석 파이팅', isActive: false },
-    ],
-  },
-  {
-    title: '어제',
-    items: [
-      { id: '4', title: 'Tech Stocks Research', isActive: false },
-      { id: '5', title: 'Risk Assessment', isActive: false },
-      { id: '6', title: 'Earnings Report Analysis', isActive: false },
-    ],
-  },
-  {
-    title: '일주일 전',
-    items: [
-      { id: '7', title: 'Crypto Market Overview', isActive: false },
-      { id: '8', title: 'Bond Portfolio Review', isActive: false },
-      { id: '9', title: 'ETF Recommendations', isActive: false },
-      { id: '10', title: 'Tax Strategy Planning', isActive: false },
-    ],
-  },
-];
-
 // default 없애고 localStorage에서 불러오도록 변경 필요
 const defaultUser: User = {
   id: '1',
@@ -141,7 +106,6 @@ const defaultUser: User = {
 export const useMainStore = create<MainStore>((set) => ({
   user: defaultUser,
   agents: defaultAgents,
-  chatHistory: defaultChatHistory,
   sessions: [],
   activeSession: null,
   activeAgent: null,

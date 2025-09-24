@@ -7,7 +7,7 @@ interface SidebarProps {
 }
 
 export function Sidebar({ isCollapsed }: SidebarProps) {
-  const { chatHistory, startNewChat } = useMainStore();
+  const { startNewChat } = useMainStore();
 
   return (
     <div
@@ -32,7 +32,7 @@ export function Sidebar({ isCollapsed }: SidebarProps) {
       </div>
 
       {/* 채팅 기록 */}
-      <ChatHistory chatHistory={chatHistory} />
+      <ChatHistory />
 
       {/* 사용자 프로필 섹션 */}
       <UserProfile />

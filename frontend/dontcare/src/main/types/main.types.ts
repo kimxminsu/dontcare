@@ -53,19 +53,9 @@ export interface Session {
   isActive?: boolean;
 }
 
-export interface ChatHistoryGroup {
-  title: string;
-  items: Array<{
-    id: string;
-    title: string;
-    isActive: boolean;
-  }>;
-}
-
 export interface MainStore {
   user: User | null;
   agents: Agent[];
-  chatHistory: ChatHistoryGroup[];
   sessions: Session[];
   activeSession: Session | null;
   activeAgent: string | null;
