@@ -183,6 +183,7 @@ export const useMainStore = create<MainStore>((set) => ({
 
       const session = await vertexAIService.getSession(sessionId);
       const events = session.events || [];
+      const sessionState = session.state || {};
 
       const messages: ChatMessage[] = [];
 
@@ -215,10 +216,43 @@ export const useMainStore = create<MainStore>((set) => ({
         }
       }
 
+      // sessionState에서 추가 메시지 추출
+      if (Object.keys(sessionState).length > 0) {
+        // new_search_agent_output과 같은 AI 응답 데이터 처리
+        for (const [key, value] of Object.entries(sessionState)) {
+          if (typeof value === 'string' && value.trim()) {
+            const agentType = key.includes('news')
+              ? 'news'
+              : key.includes('finance')
+                ? 'finance'
+                : key.includes('technical')
+                  ? 'technical'
+                  : key.includes('backtest')
+                    ? 'backtest'
+                    : key.includes('report')
+                      ? 'report'
+                      : 'news';
+
+            const message: ChatMessage = {
+              id: `session-state-${key}-${Date.now()}`,
+              content: value,
+              type: 'ai',
+              timestamp: session.updatedAt || new Date(),
+              agentId: agentType,
+            };
+
+            messages.push(message);
+          }
+        }
+      }
+
+      // 메시지를 시간순으로 정렬
+      messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+
       set({
         messages,
         activeSession: session,
-        isFirstMessage: false,
+        isFirstMessage: messages.length === 0,
         isLoading: false,
       });
     } catch (error) {
