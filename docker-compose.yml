@@ -46,9 +46,7 @@ services:
       - "9000:9000"
     environment:
       - PYTHONUNBUFFERED=1
-      - GOOGLE_APPLICATION_CREDENTIALS=/secrets/sa.json
-    volumes:
-      - ./ai/dontcare/sa.json:/secrets/sa.json:ro 
+      - GOOGLE_APPLICATION_CREDENTIALS=/sa.json
 
   # adk:
   #   build: 
