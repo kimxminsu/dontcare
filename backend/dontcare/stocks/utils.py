@@ -25,6 +25,26 @@ from datetime import datetime, timedelta
 logger = logging.getLogger(__name__)
 
 
+class KISAPIError(Exception):
+    """KIS API 관련 기본 예외"""
+    pass
+
+
+class KISAPIConnectionError(KISAPIError):
+    """KIS API 연결 관련 예외"""
+    pass
+
+
+class KISAPIAuthenticationError(KISAPIError):
+    """KIS API 인증 관련 예외"""
+    pass
+
+
+class KISAPIRateLimitError(KISAPIError):
+    """KIS API Rate Limit 관련 예외"""
+    pass
+
+
 class KISAPIClient:
     """한국투자증권 Open API 클라이언트"""
 
@@ -109,14 +129,14 @@ class KISAPIClient:
 
         try:
             logger.info(f"Requesting new token from {endpoint}")
-            response = requests.post(url, json=data, headers=headers)
+            response = requests.post(url, json=data, headers=headers, timeout=30)
             response.raise_for_status()
 
             token_data = response.json()
             token = token_data.get("access_token")
 
             if not token:
-                raise ValueError(f"No access token received from {endpoint}")
+                raise KISAPIAuthenticationError(f"No access token received from {endpoint}")
 
             # 토큰 만료 시간 설정 (일반적으로 24시간)
             expires_in = token_data.get("expires_in", 86400)  # 기본값 24시간
@@ -132,9 +152,23 @@ class KISAPIClient:
                 f"KIS API access token refreshed successfully ({'overseas' if is_overseas else 'domestic'}), expires at {expires_at}"
             )
 
+        except requests.exceptions.Timeout:
+            logger.error(f"Token refresh timeout for {endpoint}")
+            raise KISAPIConnectionError(f"토큰 요청 시간 초과: {endpoint}")
+        except requests.exceptions.ConnectionError:
+            logger.error(f"Connection error during token refresh for {endpoint}")
+            raise KISAPIConnectionError(f"토큰 요청 연결 오류: {endpoint}")
+        except requests.HTTPError as e:
+            logger.error(f"HTTP error during token refresh ({endpoint}): {e}")
+            if e.response.status_code == 403:
+                raise KISAPIAuthenticationError(f"토큰 요청 권한 오류: {endpoint}")
+            elif e.response.status_code == 429:
+                raise KISAPIRateLimitError(f"토큰 요청 횟수 초과: {endpoint}")
+            else:
+                raise KISAPIError(f"토큰 요청 HTTP 오류: {e}")
         except requests.RequestException as e:
             logger.error(f"Failed to refresh KIS API token ({endpoint}): {e}")
-            raise
+            raise KISAPIConnectionError(f"토큰 갱신 실패: {str(e)}")
 
     def _make_request(
         self,
@@ -152,18 +186,35 @@ class KISAPIClient:
 
         try:
             if method.upper() == "GET":
-                response = requests.get(url, headers=headers, params=params)
+                response = requests.get(url, headers=headers, params=params, timeout=30)
             elif method.upper() == "POST":
-                response = requests.post(url, headers=headers, json=data, params=params)
+                response = requests.post(url, headers=headers, json=data, params=params, timeout=30)
             else:
                 raise ValueError(f"Unsupported HTTP method: {method}")
 
             response.raise_for_status()
             return response.json()
 
+        except requests.exceptions.Timeout:
+            logger.error(f"KIS API request timeout: {url}")
+            raise KISAPIConnectionError(f"API 요청 시간 초과: {endpoint}")
+        except requests.exceptions.ConnectionError:
+            logger.error(f"KIS API connection error: {url}")
+            raise KISAPIConnectionError(f"API 연결 오류: {endpoint}")
+        except requests.HTTPError as e:
+            logger.error(f"KIS API HTTP error: {e}")
+            if e.response.status_code == 403:
+                raise KISAPIAuthenticationError(f"API 권한 오류: {endpoint}")
+            elif e.response.status_code == 429:
+                raise KISAPIRateLimitError(f"API 요청 횟수 초과: {endpoint}")
+            else:
+                raise KISAPIError(f"API HTTP 오류: {e}")
         except requests.RequestException as e:
             logger.error(f"KIS API request failed: {e}")
-            raise
+            raise KISAPIConnectionError(f"API 요청 실패: {str(e)}")
+        except ValueError as e:
+            logger.error(f"Invalid response from KIS API: {e}")
+            raise KISAPIError(f"API 응답 파싱 오류: {str(e)}")
 
     def get_domestic_stock_price(
         self, stock_code: str, market_code: str = "J"
