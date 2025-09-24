@@ -100,7 +100,18 @@ async def list_sessions(user_id: str) -> JSONResponse:
     }
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
-    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
+    
+    if r.status_code >= 400:
+        return _err(r)
+    
+    # 응답에서 displayName 필드명을 displayName으로 통일
+    response_data = r.json()
+    if "output" in response_data and "sessions" in response_data["output"]:
+        for session in response_data["output"]["sessions"]:
+            if "display_name" in session:
+                session["displayName"] = session.pop("display_name")
+    
+    return JSONResponse(response_data)
 
 # 3) 세션 조회
 @router.get("/sessions/{session_id}")
@@ -114,7 +125,16 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
     }
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
-    return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
+    
+    if r.status_code >= 400:
+        return _err(r)
+    
+    # 응답에서 displayName 필드명을 displayName으로 통일
+    response_data = r.json()
+    if "output" in response_data and "display_name" in response_data["output"]:
+        response_data["output"]["displayName"] = response_data["output"].pop("display_name")
+    
+    return JSONResponse(response_data)
 
 # 4) 세션 삭제
 @router.delete("/sessions/{session_id}")
