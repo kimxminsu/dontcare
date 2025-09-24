@@ -68,35 +68,38 @@ export type RunEvent =
   | { type: 'tool_result'; author?: string; name: string; response: unknown }
   | { type: 'done' };
 
+// src/main/lib/adkClient.ts
+
 export async function runSSEStream(params: {
-  appName: string;
+  appName: string;   // (서버는 안 써도 무방)
   userId: string;
   sessionId: string;
   userText: string;
   signal?: AbortSignal;
   onEvent?: (e: RunEvent) => void;
 }) {
+  // ✅ 최신 엔드포인트 & 페이로드
+  const url = `${API_BASE}/stream`;
   const payload = {
-    app_name: params.appName,
+    message: params.userText,
     user_id: params.userId,
-    session_id: params.sessionId,
-    new_message: { role: 'user', parts: [{ text: params.userText }] },
-    streaming: true,
+    session_id: params.sessionId, // 없으면 새 세션이 안 이어짐
   };
 
-  const res = await fetch(`${API_BASE}/run_sse`, {
+  const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(payload),
-    signal: params.signal || null,
+    signal: params.signal ?? null,
   });
-  const body = res.body;
-  if (!res.ok || !body) {
+
+  if (!res.ok || !res.body) {
     const txt = await res.text().catch(() => '');
     throw new Error(`run_sse failed: ${res.status} ${txt}`);
   }
 
-  const reader = body.getReader();
+  // SSE 파서는 그대로 사용
+  const reader = res.body.getReader();
   const decoder = new TextDecoder('utf-8');
   let buffer = '';
 
@@ -127,55 +130,31 @@ export async function runSSEStream(params: {
 
         if (Array.isArray(parts)) {
           for (const p of parts) {
-            if (typeof p === 'object' && p !== null) {
-              const part = p as Record<string, unknown>;
+            if (typeof p === 'object' && p) {
+              const part = p as Record<string, any>;
+
               const fc = part.functionCall || part.function_call;
-              if (fc && typeof fc === 'object' && fc !== null && 'name' in fc) {
-                const funcCall = fc as { name: string; args?: unknown };
-                let args = funcCall.args;
-                if (typeof args === 'string') {
-                  try {
-                    args = JSON.parse(args);
-                  } catch {}
-                }
-                const event: RunEvent = {
-                  type: 'tool_call',
-                  ...(author && { author }),
-                  name: String(funcCall.name),
-                  args,
-                };
-                params.onEvent?.(event);
+              if (fc?.name) {
+                let args = fc.args;
+                if (typeof args === 'string') { try { args = JSON.parse(args); } catch {} }
+                params.onEvent?.({ type: 'tool_call', ...(author && { author }), name: String(fc.name), args });
               }
+
               const fr = part.functionResponse || part.function_response;
-              if (fr && typeof fr === 'object' && fr !== null && 'name' in fr) {
-                const funcResp = fr as { name: string; response?: unknown };
-                let resp = funcResp.response;
-                if (typeof resp === 'string') {
-                  try {
-                    resp = JSON.parse(resp);
-                  } catch {}
-                }
-                const event: RunEvent = {
-                  type: 'tool_result',
-                  ...(author && { author }),
-                  name: String(funcResp.name),
-                  response: resp,
-                };
-                params.onEvent?.(event);
+              if (fr?.name) {
+                let resp = fr.response;
+                if (typeof resp === 'string') { try { resp = JSON.parse(resp); } catch {} }
+                params.onEvent?.({ type: 'tool_result', ...(author && { author }), name: String(fr.name), response: resp });
               }
-              if ('text' in part && typeof part.text === 'string' && part.text.length) {
-                const event: RunEvent = {
-                  type: 'delta',
-                  ...(author && { author }),
-                  text: String(part.text),
-                };
-                params.onEvent?.(event);
+
+              if (typeof part.text === 'string' && part.text.length) {
+                params.onEvent?.({ type: 'delta', ...(author && { author }), text: part.text });
               }
             }
           }
         }
       } catch {
-        // 비텍스트 이벤트는 무시
+        // non-JSON chunk 무시
       }
     }
   }
