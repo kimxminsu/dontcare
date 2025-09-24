@@ -3,7 +3,11 @@ interface UserInfo {
 }
 
 // Google Cloud 리소스 이름에서 세션 ID를 추출하는 헬퍼 함수
-export function extractSessionId(sessionName: string): string {
+export function extractSessionId(sessionName: string | undefined): string {
+  if (!sessionName || typeof sessionName !== 'string') {
+    return '';
+  }
+
   return sessionName.split('/').pop() || '';
 }
 
@@ -78,11 +82,17 @@ class VertexAIService {
     }
 
     const data = await response.json();
+
+    // 백엔드가 id를 반환하는 경우 Google Cloud 리소스 이름 구성
+    const sessionId = data.output.id;
+    const sessionName = sessionId
+      ? `projects/234660980134/locations/us-central1/reasoningEngines/5973061733521031168/sessions/${sessionId}`
+      : data.output.name;
+
     return {
-      name: data.output.name,
+      name: sessionName,
       displayName:
-        data.output.displayName ||
-        `Session ${data.output.name ? data.output.name.split('/').pop()?.slice(0, 8) : 'unknown'}`,
+        data.output.displayName || `Session ${sessionId ? sessionId.slice(0, 8) : 'unknown'}`,
       state: data.output.sessionState || {},
       events: data.output.events || [],
       userId: data.output.userId,
@@ -180,7 +190,6 @@ class VertexAIService {
     onError: (error: Error) => void,
   ): Promise<void> {
     const userId = this.getUserId();
-
     const payload = {
       message: message,
       user_id: userId,
@@ -197,14 +206,16 @@ class VertexAIService {
       if (!response.ok || !response.body) {
         throw new Error(`Streaming failed: ${response.status}`);
       }
-
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
 
       while (true) {
         const { value, done } = await reader.read();
-        if (done) break;
+
+        if (done) {
+          break;
+        }
 
         buffer += decoder.decode(value, { stream: true });
 
@@ -222,6 +233,10 @@ class VertexAIService {
           if (!dataLines.length) continue;
 
           const dataStr = dataLines.join('\n');
+          if (!dataStr || dataStr.trim() === '') {
+            continue;
+          }
+
           try {
             const eventObj = JSON.parse(dataStr);
 
@@ -235,8 +250,8 @@ class VertexAIService {
                   if (typeof argsObj === 'string') {
                     try {
                       argsObj = JSON.parse(argsObj);
-                    } catch (e) {
-                      console.warn('Failed to parse function call args:', e);
+                    } catch {
+                      // Failed to parse function call args
                     }
                   }
                   onToolCall(fc.name, argsObj || {});
@@ -249,8 +264,8 @@ class VertexAIService {
                   if (typeof respObj === 'string') {
                     try {
                       respObj = JSON.parse(respObj);
-                    } catch (e) {
-                      console.warn('Failed to parse function response:', e);
+                    } catch {
+                      // Failed to parse function response
                     }
                   }
                   onToolResult(fr.name, respObj || {});
@@ -262,8 +277,9 @@ class VertexAIService {
                 }
               }
             }
-          } catch (e) {
-            console.warn('Failed to parse SSE event:', dataStr, e);
+          } catch {
+            // JSON 파싱 실패 시 스트림 계속 진행
+            continue;
           }
         }
       }

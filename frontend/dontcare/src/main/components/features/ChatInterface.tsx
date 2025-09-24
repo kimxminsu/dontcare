@@ -1,9 +1,9 @@
-import { vertexAIService, extractSessionId } from '@/main/services/vertexAiService';
+import { extractSessionId, vertexAIService } from '@/main/services/vertexAiService';
 import { useMainStore } from '@/main/stores/mainStore';
 import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
-import { useCallback, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
@@ -109,9 +109,13 @@ export function ChatInterface() {
 
           // 6. 업데이트된 세션 정보로 activeSession 설정
           if (!sessionToUse) {
-            console.error('Session creation failed: sessionToUse is null');
             setActiveAgent(null);
             return;
+          }
+
+          // 세션 이름 검증
+          if (!sessionToUse.name) {
+            throw new Error('Session creation failed: invalid session name');
           }
 
           const sessionName = sessionToUse.name;
@@ -124,7 +128,6 @@ export function ChatInterface() {
             addSession(sessionToUse);
           }
         } catch (error) {
-          console.error('Failed to create session:', error);
           setActiveAgent(null);
           return;
         }
@@ -147,7 +150,6 @@ export function ChatInterface() {
 
       // 응답 스트리밍
       if (!sessionToUse) {
-        console.error('Session is null, cannot stream message');
         setIsTyping(false);
         setActiveAgent(null);
         return;
@@ -162,11 +164,11 @@ export function ChatInterface() {
         },
         // onToolCall: 도구 호출 처리 (로깅 또는 표시 가능)
         (name: string, args: Record<string, unknown>) => {
-          console.log('Tool call:', name, args);
+          // Tool call handling
         },
         // onToolResult: 도구 결과 처리 (로깅 또는 표시 가능)
         (name: string, response: Record<string, unknown>) => {
-          console.log('Tool result:', name, response);
+          // Tool result handling
         },
         // onComplete: 스트리밍 완료
         () => {
@@ -175,7 +177,6 @@ export function ChatInterface() {
         },
         // onError: 에러 처리
         (error: Error) => {
-          console.error('Streaming error:', error);
           setIsTyping(false);
           setActiveAgent(null);
           // 에러 메시지 추가
@@ -191,7 +192,6 @@ export function ChatInterface() {
         },
       );
     } catch (error) {
-      console.error('Send message error:', error);
       setIsTyping(false);
       setActiveAgent(null);
     }
