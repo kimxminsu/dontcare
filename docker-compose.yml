@@ -44,6 +44,8 @@ services:
       dockerfile: Dockerfile.fastapi
     ports:
       - "9000:9000"
+    volumes:
+      - ./ai/dontcare/sa.json:/sa.json:ro 
     environment:
       - PYTHONUNBUFFERED=1
       - GOOGLE_APPLICATION_CREDENTIALS=/sa.json
