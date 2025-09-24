@@ -48,7 +48,7 @@ services:
       - PYTHONUNBUFFERED=1
       - GOOGLE_APPLICATION_CREDENTIALS=/sa.json
     volumes:
-      - ./sa.json:/sa.json:ro 
+      - ./ai/dontcare/sa.json:/sa.json:ro 
 
   # adk:
   #   build: 
