@@ -159,7 +159,7 @@ class VertexAIService {
     };
 
     try {
-      const response = await fetch(`${this.API_BASE}/run_sse`, {
+      const response = await fetch(`${this.API_BASE}/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
