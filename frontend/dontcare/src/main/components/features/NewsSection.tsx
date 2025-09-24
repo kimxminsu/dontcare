@@ -1,6 +1,7 @@
 // src/main/components/NewsSection.tsx
 import { useCallback, memo } from 'react';
 import { useNews } from '@/main/hooks/useNews';
+import { decodeHtmlEntities } from '@/shared/lib/utils';
 
 // 스켈레톤 카드 컴포넌트
 const NewsSkeletonCard = memo(function NewsSkeletonCard() {
@@ -101,7 +102,7 @@ export const NewsSection = memo(function NewsSection() {
 
                 {item.description ? (
                   <div className="mb-2 line-clamp-2 text-xs leading-relaxed text-text-muted">
-                    {item.description}
+                    {decodeHtmlEntities(item.description)}
                   </div>
                 ) : null}
 
