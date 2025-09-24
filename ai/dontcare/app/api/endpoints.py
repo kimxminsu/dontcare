@@ -30,7 +30,6 @@ def _access_token() -> str:
     creds, _ = google.auth.default(scopes=_SCOPES)
     if not creds.valid:
         creds.refresh(GoogleRequest())
-    print("Service Account:", getattr(creds, "service_account_email", None))
     return creds.token
 
 
@@ -85,13 +84,10 @@ async def create_session(body: dict) -> JSONResponse:
     # Google Cloud Vertex AI Agent Engine이 display_name을 지원하지 않으므로 제거
     # display_name은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
 
-    print(">>> create_session payload =", json.dumps(payload, ensure_ascii=False))
 
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
-    print(">>> upstream status =", r.status_code)
-    print(">>> upstream body   =", r.text[:2000])
 
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
@@ -163,8 +159,6 @@ async def update_session(session_id: str, body: dict) -> JSONResponse:
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.patch(patch_url, headers=_headers(), json=update_payload)
 
-    print(">>> patch session status =", r.status_code)
-    print(">>> patch session body   =", r.text[:2000])
 
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
