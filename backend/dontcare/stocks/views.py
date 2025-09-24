@@ -218,27 +218,48 @@ def get_all_markets(request):
             )
         )
 
-    # 나스닥 지수
+    # 나스닥 종합지수
     try:
         nasdaq_data = None
+        successful_symbol = None
         nasdaq_symbols = OVERSEAS_INDICES["nasdaq"]
+        logger.info(
+            f"🔍 NASDAQ COMPOSITE INDEX SEARCH: Testing {len(nasdaq_symbols)} symbols"
+        )
+        logger.info(f"Symbol list: {nasdaq_symbols[:5]}... (showing first 5)")
 
         # 여러 심볼 형식 시도
-        for symbol in nasdaq_symbols:
+        for i, symbol in enumerate(nasdaq_symbols, 1):
             try:
+                logger.info(
+                    f"📊 Testing NASDAQ symbol [{i}/{len(nasdaq_symbols)}]: '{symbol}'"
+                )
                 nasdaq_data = client.get_overseas_index_price(
                     symbol, EXCHANGE_CODES["nasdaq"]
                 )
-                if nasdaq_data.get("rt_cd") == "0" and nasdaq_data.get(
-                    "output", {}
-                ).get("last"):
-                    logger.info(
-                        f"NASDAQ index retrieved successfully with symbol: {symbol}"
+
+                if nasdaq_data.get("rt_cd") == "0":
+                    output_data = nasdaq_data.get("output", {})
+                    last_price = output_data.get("last", "").strip()
+
+                    if last_price:
+                        successful_symbol = symbol
+                        logger.info(
+                            f"🎯 NASDAQ SUCCESS: Symbol '{symbol}' returned price {last_price}"
+                        )
+                        break
+                    else:
+                        logger.warning(
+                            f"📈 NASDAQ EMPTY: Symbol '{symbol}' - rt_cd=0 but no price data"
+                        )
+                        logger.debug(f"Output data: {output_data}")
+                else:
+                    logger.warning(
+                        f"❌ NASDAQ FAILED: Symbol '{symbol}' - rt_cd={nasdaq_data.get('rt_cd')}, msg={nasdaq_data.get('msg1')}"
                     )
-                    break
             except Exception as symbol_error:
                 logger.warning(
-                    f"Failed to get NASDAQ data with symbol {symbol}: {symbol_error}"
+                    f"💥 NASDAQ EXCEPTION: Symbol '{symbol}' failed with error: {symbol_error}"
                 )
                 continue
 
@@ -249,9 +270,13 @@ def get_all_markets(request):
             rate_value = output.get("rate", "0")
 
             if last_price and last_price.strip():
+                logger.info(
+                    f"🎉 NASDAQ DATA RETRIEVED: Using symbol '{successful_symbol}' for Composite Index display"
+                )
+
                 results.append(
                     create_standardized_response(
-                        title="나스닥 종합지수",
+                        title="나스닥 종합지수",  # 항상 "나스닥 종합지수"로 표시
                         market="나스닥",
                         price=last_price,
                         change=str(diff_value),
