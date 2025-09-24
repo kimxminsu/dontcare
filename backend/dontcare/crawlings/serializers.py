@@ -100,7 +100,7 @@ class NewsSearchRequestSerializer(serializers.Serializer):
 
     sort = serializers.ChoiceField(
         choices=["sim", "date"],
-        default="sim",
+        default="date",
         help_text="크롤링 시 정렬 방식 (sim: 정확도순, date: 날짜순)",
     )
 
