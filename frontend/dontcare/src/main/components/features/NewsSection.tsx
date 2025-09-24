@@ -18,19 +18,40 @@ export function NewsSection() {
   const getImpactIcon = (impact: NewsItem['impact']) => {
     if (impact === 'bullish') {
       return (
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
         </svg>
       );
     } else if (impact === 'bearish') {
       return (
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <polyline points="23 6 13.5 15.5 8.5 10.5 1 18"></polyline>
         </svg>
       );
     } else {
       return (
-        <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth="2"
+        >
           <line x1="5" y1="12" x2="19" y2="12"></line>
         </svg>
       );
@@ -56,7 +77,9 @@ export function NewsSection() {
         <h3 className="text-base font-semibold text-text-primary">오늘의 증시 헤드라인</h3>
         <div className="flex items-center gap-2">
           <span className="flex items-center gap-1.5 text-xs text-text-muted">
-            <span className={`h-1.5 w-1.5 rounded-full ${loading ? 'bg-warning animate-pulse' : 'bg-success'}`}></span>
+            <span
+              className={`h-1.5 w-1.5 rounded-full ${loading ? 'animate-pulse bg-warning' : 'bg-success'}`}
+            ></span>
             {loading ? 'Loading...' : 'Live updates'}
           </span>
           <button
@@ -97,7 +120,9 @@ export function NewsSection() {
             </div>
 
             {item.description ? (
-              <div className="mb-2 text-xs leading-relaxed text-text-muted line-clamp-2">{item.description}</div>
+              <div className="mb-2 line-clamp-2 text-xs leading-relaxed text-text-muted">
+                {item.description}
+              </div>
             ) : null}
 
             <div className="flex items-center justify-between">

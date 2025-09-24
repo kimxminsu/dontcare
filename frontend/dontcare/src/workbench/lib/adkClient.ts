@@ -29,10 +29,7 @@ export async function createManagedSession(appName: string, userId: string) {
     throw new Error(`Session create failed: ${res.status} ${txt}`);
   }
   const data = await res.json().catch(() => ({}));
-  const id =
-    data?.session_id ??
-    data?.id ??
-    data?.sessionId;
+  const id = data?.session_id ?? data?.id ?? data?.sessionId;
 
   if (!id) throw new Error('Session create failed: missing session id in response');
   return { id: String(id) };

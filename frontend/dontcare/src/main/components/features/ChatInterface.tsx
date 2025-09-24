@@ -61,7 +61,7 @@ export function ChatInterface() {
       // Create session if this is the first message
       if (!sessionToUse) {
         try {
-          sessionToUse = await vertexAIService.createSession(messageText);
+          sessionToUse = await vertexAIService.createSession();
           setActiveSession(sessionToUse);
           addSession(sessionToUse);
         } catch (error) {
