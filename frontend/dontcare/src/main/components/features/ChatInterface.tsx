@@ -7,7 +7,7 @@ import type { ChatMessage } from '@/main/types/main.types';
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
-  const { draft, focusTick } = useComposerStore();
+  const { draft, focusTick, clear } = useComposerStore();
   const {
     agents,
     activeSession,
@@ -60,6 +60,7 @@ export function ChatInterface() {
 
     const messageText = inputValue.trim();
     setInputValue('');
+    clear(); // ComposerStore의 draft 상태도 초기화
 
     try {
       // Hide welcome screen on first message
@@ -162,6 +163,7 @@ export function ChatInterface() {
     setIsTyping,
     setActiveSession,
     addSession,
+    clear,
   ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

@@ -76,7 +76,7 @@ export function ServiceIntro() {
           </div>
 
           {/* Right: Feature cards */}
-          <div className="grid gap-4 sm:gap-6 sm:grid-cols-2">
+          <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
             {FEATURES.map((f) => (
               <Card key={f.id} feature={f} onOpen={() => open(f.id)} />
             ))}
@@ -125,7 +125,7 @@ function Card({ feature, onOpen }: { feature: Feature; onOpen: () => void }) {
       onClick={onOpen}
       onKeyDown={handleKey}
       aria-label={`${title} 자세히 보기`}
-      className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-4 sm:p-6 shadow-soft-2xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 lg:p-7"
+      className="group cursor-pointer rounded-2xl border border-white/10 bg-white/5 p-4 shadow-soft-2xl backdrop-blur-md transition hover:-translate-y-0.5 hover:border-white/20 hover:bg-white/[0.07] hover:shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-white/40 sm:p-6 lg:p-7"
     >
       {/* 캐릭터 썸네일 */}
       <div className="mb-4 aspect-[4/3] w-full overflow-hidden rounded-xl bg-white/5">
