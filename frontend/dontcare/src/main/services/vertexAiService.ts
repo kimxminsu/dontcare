@@ -4,11 +4,15 @@ interface UserInfo {
 
 interface Session {
   id: string;
+  displayName: string;
   state: Record<string, unknown>;
   events?: Event[];
   userId?: string;
   appName?: string;
   lastUpdateTime?: number;
+  createdAt?: Date;
+  updatedAt?: Date;
+  isActive?: boolean;
 }
 
 interface Event {
@@ -29,7 +33,6 @@ interface Event {
   };
 }
 
-
 class VertexAIService {
   private readonly API_BASE = 'https://j13e107.p.ssafy.io/ai';
 
@@ -49,7 +52,6 @@ class VertexAIService {
       throw new Error('Invalid user info in localStorage');
     }
   }
-
 
   async createSession(): Promise<Session> {
     const userId = this.getUserId();
@@ -73,11 +75,15 @@ class VertexAIService {
     const data = await response.json();
     return {
       id: data.output.id,
+      displayName: data.output.displayName || `Session ${data.output.id}`,
       state: data.output.state || {},
       events: data.output.events || [],
       userId: data.output.userId,
       appName: data.output.appName,
       lastUpdateTime: data.output.lastUpdateTime,
+      createdAt: data.output.createdAt ? new Date(data.output.createdAt) : new Date(),
+      updatedAt: data.output.updatedAt ? new Date(data.output.updatedAt) : new Date(),
+      isActive: data.output.isActive || true,
     };
   }
 
@@ -96,11 +102,15 @@ class VertexAIService {
 
     return sessions.map((session: Record<string, unknown>) => ({
       id: session.id as string,
+      displayName: (session.displayName as string) || `Session ${session.id}`,
       state: (session.state as Record<string, unknown>) || {},
       events: (session.events as Event[]) || [],
       userId: session.userId as string,
       appName: session.appName as string,
       lastUpdateTime: session.lastUpdateTime as number,
+      createdAt: session.createdAt ? new Date(session.createdAt as string) : new Date(),
+      updatedAt: session.updatedAt ? new Date(session.updatedAt as string) : new Date(),
+      isActive: (session.isActive as boolean) || true,
     }));
   }
 
@@ -119,11 +129,15 @@ class VertexAIService {
 
     return {
       id: sessionData.id,
+      displayName: sessionData.displayName || `Session ${sessionData.id}`,
       state: sessionData.state || {},
       events: sessionData.events || [],
       userId: sessionData.userId,
       appName: sessionData.appName,
       lastUpdateTime: sessionData.lastUpdateTime,
+      createdAt: sessionData.createdAt ? new Date(sessionData.createdAt) : new Date(),
+      updatedAt: sessionData.updatedAt ? new Date(sessionData.updatedAt) : new Date(),
+      isActive: sessionData.isActive || true,
     };
   }
 

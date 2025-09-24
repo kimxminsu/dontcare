@@ -97,13 +97,7 @@ const defaultAgents: Agent[] = [
     icon: 'R',
     status: 'ready',
     sampleQuestion: '시장 동향, 재무 분석, 핵심 인사이트를 종합한 투자 리포트를 작성해줘.',
-    keywords: [
-      'report',
-      'strategy',
-      'historical',
-      'performance',
-      'optimization',
-    ],
+    keywords: ['report', 'strategy', 'historical', 'performance', 'optimization'],
     color: '#512d9bff',
   },
 ];

@@ -21,22 +21,46 @@ export async function createManagedSession(appName: string, userId: string) {
   const res = await fetch(url, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    // 백엔드가 user/app 정보를 받도록 포함(무시돼도 무해)
     body: JSON.stringify({ user_id: userId, app_name: appName }),
   });
+
   if (!res.ok) {
     const txt = await res.text().catch(() => '');
     throw new Error(`Session create failed: ${res.status} ${txt}`);
   }
-  const data = await res.json().catch(() => ({}));
-  const id =
-    data?.session_id ??
-    data?.id ??
-    data?.sessionId;
 
-  if (!id) throw new Error('Session create failed: missing session id in response');
+  const data = await res.json().catch(() => ({}));
+
+  // ── 응답 스키마 다양한 경우 대응 ─────────────────────────────
+  // 지원 형태:
+  // { id }, { session_id }, { sessionId },
+  // { output: { id } },
+  // [ { id } ], [ { sessionId } ], [ { output: { id } } ]
+  const getId = (d: unknown): string | undefined => {
+    if (!d || typeof d !== 'object') return;
+
+    const obj = d as Record<string, unknown>;
+    return (
+      (obj.session_id as string) ??
+      (obj.sessionId as string) ??
+      (obj.id as string) ??
+      ((obj.output as Record<string, unknown>)?.session_id as string) ??
+      ((obj.output as Record<string, unknown>)?.sessionId as string) ??
+      ((obj.output as Record<string, unknown>)?.id as string)
+    );
+  };
+
+  let id = getId(data) ?? (Array.isArray(data) ? data.map(getId).find(Boolean) : undefined);
+
+  if (!id) {
+    // 디버깅에 도움—필요 없으면 제거 가능
+    // console.debug('unexpected session create response:', data);
+    throw new Error('Session create failed: missing session id in response');
+  }
+
   return { id: String(id) };
 }
+
 export type RunEvent =
   | { type: 'label'; author?: string }
   | { type: 'delta'; author?: string; text: string }
