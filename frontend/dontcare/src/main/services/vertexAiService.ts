@@ -34,7 +34,7 @@ interface Event {
 }
 
 class VertexAIService {
-  private readonly API_BASE = 'https://j13e107.p.ssafy.io/ai';
+  private readonly API_BASE = import.meta.env.VITE_AI_API_BASE_URL;
 
   private getUserId(): string {
     const userInfo = localStorage.getItem('userInfo');
@@ -53,13 +53,16 @@ class VertexAIService {
     }
   }
 
-  async createSession(): Promise<Session> {
+  async createSession(displayName?: string): Promise<Session> {
     const userId = this.getUserId();
 
     const url = `${this.API_BASE}/sessions`;
     const body = {
       user_id: userId,
       state: {},
+      ...(displayName && {
+        display_name: displayName.length > 64 ? displayName.substring(0, 64) : displayName,
+      }),
     };
 
     const response = await fetch(url, {

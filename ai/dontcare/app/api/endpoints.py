@@ -60,7 +60,7 @@ def _err(r: httpx.Response):
 
 # 1) 세션 생성
 @router.post("/sessions")
-async def create_session(body: dict):
+async def create_session(body: dict) -> JSONResponse:
     """
     body: { "user_id": "u_123", "state": {...}, "display_name": "표시이름"(선택) }
     """
@@ -74,6 +74,10 @@ async def create_session(body: dict):
             "state": body.get("state") or {},
         },
     }
+    
+    # display_name이 있을 때만 포함
+    if display_name:
+        payload["input"]["display_name"] = display_name
 
     print(">>> create_session payload =", json.dumps(payload, ensure_ascii=False))
 
@@ -87,7 +91,7 @@ async def create_session(body: dict):
 
 # 2) 세션 목록
 @router.get("/sessions")
-async def list_sessions(user_id: str):
+async def list_sessions(user_id: str) -> JSONResponse:
     payload = {
         "classMethod": "async_list_sessions",
         "input": { 
@@ -100,7 +104,7 @@ async def list_sessions(user_id: str):
 
 # 3) 세션 조회
 @router.get("/sessions/{session_id}")
-async def get_session(user_id: str, session_id: str):
+async def get_session(user_id: str, session_id: str) -> JSONResponse:
     payload = {
         "classMethod": "async_get_session",
         "input": {
@@ -114,7 +118,7 @@ async def get_session(user_id: str, session_id: str):
 
 # 4) 세션 삭제
 @router.delete("/sessions/{session_id}")
-async def delete_session(user_id: str, session_id: str):
+async def delete_session(user_id: str, session_id: str) -> JSONResponse:
     payload = {
         "classMethod": "async_delete_session",
         "input": {
