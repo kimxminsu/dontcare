@@ -18,6 +18,7 @@ export function ChatInterface() {
     setIsFirstMessage,
     setActiveSession,
     addSession,
+    setSessions,
     isTyping,
   } = useMainStore();
 
@@ -84,9 +85,38 @@ export function ChatInterface() {
       // Create session if this is the first message
       if (!sessionToUse) {
         try {
-          sessionToUse = await vertexAIService.createSession(undefined, messageText);
-          setActiveSession(sessionToUse);
-          addSession(sessionToUse);
+          // 1. 세션 생성 (displayName 없이)
+          sessionToUse = await vertexAIService.createSession();
+
+          // 2. displayName 추출 및 설정
+          const firstSentence = messageText.split(/[.!?]/)[0];
+          const extracted = firstSentence && firstSentence.length > 0 ? firstSentence : messageText;
+          const displayName =
+            extracted && extracted.length > 64 ? extracted.substring(0, 64) : extracted;
+
+          // 3. PATCH 요청으로 displayName 설정
+          await vertexAIService.updateSession(sessionToUse.id, displayName);
+
+          // 4. 세션 리스트 조회로 최신 정보 가져오기
+          const updatedSessions = await vertexAIService.listSessions();
+          setSessions(updatedSessions);
+
+          // 5. 업데이트된 세션 정보로 activeSession 설정
+          if (!sessionToUse) {
+            console.error('Session creation failed: sessionToUse is null');
+            setActiveAgent(null);
+            return;
+          }
+
+          const sessionId = sessionToUse.id;
+          const updatedSession = updatedSessions.find((s) => s.id === sessionId);
+          if (updatedSession) {
+            sessionToUse = updatedSession;
+            setActiveSession(updatedSession);
+          } else {
+            setActiveSession(sessionToUse);
+            addSession(sessionToUse);
+          }
         } catch (error) {
           console.error('Failed to create session:', error);
           setActiveAgent(null);
@@ -163,6 +193,7 @@ export function ChatInterface() {
     setIsTyping,
     setActiveSession,
     addSession,
+    setSessions,
     clear,
   ]);
 

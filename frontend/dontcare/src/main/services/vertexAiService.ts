@@ -53,29 +53,13 @@ class VertexAIService {
     }
   }
 
-  async createSession(displayName?: string, message?: string): Promise<Session> {
+  async createSession(): Promise<Session> {
     const userId = this.getUserId();
-
-    // message에서 display name 추출하는 로직
-    let extractedDisplayName = displayName;
-    if (!displayName && message) {
-      // message의 첫 64자를 사용하거나, 첫 번째 문장을 사용
-      const firstSentence = message.split(/[.!?]/)[0];
-      const extracted = firstSentence && firstSentence.length > 0 ? firstSentence : message;
-      extractedDisplayName =
-        extracted && extracted.length > 64 ? extracted.substring(0, 64) : extracted;
-    }
 
     const url = `${this.API_BASE}/sessions`;
     const body = {
       user_id: userId,
       state: {},
-      ...(extractedDisplayName && {
-        display_name:
-          extractedDisplayName.length > 64
-            ? extractedDisplayName.substring(0, 64)
-            : extractedDisplayName,
-      }),
     };
 
     const response = await fetch(url, {
@@ -260,6 +244,23 @@ class VertexAIService {
       onError(error instanceof Error ? error : new Error('Streaming failed'));
     }
   }
+  async updateSession(sessionId: string, displayName: string): Promise<void> {
+    const url = `${this.API_BASE}/sessions/${sessionId}`;
+    const body = {
+      display_name: displayName,
+    };
+
+    const response = await fetch(url, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Update session failed: ${response.status}`);
+    }
+  }
+
   async deleteSession(sessionId: string): Promise<void> {
     const userId = this.getUserId();
     const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
