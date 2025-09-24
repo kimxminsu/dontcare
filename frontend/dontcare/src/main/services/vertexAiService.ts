@@ -4,9 +4,11 @@ interface UserInfo {
 
 interface Session {
   id: string;
-  displayName: string;
   state: Record<string, unknown>;
   events?: Event[];
+  userId?: string;
+  appName?: string;
+  lastUpdateTime?: number;
 }
 
 interface Event {
@@ -27,20 +29,9 @@ interface Event {
   };
 }
 
-interface StreamMessage {
-  app_name: string;
-  user_id: string;
-  session_id: string;
-  new_message: {
-    role: string;
-    parts: Array<{ text: string }>;
-  };
-  streaming: boolean;
-}
 
 class VertexAIService {
-  private readonly API_BASE = 'http://localhost:8000';
-  private readonly APP_NAME = 'agents';
+  private readonly API_BASE = 'https://j13e107.p.ssafy.io/ai';
 
   private getUserId(): string {
     const userInfo = localStorage.getItem('userInfo');
@@ -59,27 +50,14 @@ class VertexAIService {
     }
   }
 
-  private generateDisplayName(prompt: string): string {
-    // Extract first few words/characters from prompt for display name
-    const words = prompt.trim().split(/\s+/).slice(0, 3);
-    let displayName = words.join(' ');
 
-    // Limit to 30 characters max
-    if (displayName.length > 30) {
-      displayName = displayName.substring(0, 27) + '...';
-    }
-
-    return displayName || `세션 ${new Date().toLocaleString()}`;
-  }
-
-  async createSession(initialPrompt: string): Promise<Session> {
+  async createSession(): Promise<Session> {
     const userId = this.getUserId();
-    const displayName = this.generateDisplayName(initialPrompt);
 
-    const url = `${this.API_BASE}/apps/${this.APP_NAME}/users/${userId}/sessions`;
+    const url = `${this.API_BASE}/sessions`;
     const body = {
+      user_id: userId,
       state: {},
-      displayName,
     };
 
     const response = await fetch(url, {
@@ -94,15 +72,18 @@ class VertexAIService {
 
     const data = await response.json();
     return {
-      id: data.id,
-      displayName: data.displayName || displayName,
-      state: data.state || {},
+      id: data.output.id,
+      state: data.output.state || {},
+      events: data.output.events || [],
+      userId: data.output.userId,
+      appName: data.output.appName,
+      lastUpdateTime: data.output.lastUpdateTime,
     };
   }
 
   async listSessions(): Promise<Session[]> {
     const userId = this.getUserId();
-    const url = `${this.API_BASE}/apps/${this.APP_NAME}/users/${userId}/sessions`;
+    const url = `${this.API_BASE}/sessions?user_id=${encodeURIComponent(userId)}`;
 
     const response = await fetch(url, { method: 'GET' });
 
@@ -111,12 +92,21 @@ class VertexAIService {
     }
 
     const data = await response.json();
-    return Array.isArray(data) ? data : data.items || [];
+    const sessions = data.output?.sessions || [];
+
+    return sessions.map((session: Record<string, unknown>) => ({
+      id: session.id as string,
+      state: (session.state as Record<string, unknown>) || {},
+      events: (session.events as Event[]) || [],
+      userId: session.userId as string,
+      appName: session.appName as string,
+      lastUpdateTime: session.lastUpdateTime as number,
+    }));
   }
 
   async getSession(sessionId: string): Promise<Session> {
     const userId = this.getUserId();
-    const url = `${this.API_BASE}/apps/${this.APP_NAME}/users/${userId}/sessions/${sessionId}`;
+    const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
 
     const response = await fetch(url, { method: 'GET' });
 
@@ -124,7 +114,17 @@ class VertexAIService {
       throw new Error(`Get session failed: ${response.status}`);
     }
 
-    return await response.json();
+    const data = await response.json();
+    const sessionData = data.output;
+
+    return {
+      id: sessionData.id,
+      state: sessionData.state || {},
+      events: sessionData.events || [],
+      userId: sessionData.userId,
+      appName: sessionData.appName,
+      lastUpdateTime: sessionData.lastUpdateTime,
+    };
   }
 
   async streamMessage(
@@ -138,15 +138,10 @@ class VertexAIService {
   ): Promise<void> {
     const userId = this.getUserId();
 
-    const payload: StreamMessage = {
-      app_name: this.APP_NAME,
+    const payload = {
+      message: message,
       user_id: userId,
       session_id: sessionId,
-      new_message: {
-        role: 'user',
-        parts: [{ text: message }],
-      },
-      streaming: true,
     };
 
     try {
@@ -233,6 +228,16 @@ class VertexAIService {
       onComplete();
     } catch (error) {
       onError(error instanceof Error ? error : new Error('Streaming failed'));
+    }
+  }
+  async deleteSession(sessionId: string): Promise<void> {
+    const userId = this.getUserId();
+    const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
+
+    const response = await fetch(url, { method: 'DELETE' });
+
+    if (!response.ok) {
+      throw new Error(`Delete session failed: ${response.status}`);
     }
   }
 }
