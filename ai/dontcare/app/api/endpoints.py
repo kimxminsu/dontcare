@@ -137,9 +137,10 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
 
 # 4) 세션 업데이트 (displayName 설정)
 @router.patch("/sessions/{session_id}")
-async def update_session(session_id: str, body: dict) -> JSONResponse:
+async def update_session(session_id: str, user_id: str, body: dict) -> JSONResponse:
     """
     body: { "displayName": "표시이름" }
+    query params: user_id
     """
     displayName = body.get("displayName")
 
@@ -148,17 +149,17 @@ async def update_session(session_id: str, body: dict) -> JSONResponse:
             status_code=400, content={"error": "displayName is required"}
         )
 
-    # Google Cloud API를 직접 호출하여 displayName 업데이트
-    session_name = f"projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}/sessions/{session_id}"
-
-    update_payload = {"displayName": displayName}
-
-    # Google Cloud API PATCH 요청
-    patch_url = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/{session_name}"
+    payload = {
+        "classMethod": "async_update_session",
+        "input": {
+            "user_id": user_id,
+            "session_id": session_id,
+            "displayName": displayName,
+        },
+    }
 
     async with httpx.AsyncClient(timeout=30) as client:
-        r = await client.patch(patch_url, headers=_headers(), json=update_payload)
-
+        r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
