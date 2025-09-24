@@ -6,7 +6,7 @@ app = FastAPI()
 
 origins = [
     "https://j13e107.p.ssafy.io",
-    "*", # for - test
+    "http://localhost:5173",  # Vite dev port
 ]
 
 app.add_middleware(
