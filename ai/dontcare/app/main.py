@@ -6,7 +6,7 @@ app = FastAPI()
 
 origins = [
     "https://j13e107.p.ssafy.io",
-    "http://localhost:5173",
+    "*", # for - test
 ]
 
 app.add_middleware(
