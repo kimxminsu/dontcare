@@ -4,6 +4,7 @@ import { useSessionsInfiniteQuery } from '@/main/hooks/useSessionsInfiniteQuery'
 import type { Session } from '@/main/types/main.types';
 import { DeleteSessionModal } from '@/main/components/ui/DeleteSessionModal';
 import { useSessionActions } from '@/main/hooks/useSessionActions';
+import { extractSessionId } from '@/main/services/vertexAiService';
 
 // Helper function to group sessions by time period
 function groupSessionsByTime(sessions: Session[]): Array<{ title: string; items: Session[] }> {
@@ -118,29 +119,29 @@ export function ChatHistory() {
                 if ((e.target as HTMLElement).closest('button[aria-label="Delete session"]')) {
                   return;
                 }
-                handleSessionClick(session.id);
+                handleSessionClick(extractSessionId(session.name));
               }}
               className={`group relative mb-0.5 cursor-pointer overflow-hidden text-ellipsis whitespace-nowrap rounded-md px-2.5 py-2 text-xs transition-all duration-200 md:px-3 md:py-2.5 md:text-sm ${
-                activeSession?.id === session.id
+                activeSession?.name === session.name
                   ? 'bg-bg-tertiary text-text-primary'
                   : 'text-text-secondary hover:bg-bg-tertiary hover:text-text-primary'
-              } ${isDeleting(session.id) ? 'pointer-events-none opacity-50' : ''}`}
+              } ${isDeleting(extractSessionId(session.name)) ? 'pointer-events-none opacity-50' : ''}`}
             >
               <span className="block truncate">
                 {session.displayName && session.displayName.trim() !== ''
                   ? session.displayName.length > 15
                     ? `${session.displayName.slice(0, 15)}...`
                     : session.displayName
-                  : `Session ${session.id.slice(0, 15)}...`}
+                  : `Session ${extractSessionId(session.name).slice(0, 15)}...`}
               </span>
 
               {/* 삭제 버튼 */}
               <DeleteSessionModal
-                onConfirm={() => wrappedHandleDeleteSession(session.id)}
+                onConfirm={() => wrappedHandleDeleteSession(extractSessionId(session.name))}
                 sessionName={
                   session.displayName && session.displayName.trim() !== ''
                     ? session.displayName
-                    : `Session ${session.id.slice(0, 15)}...`
+                    : `Session ${extractSessionId(session.name).slice(0, 15)}...`
                 }
                 trigger={(openModal) => (
                   <button

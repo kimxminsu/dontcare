@@ -2,6 +2,11 @@ interface UserInfo {
   email: string;
 }
 
+// Helper function to extract session ID from Google Cloud resource name
+export function extractSessionId(sessionName: string): string {
+  return sessionName.split('/').pop() || '';
+}
+
 interface Session {
   id: string;
   displayName: string;
@@ -117,15 +122,15 @@ class VertexAIService {
     const nextPageToken = data.output?.nextPageToken || null;
 
     const sessions = sessionsData.map((session: Record<string, unknown>) => ({
-      id: session.id as string,
-      displayName: (session.displayName as string) || `Session ${session.id}`,
-      state: (session.state as Record<string, unknown>) || {},
+      name: session.name as string,
+      displayName: (session.displayName as string) || `Session ${session.name ? (session.name as string).split('/').pop()?.slice(0, 8) : 'unknown'}`,
+      state: (session.sessionState as Record<string, unknown>) || {},
       events: (session.events as Event[]) || [],
       userId: session.userId as string,
       appName: session.appName as string,
       lastUpdateTime: session.lastUpdateTime as number,
-      createdAt: session.createdAt ? new Date(session.createdAt as string) : new Date(),
-      updatedAt: session.updatedAt ? new Date(session.updatedAt as string) : new Date(),
+      createdAt: session.createTime ? new Date(session.createTime as string) : new Date(),
+      updatedAt: session.updateTime ? new Date(session.updateTime as string) : new Date(),
       isActive: (session.isActive as boolean) || true,
     }));
 

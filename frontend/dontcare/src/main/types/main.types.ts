@@ -53,7 +53,7 @@ export interface ChatMessage {
 }
 
 export interface Session {
-  id: string;
+  name: string; // Google Cloud resource name: projects/.../sessions/{sessionId}
   displayName: string;
   state: Record<string, unknown>;
   events?: Event[];
