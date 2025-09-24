@@ -1,6 +1,6 @@
 // src/main/lib/newsAdapter.ts
 import type { NewsItem } from '@/main/types/main.types';
-import { formatTimeAgo, getMarketSentiment } from '@/main/lib/newsUtils';
+import { formatTimeAgo } from '@/main/lib/newsUtils';
 
 type RawNews = {
   id?: string | number;
@@ -30,14 +30,11 @@ export function adaptNewsResponse(payload: NewsApiResponse): NewsItem[] {
     const when = n.pub_date ?? n.publication_date;
     const url = n.original_link ?? n.link ?? n.url ?? '#';
     const image = n.image_url ?? n.image ?? n.thumbnail ?? null;
-    const impact = getMarketSentiment(title, desc ?? undefined);
-
     return {
       id: String(n.id ?? `news-${idx}`),
       headline: title,
       source: n.publisher ?? 'Unknown',
       time: formatTimeAgo(when),
-      impact,
       url,
       imageUrl: image,
       description: desc,

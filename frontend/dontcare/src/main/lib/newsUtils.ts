@@ -15,27 +15,3 @@ export function formatTimeAgo(dateString?: string): string {
     return 'Recently';
   }
 }
-
-export function getMarketSentiment(
-  title = '',
-  description = '',
-): 'bullish' | 'bearish' | 'neutral' {
-  const text = `${title} ${description}`.toLowerCase();
-  const bull = [
-    'surge',
-    'rise',
-    'beat',
-    'breakthrough',
-    'growth',
-    'increase',
-    'gains',
-    'up',
-    'positive',
-  ];
-  const bear = ['drop', 'fall', 'decline', 'pressure', 'loss', 'down', 'crash', 'negative', 'weak'];
-  const bCount = bull.filter((k) => text.includes(k)).length;
-  const sCount = bear.filter((k) => text.includes(k)).length;
-  if (bCount > sCount) return 'bullish';
-  if (sCount > bCount) return 'bearish';
-  return 'neutral';
-}
