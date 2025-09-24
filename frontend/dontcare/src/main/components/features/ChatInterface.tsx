@@ -1,11 +1,22 @@
 import { useState, useCallback } from 'react';
 import { useMainStore } from '@/main/stores/mainStore';
+import { vertexAIService } from '@/main/services/vertexAiService';
 import type { ChatMessage } from '@/main/types/main.types';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
-  const { agents, setActiveAgent, addMessage, setIsTyping, setIsFirstMessage, isTyping } =
-    useMainStore();
+  const {
+    agents,
+    activeSession,
+    setActiveAgent,
+    addMessage,
+    updateStreamingMessage,
+    setIsTyping,
+    setIsFirstMessage,
+    setActiveSession,
+    addSession,
+    isTyping,
+  } = useMainStore();
 
   const determineAgent = useCallback(
     (message: string) => {
@@ -22,158 +33,113 @@ export function ChatInterface() {
     [agents],
   );
 
-  const generateAIResponse = useCallback((agentId: string) => {
-    const responses = {
-      news: `## Market News Summary
-
-Based on today's market developments:
-
-**Key Headlines:**
-• S&P 500 up 0.3% following Fed comments
-• Tech sector leads gains with NASDAQ climbing 1.2%
-• Apple's AI chip announcement causes 3.5% surge
-• Tesla Q4 deliveries exceed expectations
-
-### Federal Reserve Update
-The Fed's signal of potential rate pause in Q2 2025 is creating **bullish sentiment** across equity markets. This dovish pivot suggests:
-
-1. **Strong economic data** supporting the pause decision
-2. **Moderating inflation** trends
-3. **Positive outlook** for rate-sensitive sectors
-
-### Sector Performance
-\`Technology (+1.8%)\` and \`Consumer Discretionary (+1.2%)\` are today's top performers, while \`Energy (-0.5%)\` faces pressure from declining oil prices.`,
-
-      finance: `## Financial Analysis Report
-
-### Market Valuation Metrics
-Based on the latest quarterly reports:
-
-**Revenue Growth:** 7.3% YoY average across S&P 500
-**Profit Margins:** 11.2% (slight compression from 11.8%)
-**Forward P/E:** 18.5x (above 10-year average of 16.2x)
-
-### Portfolio Performance
-Your current allocation breakdown:
-• **Equities:** 65% (overweight tech at 35%)
-• **Bonds:** 25% (duration risk moderate)
-• **Alternatives:** 10% (REITs and commodities)
-
-**YTD Return:** 14.2% vs benchmark 11.4%
-**Sharpe Ratio:** 1.35
-**Beta:** 1.15
-
-### Recommendations
-1. Consider **rebalancing** tech exposure from 35% to 30%
-2. Increase international allocation for diversification
-3. Add defensive positions given elevated valuations`,
-
-      technical: `## Technical Analysis Overview
-
-### S&P 500 Index Analysis
-**Current Level:** 4,783.45
-**Trend:** Bullish (above all major moving averages)
-
-**Key Technical Indicators:**
-• **RSI (14):** 58 - Neutral, room for upside
-• **MACD:** Bullish crossover confirmed
-• **50-day MA:** 4,695 (acting as support)
-• **200-day MA:** 4,520 (strong support)
-
-### Chart Patterns Identified
-1. **Ascending Triangle** on daily timeframe
-   - Breakout target: 4,950 (+3.2%)
-   - Volume confirms pattern validity
-
-2. **Bull Flag** forming on NASDAQ
-   - Measured move: +5% potential
-
-### Support & Resistance Levels
-**Immediate Resistance:** 4,820
-**Key Support:** 4,750
-**Major Support:** 4,695 (50-day MA)
-
-*Recommendation:* Bullish bias maintained above 4,750`,
-
-      backtest: `## Backtest Results: Momentum Strategy
-
-### Strategy Parameters
-**System:** 20-day Moving Average Crossover
-**Period:** 5 Years (2019-2024)
-**Initial Capital:** $100,000
-
-### Performance Metrics
-\`\`\`
-Annual Return:      18.7%
-Volatility:         12.3%
-Sharpe Ratio:       1.52
-Max Drawdown:       -15.2%
-Win Rate:           58%
-Profit Factor:      1.8
-\`\`\`
-
-### Optimization Results
-Enhanced parameters using **15/45-day MA crossover**:
-• **Annual Return:** 22.4% (+3.7% improvement)
-• **Max Drawdown:** -12.8% (reduced risk)
-• **Win Rate:** 63% with volume filter
-
-### Risk Management
-**Optimal Position Sizing:** 2% risk per trade
-**Max Concurrent Positions:** 5
-**Stop Loss:** -8% from entry
-
-*Note: Past performance does not guarantee future results*`,
-    };
-
-    return responses[agentId as keyof typeof responses] || responses.finance;
-  }, []);
-
   const sendMessage = useCallback(async () => {
     if (!inputValue.trim()) return;
 
-    // 첫 메시지에서 환영 화면 숨기기
-    setIsFirstMessage(false);
-
-    // 에이전트 결정 및 활성화
-    const agentId = determineAgent(inputValue);
-    setActiveAgent(agentId);
-
-    // 사용자 메시지 추가
-    const userMessage: ChatMessage = {
-      id: Date.now().toString(),
-      content: inputValue,
-      type: 'user',
-      timestamp: new Date(),
-    };
-    addMessage(userMessage);
-
-    // 입력창 초기화
+    const messageText = inputValue.trim();
     setInputValue('');
 
-    // AI 응답 시뮬레이션
-    setIsTyping(true);
-    setTimeout(() => {
-      setIsTyping(false);
-      const aiResponse = generateAIResponse(agentId);
+    try {
+      // Hide welcome screen on first message
+      setIsFirstMessage(false);
+
+      // Determine and set active agent
+      const agentId = determineAgent(messageText);
+      setActiveAgent(agentId);
+
+      // Add user message
+      const userMessage: ChatMessage = {
+        id: Date.now().toString(),
+        content: messageText,
+        type: 'user',
+        timestamp: new Date(),
+      };
+      addMessage(userMessage);
+
+      let sessionToUse = activeSession;
+
+      // Create session if this is the first message
+      if (!sessionToUse) {
+        try {
+          sessionToUse = await vertexAIService.createSession(messageText);
+          setActiveSession(sessionToUse);
+          addSession(sessionToUse);
+        } catch (error) {
+          console.error('Failed to create session:', error);
+          setActiveAgent(null);
+          return;
+        }
+      }
+
+      // Start streaming response
+      setIsTyping(true);
+
+      // Create AI message placeholder for streaming
+      const aiMessageId = (Date.now() + 1).toString();
       const aiMessage: ChatMessage = {
-        id: (Date.now() + 1).toString(),
-        content: aiResponse,
+        id: aiMessageId,
+        content: '',
         type: 'ai',
         timestamp: new Date(),
         agentId,
+        isStreaming: true,
       };
       addMessage(aiMessage);
+
+      // Stream the response
+      await vertexAIService.streamMessage(
+        sessionToUse.id,
+        messageText,
+        // onToken: append text to streaming message
+        (content: string) => {
+          updateStreamingMessage(aiMessageId, content);
+        },
+        // onToolCall: handle tool calls (can log or display)
+        (name: string, args: Record<string, unknown>) => {
+          console.log('Tool call:', name, args);
+        },
+        // onToolResult: handle tool results (can log or display)
+        (name: string, response: Record<string, unknown>) => {
+          console.log('Tool result:', name, response);
+        },
+        // onComplete: finish streaming
+        () => {
+          setIsTyping(false);
+          setActiveAgent(null);
+        },
+        // onError: handle errors
+        (error: Error) => {
+          console.error('Streaming error:', error);
+          setIsTyping(false);
+          setActiveAgent(null);
+          // Add error message
+          const errorMessage: ChatMessage = {
+            id: (Date.now() + 2).toString(),
+            content:
+              'Sorry, I encountered an error while processing your request. Please try again.',
+            type: 'ai',
+            timestamp: new Date(),
+            agentId,
+          };
+          addMessage(errorMessage);
+        },
+      );
+    } catch (error) {
+      console.error('Send message error:', error);
+      setIsTyping(false);
       setActiveAgent(null);
-    }, 2500);
+    }
   }, [
     inputValue,
+    activeSession,
     determineAgent,
     setIsFirstMessage,
     setActiveAgent,
     addMessage,
+    updateStreamingMessage,
     setIsTyping,
-    generateAIResponse,
+    setActiveSession,
+    addSession,
   ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {

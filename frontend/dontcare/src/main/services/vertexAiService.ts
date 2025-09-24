@@ -1,0 +1,246 @@
+interface UserInfo {
+  email: string;
+}
+
+interface Session {
+  id: string;
+  state: Record<string, unknown>;
+  events?: Event[];
+  userId?: string;
+  appName?: string;
+  lastUpdateTime?: number;
+}
+
+interface Event {
+  author?: string;
+  content?: {
+    role?: string;
+    parts?: Array<{
+      text?: string;
+      functionCall?: {
+        name: string;
+        args: Record<string, unknown>;
+      };
+      functionResponse?: {
+        name: string;
+        response: Record<string, unknown>;
+      };
+    }>;
+  };
+}
+
+
+class VertexAIService {
+  private readonly API_BASE = 'https://j13e107.p.ssafy.io/ai';
+
+  private getUserId(): string {
+    const userInfo = localStorage.getItem('userInfo');
+    if (!userInfo) {
+      throw new Error('User not logged in');
+    }
+
+    try {
+      const parsed: UserInfo = JSON.parse(userInfo);
+      if (!parsed.email) {
+        throw new Error('User email not found');
+      }
+      return parsed.email;
+    } catch {
+      throw new Error('Invalid user info in localStorage');
+    }
+  }
+
+
+  async createSession(): Promise<Session> {
+    const userId = this.getUserId();
+
+    const url = `${this.API_BASE}/sessions`;
+    const body = {
+      user_id: userId,
+      state: {},
+    };
+
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Session creation failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    return {
+      id: data.output.id,
+      state: data.output.state || {},
+      events: data.output.events || [],
+      userId: data.output.userId,
+      appName: data.output.appName,
+      lastUpdateTime: data.output.lastUpdateTime,
+    };
+  }
+
+  async listSessions(): Promise<Session[]> {
+    const userId = this.getUserId();
+    const url = `${this.API_BASE}/sessions?user_id=${encodeURIComponent(userId)}`;
+
+    const response = await fetch(url, { method: 'GET' });
+
+    if (!response.ok) {
+      throw new Error(`List sessions failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const sessions = data.output?.sessions || [];
+
+    return sessions.map((session: Record<string, unknown>) => ({
+      id: session.id as string,
+      state: (session.state as Record<string, unknown>) || {},
+      events: (session.events as Event[]) || [],
+      userId: session.userId as string,
+      appName: session.appName as string,
+      lastUpdateTime: session.lastUpdateTime as number,
+    }));
+  }
+
+  async getSession(sessionId: string): Promise<Session> {
+    const userId = this.getUserId();
+    const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
+
+    const response = await fetch(url, { method: 'GET' });
+
+    if (!response.ok) {
+      throw new Error(`Get session failed: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const sessionData = data.output;
+
+    return {
+      id: sessionData.id,
+      state: sessionData.state || {},
+      events: sessionData.events || [],
+      userId: sessionData.userId,
+      appName: sessionData.appName,
+      lastUpdateTime: sessionData.lastUpdateTime,
+    };
+  }
+
+  async streamMessage(
+    sessionId: string,
+    message: string,
+    onToken: (content: string) => void,
+    onToolCall: (name: string, args: Record<string, unknown>) => void,
+    onToolResult: (name: string, response: Record<string, unknown>) => void,
+    onComplete: () => void,
+    onError: (error: Error) => void,
+  ): Promise<void> {
+    const userId = this.getUserId();
+
+    const payload = {
+      message: message,
+      user_id: userId,
+      session_id: sessionId,
+    };
+
+    try {
+      const response = await fetch(`${this.API_BASE}/run_sse`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+
+      if (!response.ok || !response.body) {
+        throw new Error(`Streaming failed: ${response.status}`);
+      }
+
+      const reader = response.body.getReader();
+      const decoder = new TextDecoder('utf-8');
+      let buffer = '';
+
+      while (true) {
+        const { value, done } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+
+        // Process SSE events (separated by \n\n)
+        let idx;
+        while ((idx = buffer.indexOf('\n\n')) !== -1) {
+          const rawEvent = buffer.slice(0, idx);
+          buffer = buffer.slice(idx + 2);
+
+          const dataLines = rawEvent
+            .split('\n')
+            .filter((line) => line.startsWith('data:'))
+            .map((line) => line.slice(5).trim());
+
+          if (!dataLines.length) continue;
+
+          const dataStr = dataLines.join('\n');
+          try {
+            const eventObj = JSON.parse(dataStr);
+
+            const parts = eventObj?.content?.parts;
+            if (Array.isArray(parts)) {
+              for (const part of parts) {
+                // Handle tool calls
+                const fc = part.functionCall || part.function_call;
+                if (fc && typeof fc.name === 'string') {
+                  let argsObj = fc.args;
+                  if (typeof argsObj === 'string') {
+                    try {
+                      argsObj = JSON.parse(argsObj);
+                    } catch (e) {
+                      console.warn('Failed to parse function call args:', e);
+                    }
+                  }
+                  onToolCall(fc.name, argsObj || {});
+                }
+
+                // Handle tool results
+                const fr = part.functionResponse || part.function_response;
+                if (fr && typeof fr.name === 'string') {
+                  let respObj = fr.response;
+                  if (typeof respObj === 'string') {
+                    try {
+                      respObj = JSON.parse(respObj);
+                    } catch (e) {
+                      console.warn('Failed to parse function response:', e);
+                    }
+                  }
+                  onToolResult(fr.name, respObj || {});
+                }
+
+                // Handle text content
+                if (typeof part.text === 'string') {
+                  onToken(part.text);
+                }
+              }
+            }
+          } catch (e) {
+            console.warn('Failed to parse SSE event:', dataStr, e);
+          }
+        }
+      }
+
+      onComplete();
+    } catch (error) {
+      onError(error instanceof Error ? error : new Error('Streaming failed'));
+    }
+  }
+  async deleteSession(sessionId: string): Promise<void> {
+    const userId = this.getUserId();
+    const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
+
+    const response = await fetch(url, { method: 'DELETE' });
+
+    if (!response.ok) {
+      throw new Error(`Delete session failed: ${response.status}`);
+    }
+  }
+}
+
+export const vertexAIService = new VertexAIService();
+export type { Session, Event };

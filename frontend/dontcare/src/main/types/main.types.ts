@@ -41,6 +41,16 @@ export interface ChatMessage {
   type: 'user' | 'ai';
   timestamp: Date;
   agentId?: string;
+  isStreaming?: boolean;
+}
+
+export interface Session {
+  id: string;
+  displayName: string;
+  state: Record<string, unknown>;
+  createdAt?: Date;
+  updatedAt?: Date;
+  isActive?: boolean;
 }
 
 export interface ChatHistoryGroup {
@@ -56,13 +66,25 @@ export interface MainStore {
   user: User | null;
   agents: Agent[];
   chatHistory: ChatHistoryGroup[];
+  sessions: Session[];
+  activeSession: Session | null;
   activeAgent: string | null;
   messages: ChatMessage[];
   isFirstMessage: boolean;
   isTyping: boolean;
+  isLoading: boolean;
+  streamingMessageId: string | null;
   setUser: (user: User | null) => void;
   setActiveAgent: (agentId: string | null) => void;
   addMessage: (message: ChatMessage) => void;
+  updateStreamingMessage: (messageId: string, content: string) => void;
   setIsTyping: (isTyping: boolean) => void;
   setIsFirstMessage: (isFirst: boolean) => void;
+  setIsLoading: (isLoading: boolean) => void;
+  setSessions: (sessions: Session[]) => void;
+  setActiveSession: (session: Session | null) => void;
+  addSession: (session: Session) => void;
+  clearMessages: () => void;
+  startNewChat: () => void;
+  loadSessionMessages: (sessionId: string) => Promise<void>;
 }

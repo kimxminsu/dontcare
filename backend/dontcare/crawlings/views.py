@@ -176,14 +176,14 @@ def crawl_news_api(request):
         if request.method == "GET":
             display = int(request.GET.get("display", 10))
             start = int(request.GET.get("start", 1))
-            sort_param = request.GET.get("sort", "sim")
+            sort_param = request.GET.get("sort", "date")
             extract_images = request.GET.get("extract_images", "true").lower() == "true"
         else:  # POST
             try:
                 data = request.data if hasattr(request, "data") else {}
                 display = int(data.get("display", 10))
                 start = int(data.get("start", 1))
-                sort_param = data.get("sort", "sim")
+                sort_param = data.get("sort", "date")
                 extract_images = data.get("extract_images", True)
             except (ValueError, TypeError) as e:
                 logger.warning(
