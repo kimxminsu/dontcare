@@ -12,6 +12,16 @@ export interface MarketData {
   isPositive: boolean;
 }
 
+export interface ApiStockItem {
+  title: string;
+  market: string;
+  price: string;      // "3448.45"
+  change: string;     // "-37.74"
+  changeRate: string; // "-1.08"
+  sign: string;       // "5" | "+" ...
+}
+
+
 // src/main/types/main.types.ts
 export interface NewsItem {
   id: string; // 고유식별자(없으면 생성)
