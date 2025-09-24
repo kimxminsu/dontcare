@@ -269,7 +269,7 @@ async def create_session(body: dict) -> JSONResponse:
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
-    # 세션 생성 성공 시 캐시 무효화
+    # 세션 생성 성공 시 캐시 무효화 (Google Cloud API 구조 그대로 유지)
     if r.status_code < 400:
         session_cache.invalidate(f"sessions_{user_id}")
 
@@ -342,11 +342,14 @@ async def list_sessions(
             "totalCount": response_data.get("totalCount", len(response_data.get("sessions", [])))
         }
 
-        # displayName 필드 확인 및 정규화
+        # displayName 필드 확인 및 정규화 (Google Cloud API 구조 그대로 유지)
         for session in normalized_response["sessions"]:
             # displayName이 없는 경우 기본값 설정
             if "displayName" not in session:
-                session["displayName"] = f"Session {session.get('name', '').split('/')[-1][:8]}"
+                # name에서 마지막 부분을 추출하여 기본 displayName 생성
+                session_name = session.get("name", "")
+                session_id = session_name.split("/")[-1] if session_name else "unknown"
+                session["displayName"] = f"Session {session_id[:8]}"
 
         # 캐시 저장
         if use_cache:
@@ -384,14 +387,8 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
     if r.status_code >= 400:
         return _err(r)
 
-    # 응답에서 displayName 필드명을 displayName으로 통일
-    response_data = r.json()
-    if "output" in response_data and "displayName" in response_data["output"]:
-        response_data["output"]["displayName"] = response_data["output"].pop(
-            "displayName"
-        )
-
-    return JSONResponse(response_data)
+    # 응답 데이터 그대로 반환 (Google Cloud API 구조 유지)
+    return JSONResponse(r.json())
 
 
 # 4) 세션 업데이트 (displayName 설정)
