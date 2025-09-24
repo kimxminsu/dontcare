@@ -71,7 +71,7 @@ export type RunEvent =
 // src/main/lib/adkClient.ts
 
 export async function runSSEStream(params: {
-  appName: string;   // (서버는 안 써도 무방)
+  appName: string; // (서버는 안 써도 무방)
   userId: string;
   sessionId: string;
   userText: string;
@@ -131,20 +131,42 @@ export async function runSSEStream(params: {
         if (Array.isArray(parts)) {
           for (const p of parts) {
             if (typeof p === 'object' && p) {
-              const part = p as Record<string, any>;
+              const part = p as Record<string, unknown>;
 
-              const fc = part.functionCall || part.function_call;
+              const fc = (part.functionCall || part.function_call) as
+                | Record<string, unknown>
+                | undefined;
               if (fc?.name) {
                 let args = fc.args;
-                if (typeof args === 'string') { try { args = JSON.parse(args); } catch {} }
-                params.onEvent?.({ type: 'tool_call', ...(author && { author }), name: String(fc.name), args });
+                if (typeof args === 'string') {
+                  try {
+                    args = JSON.parse(args);
+                  } catch {}
+                }
+                params.onEvent?.({
+                  type: 'tool_call',
+                  ...(author && { author }),
+                  name: String(fc.name),
+                  args,
+                });
               }
 
-              const fr = part.functionResponse || part.function_response;
+              const fr = (part.functionResponse || part.function_response) as
+                | Record<string, unknown>
+                | undefined;
               if (fr?.name) {
                 let resp = fr.response;
-                if (typeof resp === 'string') { try { resp = JSON.parse(resp); } catch {} }
-                params.onEvent?.({ type: 'tool_result', ...(author && { author }), name: String(fr.name), response: resp });
+                if (typeof resp === 'string') {
+                  try {
+                    resp = JSON.parse(resp);
+                  } catch {}
+                }
+                params.onEvent?.({
+                  type: 'tool_result',
+                  ...(author && { author }),
+                  name: String(fr.name),
+                  response: resp,
+                });
               }
 
               if (typeof part.text === 'string' && part.text.length) {
