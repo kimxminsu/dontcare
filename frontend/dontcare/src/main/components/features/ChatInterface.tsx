@@ -1,10 +1,13 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import { useMainStore } from '@/main/stores/mainStore';
 import { vertexAIService } from '@/main/services/vertexAiService';
+import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage } from '@/main/types/main.types';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
+  const textareaRef = useRef<HTMLTextAreaElement>(null);
+  const { draft, focusTick } = useComposerStore();
   const {
     agents,
     activeSession,
@@ -17,6 +20,25 @@ export function ChatInterface() {
     addSession,
     isTyping,
   } = useMainStore();
+
+  // ComposerStore와 동기화
+  useEffect(() => {
+    if (draft && draft !== inputValue) {
+      setInputValue(draft);
+      // Auto-resize textarea
+      if (textareaRef.current) {
+        textareaRef.current.style.height = 'auto';
+        textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + 'px';
+      }
+    }
+  }, [draft, inputValue]);
+
+  // 포커스 요청 처리
+  useEffect(() => {
+    if (focusTick > 0 && textareaRef.current) {
+      textareaRef.current.focus();
+    }
+  }, [focusTick]);
 
   const determineAgent = useCallback(
     (message: string) => {
@@ -179,6 +201,7 @@ export function ChatInterface() {
       <div className="bg-bg-primary p-4 md:p-6">
         <div className="input-wrapper relative mx-auto max-w-2xl rounded-2xl border border-border-color bg-bg-secondary px-3 py-2.5 transition-all duration-200 focus-within:border-accent-primary md:rounded-3xl md:px-4 md:py-3 lg:max-w-4xl xl:max-w-5xl">
           <textarea
+            ref={textareaRef}
             id="messageInput"
             value={inputValue}
             onChange={handleInputChange}

@@ -2,6 +2,7 @@
 import { useCallback, memo } from 'react';
 import { useNews } from '@/main/hooks/useNews';
 import { decodeHtmlEntities } from '@/shared/lib/utils';
+import { useComposerStore } from '@/main/stores/useComposerStore';
 
 // 스켈레톤 카드 컴포넌트
 const NewsSkeletonCard = memo(function NewsSkeletonCard() {
@@ -31,15 +32,17 @@ const NewsSkeletonCard = memo(function NewsSkeletonCard() {
 
 export const NewsSection = memo(function NewsSection() {
   const { data: news, loading, isFetching, error, refresh } = useNews({ autoRefreshMs: 60_000 });
+  const setDraft = useComposerStore((s) => s.setDraft);
+  const requestFocus = useComposerStore((s) => s.requestFocus);
 
-  const askAboutNews = useCallback((headline: string) => {
-    const input = document.getElementById('messageInput') as HTMLTextAreaElement | null;
-    if (!input) return;
-    input.value = `다음 기사에 대해 자세히 알려줘: ${headline}`;
-    input.focus();
-    input.style.height = 'auto';
-    input.style.height = Math.min(input.scrollHeight, 200) + 'px';
-  }, []);
+  const askAboutNews = useCallback(
+    (headline: string) => {
+      const prompt = `다음 기사에 대해 자세히 알려줘: ${headline}`;
+      setDraft(prompt);
+      requestFocus();
+    },
+    [setDraft, requestFocus],
+  );
 
   return (
     <div className="mt-8 w-full max-w-3xl animate-fade-in-up">
