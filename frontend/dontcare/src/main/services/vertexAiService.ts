@@ -51,6 +51,7 @@ interface Event {
 
 class VertexAIService {
   private readonly API_BASE = import.meta.env.VITE_AI_API_BASE_URL;
+  private readonly API_BASE_STREAM = import.meta.env.VITE_STREAM_API_URL;
 
   private getUserId(): string {
     const userInfo = localStorage.getItem('userInfo');
@@ -316,6 +317,7 @@ class VertexAIService {
   async streamMessage(
     sessionId: string,
     message: string,
+    appName: string,
     onToken: (content: string) => void,
     onToolCall: (name: string, args: Record<string, unknown>) => void,
     onToolResult: (name: string, response: Record<string, unknown>) => void,
@@ -324,13 +326,15 @@ class VertexAIService {
   ): Promise<void> {
     const userId = this.getUserId();
     const payload = {
-      message: message,
+      appName: appName,
       user_id: userId,
       session_id: sessionId,
+      new_message: { role: 'user', parts: [{ text: message }] },
+      streaming: true, // token-level streaming
     };
 
     try {
-      const response = await fetch(`${this.API_BASE}/stream`, {
+      const response = await fetch(`${this.API_BASE_STREAM}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(payload),
@@ -339,6 +343,11 @@ class VertexAIService {
       if (!response.ok || !response.body) {
         throw new Error(`Streaming failed: ${response.status}`);
       }
+
+      // 디버깅: 응답 헤더 확인
+      console.log('Streaming response headers:', Object.fromEntries(response.headers.entries()));
+      console.log('Content-Type:', response.headers.get('content-type'));
+
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
@@ -347,10 +356,13 @@ class VertexAIService {
         const { value, done } = await reader.read();
 
         if (done) {
+          console.log('Streaming completed');
           break;
         }
 
-        buffer += decoder.decode(value, { stream: true });
+        const chunk = decoder.decode(value, { stream: true });
+        console.log('Received chunk:', chunk);
+        buffer += chunk;
 
         // SSE 이벤트 처리 (\n\n로 구분됨)
         let idx;

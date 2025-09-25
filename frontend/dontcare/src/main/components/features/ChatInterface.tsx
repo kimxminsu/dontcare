@@ -211,6 +211,7 @@ export function ChatInterface() {
       await vertexAIService.streamMessage(
         finalSessionId,
         messageText,
+        activeSession?.appName || 'agents', // 올바른 에이전트 이름 사용
         // onToken: 스트리밍 메시지에 텍스트 추가
         (content: string) => {
           updateStreamingMessage(aiMessageId, content);
