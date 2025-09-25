@@ -467,7 +467,9 @@ async def ai_stream(request: Request):
     payload = {"classMethod": "async_stream_query", "input": input_payload}
 
     async def sse_gen():
-        async with httpx.AsyncClient(timeout=None) as client:
+        # async with httpx.AsyncClient(timeout=None) as client:
+        client = httpx.AsyncClient(timeout=None)
+        try:
             async with client.stream(
                 "POST", STREAM_QUERY_URL, headers=headers, json=payload
             ) as r:
@@ -479,6 +481,8 @@ async def ai_stream(request: Request):
                     if chunk:
                         yield b"data: " + chunk + b"\n\n"
                         await asyncio.sleep(0)
+        finally:
+            await client.aclose()
 
     return StreamingResponse(
         sse_gen(),
