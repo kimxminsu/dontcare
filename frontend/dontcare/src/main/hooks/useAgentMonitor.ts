@@ -33,6 +33,10 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
     lastMessageTime: null,
   });
 
+  // 🔧 FIX: Add force re-render trigger
+  const [forceUpdateCounter, setForceUpdateCounter] = useState(0);
+  const forceUpdate = useCallback(() => setForceUpdateCounter(c => c + 1), []);
+
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
   const isConnectingRef = useRef(false);
@@ -66,8 +70,11 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
             }
           }
         });
+
+        // 🔧 FIX: Force component re-render when agent statuses change
+        forceUpdate();
       },
-      [setActiveAgent],
+      [setActiveAgent, forceUpdate],
     ),
 
     onFunctionCall: useCallback(
@@ -231,7 +238,7 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
     };
   }, [disconnect]);
 
-  // 현재 활성화된 에이전트 목록 (UI 표시용)
+  // 🔧 FIX: Re-calculate agents when forceUpdateCounter changes
   const activeAgents = sseParser.getActiveAgents();
   const allAgents = sseParser.getAllAgents();
 
@@ -251,13 +258,14 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
       keywords: agent.tools,
       color: agent.category === 'root' ? '#8B5CF6' : '#3B82F6',
     }));
-  }, [sseParser.agentStatuses]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [sseParser.agentStatuses, forceUpdateCounter]);
 
   return {
     // 연결 상태
     ...state,
 
-    // SSE Parser 상태
+    // 🔧 FIX: These will now update when forceUpdateCounter changes
     activeAgents,
     allAgents,
     hasActiveAgents: sseParser.hasActiveAgents,
