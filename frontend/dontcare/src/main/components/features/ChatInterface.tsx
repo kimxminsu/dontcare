@@ -31,6 +31,7 @@ export function ChatInterface() {
     setActiveAgent,
     addMessage,
     updateStreamingMessage,
+    completeStreamingMessage,
     setIsTyping,
     setIsFirstMessage,
     setActiveSession,
@@ -226,12 +227,14 @@ export function ChatInterface() {
         },
         // onComplete: 스트리밍 완료
         () => {
+          completeStreamingMessage(aiMessageId);
           setIsTyping(false);
           setActiveAgent(null);
         },
         // onError: ✅ 개선된 에러 처리
         (error: Error) => {
           // 스트리밍 오류
+          completeStreamingMessage(aiMessageId);
           setIsTyping(false);
           setActiveAgent(null);
 
@@ -272,6 +275,7 @@ export function ChatInterface() {
     setActiveAgent,
     addMessage,
     updateStreamingMessage,
+    completeStreamingMessage,
     setIsTyping,
     setActiveSession,
     addSession,
@@ -335,21 +339,6 @@ export function ChatInterface() {
         </div>
       )}
 
-      {/* 타이핑 표시기 */}
-      {isTyping && (
-        <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
-          <div className="flex gap-3 py-4">
-            <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
-              AI
-            </div>
-            <div className="flex gap-1 py-2">
-              <div className="h-2 w-2 animate-typing rounded-full bg-text-muted"></div>
-              <div className="h-2 w-2 animate-typing rounded-full bg-text-muted [animation-delay:0.2s]"></div>
-              <div className="h-2 w-2 animate-typing rounded-full bg-text-muted [animation-delay:0.4s]"></div>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* ✅ 개선된 에러 메시지 (세션 관련 에러는 위의 알림으로 처리) */}
       {sessionLoadError && !showNotification && (

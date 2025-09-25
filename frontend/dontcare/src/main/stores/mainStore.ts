@@ -146,6 +146,13 @@ export const useMainStore = create<MainStore>()(
           ),
         }));
       },
+      completeStreamingMessage: (messageId: string) => {
+        set((state) => ({
+          messages: state.messages.map((msg) =>
+            msg.id === messageId ? { ...msg, isStreaming: false } : msg,
+          ),
+        }));
+      },
 
       setIsTyping: (isTyping: boolean) => set({ isTyping }),
 

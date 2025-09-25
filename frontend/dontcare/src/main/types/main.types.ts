@@ -100,6 +100,7 @@ export interface MainStore {
   setActiveAgent: (agentId: string | null) => void;
   addMessage: (message: ChatMessage) => void;
   updateStreamingMessage: (messageId: string, content: string) => void;
+  completeStreamingMessage: (messageId: string) => void;
   setIsTyping: (isTyping: boolean) => void;
   setIsFirstMessage: (isFirst: boolean) => void;
   setIsLoading: (isLoading: boolean) => void;
