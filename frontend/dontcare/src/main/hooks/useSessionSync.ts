@@ -39,29 +39,32 @@ export function useSessionSync() {
   /**
    * 세션 복구 시도
    */
-  const recoverSession = useCallback(async (sessionId: string) => {
-    if (isSessionLoading) return; // 이미 로딩 중이면 중복 요청 방지
-    if (retryCountRef.current >= maxRetries) return; // 최대 재시도 횟수 초과
+  const recoverSession = useCallback(
+    async (sessionId: string) => {
+      if (isSessionLoading) return; // 이미 로딩 중이면 중복 요청 방지
+      if (retryCountRef.current >= maxRetries) return; // 최대 재시도 횟수 초과
 
-    try {
-      retryCountRef.current++;
-      console.log(
-        `[useSessionSync] 세션 복구 시도 (${retryCountRef.current}/${maxRetries}): ${sessionId}`,
-      );
+      try {
+        retryCountRef.current++;
+        console.log(
+          `[useSessionSync] 세션 복구 시도 (${retryCountRef.current}/${maxRetries}): ${sessionId}`,
+        );
 
-      await loadSessionMessages(sessionId);
+        await loadSessionMessages(sessionId);
 
-      // 복구 성공 시 재시도 카운터 리셋
-      retryCountRef.current = 0;
-      console.log(`[useSessionSync] 세션 복구 성공: ${sessionId}`);
-    } catch (error) {
-      console.error(`[useSessionSync] 세션 복구 실패: ${sessionId}`, error);
+        // 복구 성공 시 재시도 카운터 리셋
+        retryCountRef.current = 0;
+        console.log(`[useSessionSync] 세션 복구 성공: ${sessionId}`);
+      } catch (error) {
+        console.error(`[useSessionSync] 세션 복구 실패: ${sessionId}`, error);
 
-      if (retryCountRef.current >= maxRetries) {
-        setSessionLoadError('세션을 복구할 수 없습니다. 새로운 채팅을 시작해 주세요.');
+        if (retryCountRef.current >= maxRetries) {
+          setSessionLoadError('세션을 복구할 수 없습니다. 새로운 채팅을 시작해 주세요.');
+        }
       }
-    }
-  }, [isSessionLoading, loadSessionMessages, setSessionLoadError, maxRetries]);
+    },
+    [isSessionLoading, loadSessionMessages, setSessionLoadError, maxRetries],
+  );
 
   /**
    * 세션 상태 모니터링 및 검증
