@@ -1,8 +1,8 @@
 import { SessionLogger } from '@/main/utils/sessionLogger';
 import {
-  validateSession,
   checkSessionIntegrity,
   sanitizeSession,
+  validateSession,
 } from '@/main/utils/sessionValidation';
 
 interface UserInfo {
@@ -56,17 +56,17 @@ class VertexAIService {
   private getUserId(): string {
     const userInfo = localStorage.getItem('userInfo');
     if (!userInfo) {
-      throw new Error('User not logged in');
+      throw new Error('사용자가 로그인되지 않았습니다');
     }
 
     try {
       const parsed: UserInfo = JSON.parse(userInfo);
       if (!parsed.email) {
-        throw new Error('User email not found');
+        throw new Error('사용자 이메일을 찾을 수 없습니다');
       }
       return parsed.email;
     } catch {
-      throw new Error('Invalid user info in localStorage');
+      throw new Error('localStorage의 사용자 정보가 유효하지 않습니다');
     }
   }
 
@@ -163,7 +163,7 @@ class VertexAIService {
     const userId = this.getUserId();
     const operationId = SessionLogger.startOperation(sessionId, 'load');
 
-    SessionLogger.debug('VertexAIService', `Starting getSession for ID: ${sessionId}`, { userId });
+    SessionLogger.debug('VertexAIService', `세션 ID로 getSession 시작: ${sessionId}`, { userId });
 
     const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
 
@@ -185,55 +185,55 @@ class VertexAIService {
       const data = await response.json();
       const sessionData = data.output;
 
-      SessionLogger.debug('VertexAIService', 'Raw session data received', {
+      SessionLogger.debug('VertexAIService', '원시 세션 데이터 수신됨', {
         sessionId,
         hasName: !!sessionData.name,
         hasDisplayName: !!sessionData.displayName,
         eventsCount: sessionData.events?.length || 0,
       });
 
-      // ✅ Session name recovery logic with enhanced logging
+      // ✅ 향상된 로깅과 함께 세션 이름 복구 로직
       let sessionName = sessionData.name;
       if (!sessionName || typeof sessionName !== 'string' || sessionName.trim() === '') {
-        SessionLogger.warn('VertexAIService', 'Missing or invalid session name, reconstructing', {
+        SessionLogger.warn('VertexAIService', '세션 이름이 누락되거나 유효하지 않음, 재구성 중', {
           sessionId,
           originalName: sessionName,
           userId,
         });
 
         sessionName = `projects/234660980134/locations/us-central1/reasoningEngines/5973061733521031168/sessions/${sessionId}`;
-        SessionLogger.info('VertexAIService', 'Session name reconstructed', {
+        SessionLogger.info('VertexAIService', '세션 이름 재구성됨', {
           sessionId,
           reconstructedName: sessionName,
         });
       }
 
-      // ✅ Display name generation logic improvement with logging
+      // ✅ 로깅과 함께 표시 이름 생성 로직 개선
       let displayName = sessionData.displayName;
       if (!displayName || typeof displayName !== 'string' || displayName.trim() === '') {
-        // Try to extract session ID from the name for a better display name
+        // 더 나은 표시 이름을 위해 이름에서 세션 ID 추출 시도
         const extractedId = sessionName.split('/').pop();
         displayName =
           extractedId && extractedId !== 'unknown'
             ? `Session ${extractedId.slice(0, 8)}`
             : `Session ${sessionId.slice(0, 8)}`;
 
-        SessionLogger.info('VertexAIService', 'Display name generated', {
+        SessionLogger.info('VertexAIService', '표시 이름 생성됨', {
           sessionId,
           generatedDisplayName: displayName,
           extractedId,
         });
       }
 
-      // ✅ Validate critical session data with logging
+      // ✅ 로깅과 함께 중요한 세션 데이터 검증
       if (!sessionId || sessionId.trim() === '') {
-        const error = new Error('Session ID is required but was empty or undefined');
+        const error = new Error('세션 ID가 필요하지만 비어있거나 정의되지 않았습니다');
         SessionLogger.logSessionError(sessionId || 'empty', error, 'getSession-validation', userId);
         SessionLogger.endOperation(operationId, false, error.message);
         throw error;
       }
 
-      // ✅ Create session object
+      // ✅ 세션 객체 생성
       const session: Session = {
         name: sessionName,
         displayName: displayName,
@@ -247,12 +247,12 @@ class VertexAIService {
         isActive: sessionData.isActive || true,
       };
 
-      // ✅ Enhanced validation with SessionLogger
+      // ✅ SessionLogger를 통한 향상된 검증
       const validation = validateSession(session, 'getSession-final-validation');
       if (!validation.isValid) {
         SessionLogger.logSessionError(
           sessionId,
-          new Error('Session validation failed'),
+          new Error('세션 검증 실패'),
           'getSession-validation',
           userId,
         );
@@ -262,10 +262,10 @@ class VertexAIService {
           `Validation failed: ${validation.errors.join(', ')}`,
         );
 
-        // Try to sanitize the session before failing
+        // 실패하기 전에 세션 정리 시도
         const sanitizedSession = sanitizeSession(session, sessionId);
         if (sanitizedSession && checkSessionIntegrity(sanitizedSession)) {
-          SessionLogger.info('VertexAIService', 'Session recovered through sanitization', {
+          SessionLogger.info('VertexAIService', '정리를 통해 세션 복구됨', {
             sessionId,
           });
           SessionLogger.endOperation(operationId, true);
@@ -279,7 +279,7 @@ class VertexAIService {
         throw new Error(`Session validation failed: ${validation.errors.join(', ')}`);
       }
 
-      // ✅ Final integrity check
+      // ✅ 최종 무결성 검사
       const finalSessionId = this.extractSessionId(session.name);
       if (!finalSessionId || finalSessionId !== sessionId) {
         const error = new Error(
@@ -290,9 +290,9 @@ class VertexAIService {
         throw error;
       }
 
-      // ✅ Success logging
+      // ✅ 성공 로깅
       SessionLogger.endOperation(operationId, true);
-      SessionLogger.info('VertexAIService', 'Session successfully loaded and validated', {
+      SessionLogger.info('VertexAIService', '세션이 성공적으로 로드되고 검증됨', {
         sessionId,
       });
       SessionLogger.logSessionSnapshot(sessionId, session as unknown as Record<string, unknown>);
@@ -309,7 +309,7 @@ class VertexAIService {
     }
   }
 
-  // ✅ Add instance method for session ID extraction (for internal validation)
+  // ✅ 내부 검증을 위한 세션 ID 추출 인스턴스 메서드 추가
   private extractSessionId(sessionName: string | undefined): string {
     return extractSessionId(sessionName);
   }
@@ -330,7 +330,7 @@ class VertexAIService {
       user_id: userId,
       session_id: sessionId,
       new_message: { role: 'user', parts: [{ text: message }] },
-      streaming: true, // token-level streaming
+      streaming: true, // 토큰 레벨 스트리밍
     };
 
     try {
@@ -345,8 +345,8 @@ class VertexAIService {
       }
 
       // 디버깅: 응답 헤더 확인
-      console.log('Streaming response headers:', Object.fromEntries(response.headers.entries()));
-      console.log('Content-Type:', response.headers.get('content-type'));
+      console.log('스트리밍 응답 헤더:', Object.fromEntries(response.headers.entries()));
+      console.log('콘텐츠 타입:', response.headers.get('content-type'));
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
@@ -356,12 +356,12 @@ class VertexAIService {
         const { value, done } = await reader.read();
 
         if (done) {
-          console.log('Streaming completed');
+          console.log('스트리밍 완료');
           break;
         }
 
         const chunk = decoder.decode(value, { stream: true });
-        console.log('Received chunk:', chunk);
+        console.log('수신된 청크:', chunk);
         buffer += chunk;
 
         // SSE 이벤트 처리 (\n\n로 구분됨)
@@ -396,7 +396,7 @@ class VertexAIService {
                     try {
                       argsObj = JSON.parse(argsObj);
                     } catch {
-                      // Failed to parse function call args
+                      // 함수 호출 인수 파싱 실패
                     }
                   }
                   onToolCall(fc.name, argsObj || {});
@@ -410,7 +410,7 @@ class VertexAIService {
                     try {
                       respObj = JSON.parse(respObj);
                     } catch {
-                      // Failed to parse function response
+                      // 함수 응답 파싱 실패
                     }
                   }
                   onToolResult(fr.name, respObj || {});
@@ -465,4 +465,4 @@ class VertexAIService {
 }
 
 export const vertexAIService = new VertexAIService();
-export type { Session, Event };
+export type { Event, Session };
