@@ -22,6 +22,10 @@ export function ChatInterface() {
     addSession,
     setSessions,
     isTyping,
+    isFirstMessage,
+    isSessionLoading,
+    sessionLoadError,
+    setSessionLoadError,
   } = useMainStore();
 
   // ComposerStore와 동기화
@@ -59,7 +63,12 @@ export function ChatInterface() {
   );
 
   const sendMessage = useCallback(async () => {
-    if (!inputValue.trim()) return;
+    if (!inputValue.trim() || isSessionLoading) return;
+
+    // 에러 상태 초기화
+    if (sessionLoadError) {
+      setSessionLoadError(null);
+    }
 
     const messageText = inputValue.trim();
     setInputValue('');
@@ -84,8 +93,8 @@ export function ChatInterface() {
 
       let sessionToUse = activeSession;
 
-      // 첫 번째 메시지인 경우 세션 생성
-      if (!sessionToUse) {
+      // 첫 번째 메시지이고 활성 세션이 없는 경우에만 세션 생성
+      if (!sessionToUse && isFirstMessage) {
         try {
           // 1. 세션 생성 (displayName 없이)
           sessionToUse = await vertexAIService.createSession();
@@ -199,6 +208,7 @@ export function ChatInterface() {
     inputValue,
     activeSession,
     determineAgent,
+    isFirstMessage,
     setIsFirstMessage,
     setActiveAgent,
     addMessage,
@@ -209,6 +219,9 @@ export function ChatInterface() {
     setSessions,
     clear,
     queryClient,
+    isSessionLoading,
+    sessionLoadError,
+    setSessionLoadError,
   ]);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
@@ -244,6 +257,25 @@ export function ChatInterface() {
         </div>
       )}
 
+      {/* 에러 메시지 */}
+      {sessionLoadError && (
+        <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
+          <div className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
+            <div className="flex items-center">
+              <svg className="mr-2 h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
+                />
+              </svg>
+              {sessionLoadError}
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* 입력 영역 */}
       <div className="bg-bg-primary p-4 md:p-6">
         <div className="input-wrapper relative mx-auto max-w-2xl rounded-2xl border border-border-color bg-bg-secondary px-3 py-2.5 transition-all duration-200 focus-within:border-accent-primary md:rounded-3xl md:px-4 md:py-3 lg:max-w-4xl xl:max-w-5xl">
@@ -253,13 +285,18 @@ export function ChatInterface() {
             value={inputValue}
             onChange={handleInputChange}
             onKeyDown={handleKeyDown}
-            className="font-inherit max-h-48 min-h-6 w-full resize-none border-none bg-transparent py-1 pr-9 text-sm leading-relaxed text-text-primary outline-none placeholder:text-text-muted md:pr-10 md:text-base lg:text-lg"
-            placeholder="Ask anything about markets, stocks, or investment strategies..."
+            disabled={isSessionLoading || isTyping}
+            className="font-inherit max-h-48 min-h-6 w-full resize-none border-none bg-transparent py-1 pr-9 text-sm leading-relaxed text-text-primary outline-none placeholder:text-text-muted disabled:opacity-50 md:pr-10 md:text-base lg:text-lg"
+            placeholder={
+              isSessionLoading
+                ? '세션을 불러오는 중...'
+                : 'Ask anything about markets, stocks, or investment strategies...'
+            }
             rows={1}
           />
           <button
             onClick={sendMessage}
-            disabled={!inputValue.trim()}
+            disabled={!inputValue.trim() || isSessionLoading || isTyping}
             className="absolute bottom-1/2 right-2.5 flex h-7 w-7 translate-y-1/2 transform cursor-pointer items-center justify-center rounded-full border-none bg-accent-gradient text-white transition-all duration-200 hover:scale-110 hover:shadow-lg hover:shadow-accent-primary/30 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:scale-100 md:right-3 md:h-8 md:w-8"
           >
             <svg

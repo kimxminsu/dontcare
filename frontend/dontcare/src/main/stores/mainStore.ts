@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 import type { MainStore, Agent, User, ChatMessage, Session } from '@/main/types/main.types';
 import { vertexAIService } from '@/main/services/vertexAiService';
 
@@ -103,181 +104,80 @@ const defaultUser: User = {
   avatar: 'JK',
 };
 
-export const useMainStore = create<MainStore>((set) => ({
-  user: defaultUser,
-  agents: defaultAgents,
-  sessions: [],
-  activeSession: null,
-  activeAgent: null,
-  messages: [],
-  isFirstMessage: true,
-  isTyping: false,
-  isLoading: false,
-  streamingMessageId: null,
-
-  setUser: (user: User | null) => set({ user }),
-
-  setActiveAgent: (agentId: string | null) => {
-    set((state) => ({
-      activeAgent: agentId,
-      agents: state.agents.map((agent) => ({
-        ...agent,
-        status: agent.id === agentId ? 'processing' : 'ready',
-      })),
-    }));
-  },
-
-  addMessage: (message: ChatMessage) => {
-    set((state) => ({
-      messages: [...state.messages, message],
-    }));
-  },
-
-  updateStreamingMessage: (messageId: string, content: string) => {
-    set((state) => ({
-      messages: state.messages.map((msg) =>
-        msg.id === messageId ? { ...msg, content: msg.content + content } : msg,
-      ),
-    }));
-  },
-
-  setIsTyping: (isTyping: boolean) => set({ isTyping }),
-
-  setIsFirstMessage: (isFirst: boolean) => set({ isFirstMessage: isFirst }),
-
-  setIsLoading: (isLoading: boolean) => set({ isLoading }),
-
-  setSessions: (sessions: Session[]) => set({ sessions }),
-
-  setActiveSession: (session: Session | null) => set({ activeSession: session }),
-
-  addSession: (session: Session) => {
-    set((state) => ({
-      sessions: [session, ...state.sessions],
-    }));
-  },
-
-  clearMessages: () => {
-    set({
-      messages: [],
-      isFirstMessage: true,
-      activeSession: null,
-      streamingMessageId: null,
-    });
-  },
-
-  startNewChat: () => {
-    set({
-      messages: [],
-      isFirstMessage: true,
+export const useMainStore = create<MainStore>()(
+  persist(
+    (set) => ({
+      user: defaultUser,
+      agents: defaultAgents,
+      sessions: [],
       activeSession: null,
       activeAgent: null,
+      messages: [],
+      isFirstMessage: true,
       isTyping: false,
+      isLoading: false,
+      isSessionLoading: false,
+      sessionLoadError: null,
       streamingMessageId: null,
-    });
-  },
 
-  loadSessionMessages: async (sessionId: string) => {
-    try {
-      set({ isLoading: true });
+      setUser: (user: User | null) => set({ user }),
 
-      const session = await vertexAIService.getSession(sessionId);
-      const events = session.events || [];
-      const sessionState = session.state || {};
+      setActiveAgent: (agentId: string | null) => {
+        set((state) => ({
+          activeAgent: agentId,
+          agents: state.agents.map((agent) => ({
+            ...agent,
+            status: agent.id === agentId ? 'processing' : 'ready',
+          })),
+        }));
+      },
 
-      const messages: ChatMessage[] = [];
+      addMessage: (message: ChatMessage) => {
+        set((state) => ({
+          messages: [...state.messages, message],
+        }));
+      },
 
-      // 이벤트를 메시지로 변환
-      for (const event of events) {
-        const parts = event?.content?.parts || [];
-        let textContent = '';
+      updateStreamingMessage: (messageId: string, content: string) => {
+        set((state) => ({
+          messages: state.messages.map((msg) =>
+            msg.id === messageId ? { ...msg, content: msg.content + content } : msg,
+          ),
+        }));
+      },
 
-        // 파트에서 텍스트 추출
-        for (const part of parts) {
-          if (typeof part.text === 'string') {
-            textContent += part.text;
-          }
-        }
+      setIsTyping: (isTyping: boolean) => set({ isTyping }),
 
-        if (textContent) {
-          const role = event?.content?.role;
-          const message: ChatMessage = {
-            id: `${Date.now()}-${Math.random()}`,
-            content: textContent,
-            type: role === 'user' ? 'user' : 'ai',
-            timestamp: new Date(),
-          };
+      setIsFirstMessage: (isFirst: boolean) => set({ isFirstMessage: isFirst }),
 
-          if (role !== 'user' && event?.author) {
-            message.agentId = event.author;
-          }
+      setIsLoading: (isLoading: boolean) => set({ isLoading }),
 
-          messages.push(message);
-        }
-      }
+      setSessionLoading: (isSessionLoading: boolean) => set({ isSessionLoading }),
 
-      // sessionState에서 추가 메시지 추출
-      if (Object.keys(sessionState).length > 0) {
-        // new_search_agent_output과 같은 AI 응답 데이터 처리
-        for (const [key, value] of Object.entries(sessionState)) {
-          if (typeof value === 'string' && value.trim()) {
-            const agentType = key.includes('news')
-              ? 'news'
-              : key.includes('finance')
-                ? 'finance'
-                : key.includes('technical')
-                  ? 'technical'
-                  : key.includes('backtest')
-                    ? 'backtest'
-                    : key.includes('report')
-                      ? 'report'
-                      : 'news';
+      setSessionLoadError: (sessionLoadError: string | null) => set({ sessionLoadError }),
 
-            const message: ChatMessage = {
-              id: `session-state-${key}-${Date.now()}`,
-              content: value,
-              type: 'ai',
-              timestamp: session.updatedAt || new Date(),
-              agentId: agentType,
-            };
+      setSessions: (sessions: Session[]) => set({ sessions }),
 
-            messages.push(message);
-          }
-        }
-      }
+      setActiveSession: (session: Session | null) => set({ activeSession: session }),
 
-      // 메시지를 시간순으로 정렬
-      messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+      addSession: (session: Session) => {
+        set((state) => ({
+          sessions: [session, ...state.sessions],
+        }));
+      },
 
-      set({
-        messages,
-        activeSession: session,
-        isFirstMessage: messages.length === 0,
-        isLoading: false,
-      });
-    } catch (error: unknown) {
-      // 세션이 삭제되었거나 존재하지 않는 경우 (404, 400 에러) 웰컴 화면으로 이동
-      const errorMessage =
-        error &&
-        typeof error === 'object' &&
-        'message' in error &&
-        typeof error.message === 'string'
-          ? error.message
-          : '';
-      const errorStatus =
-        error && typeof error === 'object' && 'status' in error && typeof error.status === 'number'
-          ? error.status
-          : 0;
-      const isSessionNotFound =
-        errorMessage.includes('Get session failed: 404') ||
-        errorMessage.includes('Get session failed: 400') ||
-        errorMessage.includes('Get session failed: 410') ||
-        errorStatus === 404 ||
-        errorStatus === 400 ||
-        errorStatus === 410;
+      clearMessages: () => {
+        set({
+          messages: [],
+          isFirstMessage: true,
+          activeSession: null,
+          streamingMessageId: null,
+          isSessionLoading: false,
+          sessionLoadError: null,
+        });
+      },
 
-      if (isSessionNotFound) {
-        // 세션이 삭제되었거나 존재하지 않는 경우 조용히 웰컴 화면으로 이동
+      startNewChat: () => {
         set({
           messages: [],
           isFirstMessage: true,
@@ -285,13 +185,147 @@ export const useMainStore = create<MainStore>((set) => ({
           activeAgent: null,
           isTyping: false,
           streamingMessageId: null,
-          isLoading: false,
+          isSessionLoading: false,
+          sessionLoadError: null,
         });
-      } else {
-        // 예상하지 못한 에러만 로그에 기록
-        console.error('Failed to load session messages:', error);
-        set({ isLoading: false });
-      }
-    }
-  },
-}));
+      },
+
+      loadSessionMessages: async (sessionId: string) => {
+        try {
+          set({ isLoading: true, isSessionLoading: true, sessionLoadError: null });
+
+          const session = await vertexAIService.getSession(sessionId);
+          const events = session.events || [];
+          const sessionState = session.state || {};
+
+          const messages: ChatMessage[] = [];
+
+          // 이벤트를 메시지로 변환
+          for (const event of events) {
+            const parts = event?.content?.parts || [];
+            let textContent = '';
+
+            // 파트에서 텍스트 추출
+            for (const part of parts) {
+              if (typeof part.text === 'string') {
+                textContent += part.text;
+              }
+            }
+
+            if (textContent) {
+              const role = event?.content?.role;
+              const message: ChatMessage = {
+                id: `${Date.now()}-${Math.random()}`,
+                content: textContent,
+                type: role === 'user' ? 'user' : 'ai',
+                timestamp: new Date(),
+              };
+
+              if (role !== 'user' && event?.author) {
+                message.agentId = event.author;
+              }
+
+              messages.push(message);
+            }
+          }
+
+          // sessionState에서 추가 메시지 추출
+          if (Object.keys(sessionState).length > 0) {
+            // new_search_agent_output과 같은 AI 응답 데이터 처리
+            for (const [key, value] of Object.entries(sessionState)) {
+              if (typeof value === 'string' && value.trim()) {
+                const agentType = key.includes('news')
+                  ? 'news'
+                  : key.includes('finance')
+                    ? 'finance'
+                    : key.includes('technical')
+                      ? 'technical'
+                      : key.includes('backtest')
+                        ? 'backtest'
+                        : key.includes('report')
+                          ? 'report'
+                          : 'news';
+
+                const message: ChatMessage = {
+                  id: `session-state-${key}-${Date.now()}`,
+                  content: value,
+                  type: 'ai',
+                  timestamp: session.updatedAt || new Date(),
+                  agentId: agentType,
+                };
+
+                messages.push(message);
+              }
+            }
+          }
+
+          // 메시지를 시간순으로 정렬
+          messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
+
+          set({
+            messages,
+            activeSession: session,
+            isFirstMessage: messages.length === 0,
+            isLoading: false,
+            isSessionLoading: false,
+          });
+        } catch (error: unknown) {
+          // 세션이 삭제되었거나 존재하지 않는 경우 (404, 400 에러) 웰컴 화면으로 이동
+          const errorMessage =
+            error &&
+            typeof error === 'object' &&
+            'message' in error &&
+            typeof error.message === 'string'
+              ? error.message
+              : '';
+          const errorStatus =
+            error &&
+            typeof error === 'object' &&
+            'status' in error &&
+            typeof error.status === 'number'
+              ? error.status
+              : 0;
+          const isSessionNotFound =
+            errorMessage.includes('Get session failed: 404') ||
+            errorMessage.includes('Get session failed: 400') ||
+            errorMessage.includes('Get session failed: 410') ||
+            errorStatus === 404 ||
+            errorStatus === 400 ||
+            errorStatus === 410;
+
+          if (isSessionNotFound) {
+            // 세션이 삭제되었거나 존재하지 않는 경우 조용히 웰컴 화면으로 이동
+            set({
+              messages: [],
+              isFirstMessage: true,
+              activeSession: null,
+              activeAgent: null,
+              isTyping: false,
+              streamingMessageId: null,
+              isLoading: false,
+              isSessionLoading: false,
+              sessionLoadError: '세션을 찾을 수 없습니다.',
+            });
+          } else {
+            // 예상하지 못한 에러만 로그에 기록
+            console.error('Failed to load session messages:', error);
+            const errorMsg =
+              error instanceof Error ? error.message : '세션 로드 중 오류가 발생했습니다.';
+            set({
+              isLoading: false,
+              isSessionLoading: false,
+              sessionLoadError: errorMsg,
+            });
+          }
+        }
+      },
+    }),
+    {
+      name: 'session-storage',
+      partialize: (state) => ({
+        activeSession: state.activeSession,
+      }),
+      skipHydration: true,
+    },
+  ),
+);
