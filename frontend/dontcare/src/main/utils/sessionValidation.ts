@@ -5,7 +5,7 @@
 
 import type { Session } from '@/main/types/main.types';
 import { extractSessionId } from '@/main/services/vertexAiService';
-import { SessionLogger } from './sessionLogger';
+import { SessionLogger } from '@/main/utils/sessionLogger';
 
 // ✅ 세션 검증 오류 타입 정의
 export class SessionValidationError extends Error {

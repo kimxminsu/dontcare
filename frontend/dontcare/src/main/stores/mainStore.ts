@@ -308,7 +308,7 @@ export const useMainStore = create<MainStore>()(
             });
           } else {
             // 예상하지 못한 에러만 로그에 기록
-            console.error('Failed to load session messages:', error);
+            // Failed to load session messages
             const errorMsg =
               error instanceof Error ? error.message : '세션 로드 중 오류가 발생했습니다.';
             set({

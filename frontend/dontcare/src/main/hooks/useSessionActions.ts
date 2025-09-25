@@ -19,8 +19,8 @@ export function useSessionActions() {
 
       try {
         await loadSessionMessages(sessionId);
-      } catch (error) {
-        console.error('Failed to load session:', error);
+      } catch {
+        // Failed to load session
       }
     },
     [deletingSessionId, loadSessionMessages],
@@ -51,7 +51,7 @@ export function useSessionActions() {
         // 세션 목록 새로고침 (useSessionsInfiniteQuery로 처리)
         // 참고: 이는 이 훅을 사용하는 컴포넌트에서 처리됨
       } catch (error) {
-        console.error('Failed to delete session:', error);
+        // Failed to delete session
         throw error; // 모달이 에러 상태를 처리하도록 재전파
       } finally {
         setDeletingSessionId(null);

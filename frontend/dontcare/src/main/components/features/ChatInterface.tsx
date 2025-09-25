@@ -109,10 +109,9 @@ export function ChatInterface() {
       let sessionToUse = activeSession;
 
       // ✅ 세션 유효성 재검증 (중요: 무효한 세션 감지 시 null로 설정)
-      if (sessionToUse && !extractSessionId(sessionToUse.name)) {
-        console.warn(
-          '[ChatInterface] Invalid session detected during message send, will create new session',
-        );
+      // useSessionSync가 이미 세션 검증을 담당하므로 간단한 null 체크만 수행
+      if (sessionToUse && !sessionToUse.name) {
+        // Invalid session detected during message send, will create new session
         sessionToUse = null;
       }
 
@@ -182,7 +181,7 @@ export function ChatInterface() {
 
       // ✅ 스트리밍 전 최종 안전장치
       if (!sessionToUse) {
-        console.error('[ChatInterface] No session available for streaming, aborting');
+        // No session available for streaming, aborting
         setIsTyping(false);
         setActiveAgent(null);
         return;
@@ -191,10 +190,7 @@ export function ChatInterface() {
       // ✅ 세션 ID 추출 및 검증
       const finalSessionId = extractSessionId(sessionToUse.name);
       if (!finalSessionId) {
-        console.error(
-          '[ChatInterface] Cannot extract session ID from session name, aborting:',
-          sessionToUse.name,
-        );
+        // Cannot extract session ID from session name, aborting
         setIsTyping(false);
         setActiveAgent(null);
 
@@ -210,7 +206,7 @@ export function ChatInterface() {
         return;
       }
 
-      console.log(`[ChatInterface] Starting stream for session: ${finalSessionId}`);
+      // Starting stream for session
 
       await vertexAIService.streamMessage(
         finalSessionId,
@@ -234,7 +230,7 @@ export function ChatInterface() {
         },
         // onError: ✅ 개선된 에러 처리
         (error: Error) => {
-          console.error('[ChatInterface] Streaming error:', error);
+          // Streaming error
           setIsTyping(false);
           setActiveAgent(null);
 

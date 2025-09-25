@@ -26,9 +26,9 @@ export function UserProfile({ className = '' }: UserProfileProps) {
     try {
       await performLogout();
       setIsProfileDropdownOpen(false);
-    } catch (error) {
+    } catch {
       // 에러는 useLogout 훅에서 처리되고 logoutError를 통해 노출됨
-      console.error('Logout failed:', error);
+      // Logout failed
     }
   };
 

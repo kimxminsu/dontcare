@@ -40,6 +40,7 @@ export interface SessionMetric {
 }
 
 export class SessionLogger {
+  // @ts-expect-error - Kept for future logging needs
   private static readonly LOG_PREFIX = '[SessionManager]';
   private static readonly isDebugMode = process.env.NODE_ENV === 'development';
 
@@ -53,9 +54,7 @@ export class SessionLogger {
       ...(userId && { userId }),
     };
 
-    if (this.isDebugMode) {
-      console.log(`${this.LOG_PREFIX} 🔄 Transition: ${from} → ${to} (${reason})`);
-    }
+    // 프로덕션에서는 로그 출력하지 않음
 
     // 프로덕션에서는 분석 서비스로 전송 가능
     this.trackEvent('session_transition', transition);
@@ -72,11 +71,7 @@ export class SessionLogger {
       ...(error instanceof Error && error.stack && { stack: error.stack }),
     };
 
-    console.error(`${this.LOG_PREFIX} ❌ Error in ${context}:`, {
-      sessionId,
-      error: error instanceof Error ? error.message : String(error),
-      stack: errorInfo.stack,
-    });
+    // 프로덕션에서는 에러 로그 출력하지 않음
 
     this.trackEvent('session_error', errorInfo);
   }
@@ -98,17 +93,7 @@ export class SessionLogger {
       ...(errorMessage && { errorMessage }),
     };
 
-    const status = success ? '✅ SUCCESS' : '❌ FAILED';
-    const durationText = duration ? ` (${duration}ms)` : '';
-
-    if (this.isDebugMode) {
-      console.log(
-        `${this.LOG_PREFIX} 🔧 Recovery Attempt ${attempt}: ${sessionId} → ${status}${durationText}`,
-      );
-      if (!success && errorMessage) {
-        console.warn(`${this.LOG_PREFIX} Recovery Error: ${errorMessage}`);
-      }
-    }
+    // 프로덕션에서는 복구 로그 출력하지 않음
 
     this.trackEvent('session_recovery', recovery);
   }
@@ -118,9 +103,7 @@ export class SessionLogger {
     const operationId = `${sessionId}_${operation}_${Date.now()}`;
     const startTime = performance.now();
 
-    if (this.isDebugMode) {
-      console.time(`${this.LOG_PREFIX} ${operation.toUpperCase()} ${sessionId}`);
-    }
+    // 프로덕션에서는 타이머 로그 출력하지 않음
 
     // 메트릭 저장 (간단한 메모리 저장)
     this.storeMetric(operationId, {
@@ -144,45 +127,32 @@ export class SessionLogger {
         metric.error = error;
       }
 
-      if (this.isDebugMode) {
-        console.timeEnd(`${this.LOG_PREFIX} ${metric.operation.toUpperCase()} ${metric.sessionId}`);
-        console.log(
-          `${this.LOG_PREFIX} ⏱️  ${metric.operation} completed in ${metric.duration.toFixed(2)}ms`,
-        );
-      }
+      // 프로덕션에서는 성능 메트릭 로그 출력하지 않음
 
       this.trackEvent('session_metric', metric);
     }
   }
 
   // ✅ 일반 디버그 로깅
-  static debug(context: string, message: string, data?: unknown) {
-    if (this.isDebugMode) {
-      console.log(`${this.LOG_PREFIX} 🔍 [${context}] ${message}`, data || '');
-    }
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static debug(_context: string, _message: string, _data?: unknown) {
+    // 프로덕션에서는 디버그 로그 출력하지 않음
   }
 
-  static info(context: string, message: string, data?: unknown) {
-    console.log(`${this.LOG_PREFIX} ℹ️  [${context}] ${message}`, data || '');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static info(_context: string, _message: string, _data?: unknown) {
+    // 프로덕션에서는 정보 로그 출력하지 않음
   }
 
-  static warn(context: string, message: string, data?: unknown) {
-    console.warn(`${this.LOG_PREFIX} ⚠️  [${context}] ${message}`, data || '');
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static warn(_context: string, _message: string, _data?: unknown) {
+    // 프로덕션에서는 경고 로그 출력하지 않음
   }
 
-  // ✅ 세션 상태 스냅샷
-  static logSessionSnapshot(sessionId: string, state: Record<string, unknown>) {
-    if (this.isDebugMode) {
-      console.group(`${this.LOG_PREFIX} 📸 Session Snapshot: ${sessionId}`);
-      console.log('Name:', state.name);
-      console.log('Display Name:', state.displayName);
-      console.log('State Keys:', Object.keys((state.state as Record<string, unknown>) || {}));
-      console.log('Events Count:', (state.events as unknown[])?.length || 0);
-      console.log('User ID:', state.userId);
-      console.log('Created:', state.createdAt);
-      console.log('Updated:', state.updatedAt);
-      console.groupEnd();
-    }
+  // ✅ 세션 상태 스냅샷 (보안 강화 버전)
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  static logSessionSnapshot(_sessionId: string, _state: Record<string, unknown>) {
+    // 프로덕션에서는 세션 스냅샷 로그 출력하지 않음
   }
 
   // ✅ 내부 헬퍼 메서드들
@@ -233,7 +203,7 @@ export class SessionLogger {
   static clearDebugEvents() {
     if (this.isDebugMode) {
       localStorage.removeItem('session_debug_events');
-      console.log(`${this.LOG_PREFIX} 🗑️  Debug events cleared`);
+      // 프로덕션에서는 디버그 이벤트 클리어 로그 출력하지 않음
     }
   }
 

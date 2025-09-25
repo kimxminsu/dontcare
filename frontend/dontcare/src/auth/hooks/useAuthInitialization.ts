@@ -84,7 +84,7 @@ export const useAuthInitialization = () => {
           authStore.saveUserToStorage(freshUser);
         } catch {
           // 사용자 정보 갱신 실패해도 토큰은 유효하므로 계속 진행
-          console.warn('사용자 정보 갱신 실패, 캐시된 정보 사용');
+          // 사용자 정보 갱신 실패, 캐시된 정보 사용
         }
 
         setState({

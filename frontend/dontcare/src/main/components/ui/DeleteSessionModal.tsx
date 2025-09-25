@@ -19,8 +19,8 @@ export function DeleteSessionModal({ trigger, onConfirm, sessionName }: DeleteSe
     try {
       await onConfirm();
       setOpen(false);
-    } catch (error) {
-      console.error('Failed to delete session:', error);
+    } catch {
+      // Failed to delete session
     } finally {
       setIsDeleting(false);
     }
