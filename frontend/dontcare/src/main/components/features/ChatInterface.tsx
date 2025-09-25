@@ -384,7 +384,7 @@ export function ChatInterface() {
             placeholder={
               isSessionLoading
                 ? '세션을 불러오는 중...'
-                : 'Ask anything about markets, stocks, or investment strategies...'
+                : '주식이나 투자에 대해 궁금한 것을 물어보세요...'
             }
             rows={1}
           />
