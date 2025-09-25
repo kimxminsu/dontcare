@@ -8,7 +8,7 @@ import { useMainStore } from '@/main/stores/mainStore';
 import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useQueryClient } from '@tanstack/react-query';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
@@ -63,22 +63,21 @@ export function ChatInterface() {
     }
   }, [focusTick]);
 
-  const determineAgent = useCallback(
-    (message: string) => {
-      const lowerMessage = message.toLowerCase();
+  // ✅ useCallback 제거: 단순한 로직으로 메모이제이션 불필요, React Compiler가 필요시 자동 최적화
+  function determineAgent(message: string) {
+    const lowerMessage = message.toLowerCase();
 
-      for (const agent of agents) {
-        if (agent.keywords.some((keyword) => lowerMessage.includes(keyword))) {
-          return agent.id;
-        }
+    for (const agent of agents) {
+      if (agent.keywords.some((keyword) => lowerMessage.includes(keyword))) {
+        return agent.id;
       }
+    }
 
-      return 'finance'; // 기본 에이전트
-    },
-    [agents],
-  );
+    return 'finance'; // 기본 에이전트
+  }
 
-  const sendMessage = useCallback(async () => {
+  // ✅ useCallback 제거: React Compiler가 자동 최적화, 사용자 액션에 의해서만 호출되므로 재생성 오버헤드 무시할 수 있음
+  async function sendMessage() {
     if (!inputValue.trim() || isSessionLoading) return;
 
     // 에러 상태 초기화
@@ -267,25 +266,7 @@ export function ChatInterface() {
       setIsTyping(false);
       setActiveAgent(null);
     }
-  }, [
-    inputValue,
-    activeSession,
-    determineAgent,
-    setIsFirstMessage,
-    setActiveAgent,
-    addMessage,
-    updateStreamingMessage,
-    completeStreamingMessage,
-    setIsTyping,
-    setActiveSession,
-    addSession,
-    setSessions,
-    clear,
-    queryClient,
-    isSessionLoading,
-    sessionLoadError,
-    setSessionLoadError,
-  ]);
+  }
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
