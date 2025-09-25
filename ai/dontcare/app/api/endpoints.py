@@ -273,7 +273,10 @@ async def create_session(body: dict) -> JSONResponse:
 
     # 세션 생성 성공 시 캐시 무효화 (Google Cloud API 구조 그대로 유지)
     if r.status_code < 400:
+        # 세션 목록 캐시 무효화
         session_cache.invalidate(f"sessions_{user_id}")
+        # 관련 세션 상세 캐시도 무효화 (새 세션이므로 직접적 영향은 없지만 안전상)
+        session_cache.invalidate(f"session_detail_{user_id}")
 
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
@@ -376,21 +379,39 @@ async def list_sessions(
         )
 
 
-# 3) 세션 조회
+# 3) 세션 조회 (캐싱 최적화)
 @router.get("/sessions/{session_id}")
 async def get_session(user_id: str, session_id: str) -> JSONResponse:
+    # 세션별 캐시 키 생성
+    cache_key = f"session_detail_{user_id}_{session_id}"
+
+    # 캐시 조회 시도
+    cached_session, cache_type = session_cache.get_with_info(cache_key)
+    if cached_session:
+        return JSONResponse({
+            "output": cached_session,
+            "cached": True,
+            "cache_type": cache_type,
+            "cache_key": cache_key
+        })
+
     payload = {
         "classMethod": "async_get_session",
         "input": {"user_id": user_id, "session_id": session_id},
     }
+
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
     if r.status_code >= 400:
         return _err(r)
 
-    # 응답 데이터 그대로 반환 (Google Cloud API 구조 유지)
-    return JSONResponse(r.json())
+    # 응답 데이터 캐시 저장 (세션 상세는 짧은 TTL 사용)
+    session_data = r.json()
+    session_cache_short = HybridCache(ttl_seconds=60)  # 1분 캐시
+    session_cache_short.set(cache_key, session_data)
+
+    return JSONResponse(session_data)
 
 
 # 4) 세션 업데이트 (displayName 설정)
@@ -422,6 +443,13 @@ async def update_session(session_id: str, user_id: str, body: dict) -> JSONRespo
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.patch(patch_url, headers=_headers(), json=update_payload)
 
+    # 세션 업데이트 성공 시 캐시 무효화
+    if r.status_code < 400:
+        # 세션 목록 캐시 무효화 (displayName이 변경되므로)
+        session_cache.invalidate(f"sessions_{user_id}")
+        # 업데이트된 세션의 상세 캐시 무효화
+        session_cache.invalidate(f"session_detail_{user_id}_{session_id}")
+
     return _err(r) if r.status_code >= 400 else JSONResponse(r.json())
 
 
@@ -442,7 +470,12 @@ async def delete_session(user_id: str, session_id: str) -> JSONResponse:
 
     # 세션 삭제 성공 시 캐시 무효화
     if r.status_code < 400:
+        # 세션 목록 캐시 무효화
         session_cache.invalidate(f"sessions_{user_id}")
+        # 삭제된 세션의 상세 캐시 무효화
+        session_cache.invalidate(f"session_detail_{user_id}_{session_id}")
+        # 관련 세션 상세 캐시도 광범위 무효화
+        session_cache.invalidate(f"session_detail_{user_id}")
 
     return _err(r) if r.status_code >= 400 else JSONResponse({"message": "Session deleted successfully"})
 
