@@ -36,7 +36,7 @@ REDIS_MAX_CONNECTIONS = int(os.getenv("REDIS_MAX_CONNECTIONS", "200"))
 BASE_V1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
 BASE_V1BETA1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
 QUERY_URL = f"{BASE_V1}:query"
-STREAM_QUERY_URL = f"{BASE_V1BETA1}:streamQuery"
+STREAM_QUERY_URL = f"{BASE_V1BETA1}:streamQuery?alt=sse"
 
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 
