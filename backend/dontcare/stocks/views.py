@@ -2,7 +2,7 @@
 """
 주식 시세 조회 API 뷰
 
-한국투자증권 Open API를 활용하여 국내외 주식 시세 정보를 제공하는 API 엔드포인트
+한국투자증권 Open API를 활용하여 국내 주식 시세 정보를 제공하는 API 엔드포인트
 """
 
 import logging
@@ -22,8 +22,6 @@ from .utils import (
     create_standardized_response,
     safe_float_conversion,
     MARKET_INDICES,
-    EXCHANGE_CODES,
-    OVERSEAS_INDICES,
 )
 
 logger = logging.getLogger(__name__)
@@ -114,7 +112,7 @@ def get_all_markets(request):
     모든 시장 지수 일괄 조회
 
     Returns:
-        JSON: 코스피, 코스닥, 나스닥 지수 정보
+        JSON: 코스피, 코스닥 지수 정보
     """
     logger.info(
         f"Market data request from IP: {request.META.get('REMOTE_ADDR', 'Unknown')}"
@@ -212,115 +210,6 @@ def get_all_markets(request):
                 title="코스닥",
                 market="코스닥",
                 price="800.00",
-                change="0.00",
-                change_rate="0.00",
-                sign="0",
-            )
-        )
-
-    # 나스닥 종합지수
-    try:
-        nasdaq_data = None
-        successful_symbol = None
-        nasdaq_symbols = OVERSEAS_INDICES["nasdaq"]
-        logger.info(
-            f"🔍 NASDAQ COMPOSITE INDEX SEARCH: Testing {len(nasdaq_symbols)} symbols"
-        )
-        logger.info(f"Symbol list: {nasdaq_symbols[:5]}... (showing first 5)")
-
-        # 여러 심볼 형식 시도
-        for i, symbol in enumerate(nasdaq_symbols, 1):
-            try:
-                logger.info(
-                    f"📊 Testing NASDAQ symbol [{i}/{len(nasdaq_symbols)}]: '{symbol}'"
-                )
-                nasdaq_data = client.get_overseas_index_price(
-                    symbol, EXCHANGE_CODES["nasdaq"]
-                )
-
-                if nasdaq_data.get("rt_cd") == "0":
-                    output_data = nasdaq_data.get("output", {})
-                    last_price = output_data.get("last", "").strip()
-
-                    if last_price:
-                        successful_symbol = symbol
-                        logger.info(
-                            f"🎯 NASDAQ SUCCESS: Symbol '{symbol}' returned price {last_price}"
-                        )
-                        break
-                    else:
-                        logger.warning(
-                            f"📈 NASDAQ EMPTY: Symbol '{symbol}' - rt_cd=0 but no price data"
-                        )
-                        logger.debug(f"Output data: {output_data}")
-                else:
-                    logger.warning(
-                        f"❌ NASDAQ FAILED: Symbol '{symbol}' - rt_cd={nasdaq_data.get('rt_cd')}, msg={nasdaq_data.get('msg1')}"
-                    )
-            except Exception as symbol_error:
-                logger.warning(
-                    f"💥 NASDAQ EXCEPTION: Symbol '{symbol}' failed with error: {symbol_error}"
-                )
-                continue
-
-        if nasdaq_data and nasdaq_data.get("rt_cd") == "0":
-            output = nasdaq_data.get("output", {})
-            last_price = output.get("last", "0")
-            diff_value = safe_float_conversion(output.get("diff", "0"))
-            rate_value = output.get("rate", "0")
-
-            if last_price and last_price.strip():
-                logger.info(
-                    f"🎉 NASDAQ DATA RETRIEVED: Using symbol '{successful_symbol}' for Composite Index display"
-                )
-
-                results.append(
-                    create_standardized_response(
-                        title="나스닥 종합지수",  # 항상 "나스닥 종합지수"로 표시
-                        market="나스닥",
-                        price=last_price,
-                        change=str(diff_value),
-                        change_rate=rate_value,
-                        sign="+" if diff_value >= 0 else "-",
-                    )
-                )
-            else:
-                # 빈 데이터 시 기본값
-                logger.warning(
-                    "NASDAQ API returned empty price data, using placeholder"
-                )
-                results.append(
-                    create_standardized_response(
-                        title="나스닥 종합지수",
-                        market="나스닥",
-                        price="18000.00",
-                        change="0.00",
-                        change_rate="0.00",
-                        sign="0",
-                    )
-                )
-        else:
-            logger.warning(
-                f"KIS API error for NASDAQ: {nasdaq_data.get('msg1', 'Unknown error') if nasdaq_data else 'No response'}"
-            )
-            # API 오류 시 기본값
-            results.append(
-                create_standardized_response(
-                    title="나스닥 종합지수",
-                    market="나스닥",
-                    price="18000.00",
-                    change="0.00",
-                    change_rate="0.00",
-                    sign="0",
-                )
-            )
-    except Exception as e:
-        logger.warning(f"Failed to fetch NASDAQ data: {str(e)}")
-        results.append(
-            create_standardized_response(
-                title="나스닥 종합지수",
-                market="나스닥",
-                price="18000.00",
                 change="0.00",
                 change_rate="0.00",
                 sign="0",

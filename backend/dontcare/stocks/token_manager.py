@@ -4,6 +4,7 @@ KIS API 토큰 관리 모듈
 
 Redis를 사용하여 KIS API 액세스 토큰을 캐시하고 관리합니다.
 여러 사용자가 동시에 접속해도 하나의 토큰을 공유하여 효율적으로 API를 사용할 수 있습니다.
+국내외 구분 없이 동일한 토큰을 사용합니다.
 """
 
 import os
@@ -37,7 +38,7 @@ class KISTokenManager:
     - 동시성 제어를 위한 락 메커니즘
     """
 
-    # Redis 키 상수
+    # Redis 키 상수 (국내외 공용)
     TOKEN_KEY = "kis_api_token"
     TOKEN_EXPIRES_KEY = "kis_api_token_expires"
     TOKEN_LOCK_KEY = "kis_api_token_lock"
@@ -67,6 +68,7 @@ class KISTokenManager:
         """
         유효한 토큰을 반환합니다.
         토큰이 없거나 만료되었으면 자동으로 갱신합니다.
+        국내외 구분 없이 동일한 토큰을 사용합니다.
 
         Returns:
             str: 유효한 액세스 토큰
@@ -299,7 +301,7 @@ class KISTokenManager:
                 seconds=expires_in - self.TOKEN_BUFFER_TIME
             )
 
-            # 가능하면 Redis에 토큰과 만료시간 저장 (실패해도 토큰은 반환)
+            # 직접 요청된 토큰도 캐시에 저장 시도 (실패해도 토큰은 반환)
             try:
                 cache.set(self.TOKEN_KEY, token, timeout=expires_in)
                 cache.set(
