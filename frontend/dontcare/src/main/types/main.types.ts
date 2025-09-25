@@ -112,4 +112,8 @@ export interface MainStore {
   clearMessages: () => void;
   startNewChat: () => void;
   loadSessionMessages: (sessionId: string) => Promise<void>;
+  // 실시간 에이전트 연동 메서드
+  updateAgentStatus: (agentId: string, status: 'ready' | 'processing') => void;
+  syncWithRealTimeAgents: (realTimeAgents: import('@/main/types/agents').RealTimeAgent[]) => void;
+  refreshAgents: () => void;
 }

@@ -1,101 +1,111 @@
 import { vertexAIService } from '@/main/services/vertexAiService';
 import type { Agent, ChatMessage, MainStore, Session, User } from '@/main/types/main.types';
+import { AGENT_CONFIG } from '@/main/types/agents';
+import type { RealTimeAgent } from '@/main/types/agents';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
-const defaultAgents: Agent[] = [
-  {
-    id: 'news',
-    name: '뉴스 비서',
-    description: '실시간 뉴스 정보 수집 및 요약',
-    icon: 'N',
-    status: 'ready',
-    sampleQuestion: '오늘 삼성전자 관련된 최신 뉴스 알려줘',
-    keywords: [
-      'news',
-      'market',
-      'event',
-      'announcement',
-      'sentiment',
-      'latest',
-      'today',
-      'update',
-      'headline',
-    ],
-    color: '#3b82f6',
-  },
-  {
-    id: 'finance',
-    name: '재무 비서',
-    description: '기업 재무제표 및 밸류에이션 분석',
-    icon: 'F',
-    status: 'ready',
-    sampleQuestion: '네이버 2022년 재무제표 분석해줘',
-    keywords: [
-      'financial',
-      'earnings',
-      'revenue',
-      'profit',
-      'valuation',
-      'fundamental',
-      'balance',
-      'income',
-      'cash flow',
-      'portfolio',
-    ],
-    color: '#10b981',
-  },
-  {
-    id: 'technical',
-    name: '기술 비서',
-    description: '차트 패턴 및 기술적 지표 분석',
-    icon: 'T',
-    status: 'ready',
-    sampleQuestion: '애플 주가의 최근 RSI랑 MACD 추세 분석해줘',
-    keywords: [
-      'technical',
-      'chart',
-      'pattern',
-      'indicator',
-      'rsi',
-      'macd',
-      'moving average',
-      'support',
-      'resistance',
-      'trend',
-    ],
-    color: '#f59e0b',
-  },
-  {
-    id: 'backtest',
-    name: '백테스트 비서',
-    description: '전략 테스트 및 성과 분석',
-    icon: 'B',
-    status: 'ready',
-    sampleQuestion: '테슬라 최근 3년간 투자 전략 백테스트 결과와 리스크 분석해줘',
-    keywords: [
-      'backtest',
-      'strategy',
-      'historical',
-      'performance',
-      'optimization',
-      'test',
-      'simulate',
-    ],
-    color: '#ef4444',
-  },
-  {
-    id: 'report',
-    name: '리포트 비서',
-    description: '종합 분석 및 리포트 작성',
-    icon: 'R',
-    status: 'ready',
-    sampleQuestion:
-      '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 리스크 평가까지 종합한 투자 분석 보고서를 작성해줘.',
-    keywords: ['report', 'strategy', 'historical', 'performance', 'optimization'],
-    color: '#512d9bff',
-  },
-];
+// RealTimeAgent를 호환 가능한 Agent로 변환하는 함수
+function convertRealTimeAgentToAgent(
+  realTimeAgent: RealTimeAgent,
+  status: 'ready' | 'processing' = 'ready',
+): Agent {
+  // 에이전트별 맞춤 설정
+  const agentMappings = {
+    financial_analyst_agent: {
+      sampleQuestion: '네이버 2022년 재무제표 분석해줘',
+      keywords: [
+        'financial',
+        'earnings',
+        'revenue',
+        'profit',
+        'valuation',
+        'fundamental',
+        'balance',
+        'income',
+        'cash flow',
+      ],
+      color: '#10b981',
+    },
+    market_analyst_agent: {
+      sampleQuestion: '애플 주가의 최근 RSI랑 MACD 추세 분석해줘',
+      keywords: [
+        'technical',
+        'chart',
+        'pattern',
+        'indicator',
+        'rsi',
+        'macd',
+        'moving average',
+        'support',
+        'resistance',
+        'trend',
+      ],
+      color: '#f59e0b',
+    },
+    news_analyst_agent: {
+      sampleQuestion: '오늘 삼성전자 관련된 최신 뉴스 알려줘',
+      keywords: [
+        'news',
+        'market',
+        'event',
+        'announcement',
+        'sentiment',
+        'latest',
+        'today',
+        'update',
+        'headline',
+      ],
+      color: '#3b82f6',
+    },
+    risk_analyst_agent: {
+      sampleQuestion: '테슬라 최근 3년간 투자 전략 백테스트 결과와 리스크 분석해줘',
+      keywords: [
+        'backtest',
+        'strategy',
+        'historical',
+        'performance',
+        'optimization',
+        'test',
+        'simulate',
+        'risk',
+      ],
+      color: '#ef4444',
+    },
+    root_agent: {
+      sampleQuestion:
+        '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 리스크 평가까지 종합한 투자 분석 보고서를 작성해줘.',
+      keywords: ['report', 'strategy', 'comprehensive', 'analysis', 'investment'],
+      color: '#8B5CF6',
+    },
+  };
+
+  const mapping = agentMappings[realTimeAgent.id as keyof typeof agentMappings] || {
+    sampleQuestion: `${realTimeAgent.name}에게 질문해보세요`,
+    keywords: realTimeAgent.tools,
+    color: '#6B7280',
+  };
+
+  return {
+    id: realTimeAgent.id,
+    name: realTimeAgent.name,
+    description: realTimeAgent.description,
+    icon: realTimeAgent.icon,
+    status,
+    sampleQuestion: mapping.sampleQuestion,
+    keywords: mapping.keywords,
+    color: mapping.color,
+  };
+}
+
+// AGENT_CONFIG 기반으로 기본 에이전트 생성
+function createDefaultAgents(): Agent[] {
+  return Object.values(AGENT_CONFIG).map((realTimeAgent) =>
+    convertRealTimeAgentToAgent(realTimeAgent, 'ready'),
+  );
+}
+
+const defaultAgents: Agent[] = createDefaultAgents();
 
 // 기본값을 제거하고 localStorage에서 불러오도록 변경 필요
 const defaultUser: User = {
@@ -198,6 +208,33 @@ export const useMainStore = create<MainStore>()(
         });
       },
 
+      // 에이전트 상태 업데이트 (실시간 연동)
+      updateAgentStatus: (agentId: string, status: 'ready' | 'processing') => {
+        set((state) => ({
+          agents: state.agents.map((agent) =>
+            agent.id === agentId ? { ...agent, status } : agent,
+          ),
+        }));
+      },
+
+      // RealTimeAgent 목록으로 동기화
+      syncWithRealTimeAgents: (realTimeAgents: RealTimeAgent[]) => {
+        const convertedAgents = realTimeAgents.map((realTimeAgent) =>
+          convertRealTimeAgentToAgent(
+            realTimeAgent,
+            realTimeAgent.isActive ? 'processing' : 'ready',
+          ),
+        );
+
+        set({ agents: convertedAgents });
+      },
+
+      // 에이전트 목록 새로고침
+      refreshAgents: () => {
+        const freshAgents = createDefaultAgents();
+        set({ agents: freshAgents });
+      },
+
       loadSessionMessages: async (sessionId: string) => {
         try {
           set({ isLoading: true, isSessionLoading: true, sessionLoadError: null });
@@ -250,11 +287,15 @@ export const useMainStore = create<MainStore>()(
           // sessionState에서 추가 메시지 추출
           if (Object.keys(sessionState).length > 0) {
             // 🆕 이미 추가된 메시지의 content 목록 생성 (중복 방지용)
-            const existingContents = new Set(messages.map(msg => msg.content.trim()));
+            const existingContents = new Set(messages.map((msg) => msg.content.trim()));
 
             // new_search_agent_output과 같은 AI 응답 데이터 처리
             for (const [key, value] of Object.entries(sessionState)) {
-              if (typeof value === 'string' && value.trim() && !existingContents.has(value.trim())) {
+              if (
+                typeof value === 'string' &&
+                value.trim() &&
+                !existingContents.has(value.trim())
+              ) {
                 const agentType = key.includes('news')
                   ? 'news'
                   : key.includes('finance')
@@ -285,10 +326,11 @@ export const useMainStore = create<MainStore>()(
 
           // 🆕 중복 메시지 제거 로직 추가
           const uniqueMessages = messages.reduce((acc: ChatMessage[], current: ChatMessage) => {
-            const exists = acc.some(msg =>
-              msg.content.trim() === current.content.trim() &&
-              msg.type === current.type &&
-              Math.abs(msg.timestamp.getTime() - current.timestamp.getTime()) < 2000 // 2초 이내
+            const exists = acc.some(
+              (msg) =>
+                msg.content.trim() === current.content.trim() &&
+                msg.type === current.type &&
+                Math.abs(msg.timestamp.getTime() - current.timestamp.getTime()) < 2000, // 2초 이내
             );
 
             if (!exists) {
