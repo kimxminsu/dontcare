@@ -13,8 +13,8 @@ export function Sidebar({ isCollapsed, onToggleSidebar }: SidebarProps) {
 
   return (
     <div
-      className={`relative z-50 flex w-72 flex-shrink-0 flex-col border-r border-border-color bg-bg-secondary transition-all duration-300 ${
-        isCollapsed ? '-ml-72' : ''
+      className={`relative z-50 flex w-52 flex-shrink-0 flex-col border-r border-border-color bg-bg-secondary transition-all duration-300 ${
+        isCollapsed ? '-ml-52' : ''
       } max-[1200px]:hidden`}
     >
       {/* 사이드바가 열려있을 때 상단 헤더 (서비스명과 토글 버튼) */}
