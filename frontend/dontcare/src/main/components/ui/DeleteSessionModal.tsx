@@ -1,8 +1,8 @@
-import { useState } from 'react';
-import * as React from 'react';
-import * as DialogPrimitive from '@radix-ui/react-dialog';
-import { cn } from '@/shared/lib/utils';
 import { Button } from '@/shared/components/ui/button';
+import { cn } from '@/shared/lib/utils';
+import * as DialogPrimitive from '@radix-ui/react-dialog';
+import * as React from 'react';
+import { useState } from 'react';
 
 interface DeleteSessionModalProps {
   trigger: (openModal: () => void) => React.ReactElement;
@@ -20,7 +20,7 @@ export function DeleteSessionModal({ trigger, onConfirm, sessionName }: DeleteSe
       await onConfirm();
       setOpen(false);
     } catch {
-      // Failed to delete session
+      // 세션 삭제 실패
     } finally {
       setIsDeleting(false);
     }

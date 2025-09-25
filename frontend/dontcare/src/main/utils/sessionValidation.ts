@@ -3,8 +3,8 @@
  * TypeScript 타입 가드와 런타임 검증 제공
  */
 
-import type { Session } from '@/main/types/main.types';
 import { extractSessionId } from '@/main/services/vertexAiService';
+import type { Session } from '@/main/types/main.types';
 import { SessionLogger } from '@/main/utils/sessionLogger';
 
 // ✅ 세션 검증 오류 타입 정의
@@ -86,14 +86,14 @@ export function validateSession(
 
   // null/undefined 체크
   if (!session) {
-    result.errors.push('Session is null or undefined');
+    result.errors.push('세션이 null이거나 undefined입니다');
     SessionLogger.debug('SessionValidation', 'Session is null or undefined', { context });
     return result;
   }
 
   // 객체 타입 체크
   if (!isSessionLike(session)) {
-    result.errors.push('Session is not an object');
+    result.errors.push('세션이 객체가 아닙니다');
     SessionLogger.debug('SessionValidation', 'Session is not an object', {
       context,
       type: typeof session,
@@ -110,14 +110,14 @@ export function validateSession(
     result.sessionId = sessionId;
 
     if (!sessionId) {
-      result.errors.push('Cannot extract session ID from session name');
+      result.errors.push('세션 이름에서 세션 ID를 추출할 수 없습니다');
       SessionLogger.warn('SessionValidation', 'Cannot extract session ID', {
         context,
         name: s.name,
       });
     }
   } else {
-    result.errors.push('Session name is missing or not a string');
+    result.errors.push('세션 이름이 누락되었거나 문자열이 아닙니다');
     SessionLogger.warn('SessionValidation', 'Session name validation failed', {
       context,
       nameType: typeof s.name,
@@ -127,21 +127,21 @@ export function validateSession(
 
   // ✅ Display name 검증
   if (typeof s.displayName !== 'string') {
-    result.errors.push('Display name is missing or not a string');
+    result.errors.push('표시 이름이 누락되었거나 문자열이 아닙니다');
   } else if (s.displayName.length === 0) {
-    result.warnings.push('Display name is empty');
+    result.warnings.push('표시 이름이 비어있습니다');
   } else if (s.displayName === 'Session unknown') {
-    result.warnings.push('Display name is default value');
+    result.warnings.push('표시 이름이 기본값입니다');
   }
 
   // ✅ 상태 필드 검증
   if (s.state !== undefined && typeof s.state !== 'object') {
-    result.errors.push('Session state must be an object if provided');
+    result.errors.push('세션 상태는 제공되는 경우 객체여야 합니다');
   }
 
   // ✅ 이벤트 필드 검증
   if (s.events !== undefined && !Array.isArray(s.events)) {
-    result.errors.push('Session events must be an array if provided');
+    result.errors.push('세션 이벤트는 제공되는 경우 배열이어야 합니다');
   }
 
   // ✅ 복구 가능성 평가

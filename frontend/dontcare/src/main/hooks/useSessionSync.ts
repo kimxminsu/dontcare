@@ -1,6 +1,6 @@
-import { useEffect, useRef, useCallback } from 'react';
-import { useMainStore } from '@/main/stores/mainStore';
 import { extractSessionId } from '@/main/services/vertexAiService';
+import { useMainStore } from '@/main/stores/mainStore';
+import { useCallback, useEffect, useRef } from 'react';
 
 /**
  * 세션 상태 동기화를 보장하는 커스텀 훅
@@ -53,29 +53,29 @@ export function useSessionSync() {
   const recoverSession = useCallback(
     async (sessionId: string) => {
       if (isSessionLoading) {
-        // Recovery skipped - already loading session
+        // 복구 건너뜀 - 이미 세션 로딩 중
         return;
       }
       if (retryCountRef.current >= maxRetries) {
-        // Recovery skipped - max retries exceeded
+        // 복구 건너뜀 - 최대 재시도 횟수 초과
         return;
       }
 
       try {
         retryCountRef.current++;
-        // Recovery attempt ${retryCountRef.current}/${maxRetries} for session: ${sessionId}
+        // 세션 복구 시도 ${retryCountRef.current}/${maxRetries}: ${sessionId}
 
         // ✅ 강제로 세션 재로드 시도
         await loadSessionMessages(sessionId);
 
         // ✅ 복구 성공 시 재시도 카운터 리셋 및 검증
         retryCountRef.current = 0;
-        // Recovery successful: ${sessionId}
+        // 복구 성공: ${sessionId}
       } catch (error) {
-        // Recovery failed
+        // 복구 실패
 
         if (retryCountRef.current >= maxRetries) {
-          // Max recovery attempts reached, falling back to graceful failure
+          // 최대 복구 시도 횟수 도달, 우아한 실패로 전환
 
           // ✅ 부드러운 실패 처리 - 에러를 숨기고 새 세션으로 전환
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
@@ -85,7 +85,7 @@ export function useSessionSync() {
             errorMessage.includes('410')
           ) {
             // 세션이 삭제되었거나 존재하지 않는 경우 - 조용히 새 채팅으로 전환
-            // Session not found, quietly starting new chat
+            // 세션을 찾을 수 없음, 조용히 새 채팅 시작
             setSessionLoadError(null);
             // 새 채팅 시작 (웰컴 화면으로 이동)
             const { startNewChat } = useMainStore.getState();
@@ -114,7 +114,7 @@ export function useSessionSync() {
 
     // ✅ 세션 ID가 없는 경우 조기 종료 (무한 루프 방지)
     if (!sessionId) {
-      // No session ID extractable, clearing active session
+      // 추출 가능한 세션 ID 없음, 활성 세션 클리어
       setSessionLoadError('세션 ID를 찾을 수 없습니다.');
       return;
     }
@@ -126,19 +126,19 @@ export function useSessionSync() {
 
     // ✅ 로딩 중이면 검증 건너뛰기 (무한 루프 방지)
     if (isSessionLoading) {
-      // Skipping validation - session loading in progress
+      // 검증 건너뜀 - 세션 로딩 진행 중
       return;
     }
 
     // 세션 유효성 검사
     if (!isValidSession(activeSession)) {
-      // Invalid session detected - attempting recovery
+      // 무효한 세션 감지 - 복구 시도
 
       // ✅ 복구 시도 전에 중복 실행 방지
       if (retryCountRef.current === 0) {
         recoverSession(sessionId);
       } else {
-        // Recovery already in progress, skipping
+        // 복구가 이미 진행 중, 건너뜀
       }
       return;
     }
@@ -147,7 +147,7 @@ export function useSessionSync() {
     lastValidationRef.current = sessionId;
     retryCountRef.current = 0;
 
-    // Session validation completed successfully
+    // 세션 검증이 성공적으로 완료됨
   }, [activeSession, isSessionLoading, setSessionLoadError, isValidSession, recoverSession]);
 
   /**
@@ -155,7 +155,7 @@ export function useSessionSync() {
    */
   useEffect(() => {
     if (sessionLoadError) {
-      // Session error detected
+      // 세션 오류 감지됨
     }
   }, [sessionLoadError]);
 

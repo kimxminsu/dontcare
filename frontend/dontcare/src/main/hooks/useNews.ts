@@ -1,7 +1,7 @@
 // src/main/hooks/useNews.ts
-import { useQuery } from '@tanstack/react-query';
 import { fetchNews, NEWS_QUERY_KEY } from '@/main/lib/newsQuery';
 import type { NewsItem } from '@/main/types/main.types';
+import { useQuery } from '@tanstack/react-query';
 
 type UseNewsOptions = {
   autoRefreshMs?: number; // 예: 60_000
@@ -51,10 +51,10 @@ export function useNews(options: UseNewsOptions = {}) {
   // 에러 메시지 포맷팅
   const errorMessage = error
     ? error instanceof Error && error.message.includes('fetch')
-      ? 'CORS/Network error: backend 연결 불가'
+      ? 'CORS/네트워크 오류: 백엔드 연결 불가'
       : error instanceof Error
         ? error.message
-        : 'Unknown error'
+        : '알 수 없는 오류'
     : null;
 
   return {

@@ -1,6 +1,6 @@
 // src/main/lib/newsQuery.ts
-import { NEWS_API_URL, getJson } from '@/main/lib/newsApiClient';
 import { adaptNewsResponse } from '@/main/lib/newsAdapter';
+import { NEWS_API_URL, getJson } from '@/main/lib/newsApiClient';
 import type { NewsItem } from '@/main/types/main.types';
 
 type RawNews = {
@@ -31,7 +31,7 @@ export async function fetchNews(): Promise<NewsItem[]> {
   const raw = await getJson<NewsApiResponse>(NEWS_API_URL);
 
   if (!raw?.items || !Array.isArray(raw.items)) {
-    throw new Error('No news data available from the API');
+    throw new Error('API에서 뉴스 데이터를 사용할 수 없습니다');
   }
 
   return adaptNewsResponse(raw);

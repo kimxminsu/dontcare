@@ -1,14 +1,14 @@
+import { SessionLoadingIndicator } from '@/main/components/ui/SessionLoadingIndicator';
+import {
+  SessionRecoveryNotification,
+  useSessionRecovery,
+} from '@/main/components/ui/SessionRecoveryNotification';
 import { extractSessionId, vertexAIService } from '@/main/services/vertexAiService';
 import { useMainStore } from '@/main/stores/mainStore';
 import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SessionLoadingIndicator } from '@/main/components/ui/SessionLoadingIndicator';
-import {
-  SessionRecoveryNotification,
-  useSessionRecovery,
-} from '@/main/components/ui/SessionRecoveryNotification';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
@@ -111,7 +111,7 @@ export function ChatInterface() {
       // ✅ 세션 유효성 재검증 (중요: 무효한 세션 감지 시 null로 설정)
       // useSessionSync가 이미 세션 검증을 담당하므로 간단한 null 체크만 수행
       if (sessionToUse && !sessionToUse.name) {
-        // Invalid session detected during message send, will create new session
+        // 메시지 전송 중 무효한 세션 감지, 새 세션 생성 예정
         sessionToUse = null;
       }
 
@@ -181,7 +181,7 @@ export function ChatInterface() {
 
       // ✅ 스트리밍 전 최종 안전장치
       if (!sessionToUse) {
-        // No session available for streaming, aborting
+        // 스트리밍을 위한 세션을 사용할 수 없음, 중단
         setIsTyping(false);
         setActiveAgent(null);
         return;
@@ -190,7 +190,7 @@ export function ChatInterface() {
       // ✅ 세션 ID 추출 및 검증
       const finalSessionId = extractSessionId(sessionToUse.name);
       if (!finalSessionId) {
-        // Cannot extract session ID from session name, aborting
+        // 세션 이름에서 세션 ID를 추출할 수 없음, 중단
         setIsTyping(false);
         setActiveAgent(null);
 
@@ -206,23 +206,23 @@ export function ChatInterface() {
         return;
       }
 
-      // Starting stream for session
+      // 세션에 대한 스트림 시작
 
       await vertexAIService.streamMessage(
         finalSessionId,
         messageText,
-        activeSession?.appName || 'agents', // 올바른 에이전트 이름 사용
+        'agents', // Always use 'agents' for new streaming API
         // onToken: 스트리밍 메시지에 텍스트 추가
         (content: string) => {
           updateStreamingMessage(aiMessageId, content);
         },
         // onToolCall: 도구 호출 처리 (로깅 또는 표시 가능)
         () => {
-          // Tool call handling
+          // 도구 호출 처리
         },
         // onToolResult: 도구 결과 처리 (로깅 또는 표시 가능)
         () => {
-          // Tool result handling
+          // 도구 결과 처리
         },
         // onComplete: 스트리밍 완료
         () => {
@@ -231,7 +231,7 @@ export function ChatInterface() {
         },
         // onError: ✅ 개선된 에러 처리
         (error: Error) => {
-          // Streaming error
+          // 스트리밍 오류
           setIsTyping(false);
           setActiveAgent(null);
 

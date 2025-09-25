@@ -1,7 +1,7 @@
 // src/main/components/features/MarketWidget.tsx
-import { useEffect, useState } from 'react';
-import type { MarketData } from '@/main/types/main.types';
 import { API_BASE } from '@/main/lib/newsApiClient';
+import type { MarketData } from '@/main/types/main.types';
+import { useEffect, useState } from 'react';
 
 type ApiStockItem = {
   title: string; // "코스피" | "코스닥" | "나스닥 종합지수"
@@ -43,7 +43,7 @@ export function MarketWidget() {
         setMarketData(data.map(normalize));
         setUpdatedAt(new Date().toLocaleTimeString());
       } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : 'failed to load');
+        setError(e instanceof Error ? e.message : '로드 실패');
       } finally {
         setLoading(false);
       }
@@ -58,9 +58,9 @@ export function MarketWidget() {
   return (
     <div className="mb-8 w-full max-w-2xl animate-fade-in-up rounded-xl border border-border-color bg-bg-secondary p-5">
       <div className="mb-4 flex items-center justify-between">
-        <span className="text-sm font-semibold text-text-secondary">MARKET OVERVIEW</span>
+        <span className="text-sm font-semibold text-text-secondary">시장 개요</span>
         <span className="text-xs text-text-muted">
-          {loading ? 'Loading…' : error ? 'Error' : `Updated ${updatedAt}`}
+          {loading ? '로딩 중…' : error ? '오류' : `업데이트됨 ${updatedAt}`}
         </span>
       </div>
 

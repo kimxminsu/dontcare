@@ -1,6 +1,6 @@
-import { useCallback, useState } from 'react';
-import { useMainStore } from '@/main/stores/mainStore';
 import { vertexAIService } from '@/main/services/vertexAiService';
+import { useMainStore } from '@/main/stores/mainStore';
+import { useCallback, useState } from 'react';
 
 export function useSessionActions() {
   const [deletingSessionId, setDeletingSessionId] = useState<string | null>(null);
@@ -20,7 +20,7 @@ export function useSessionActions() {
       try {
         await loadSessionMessages(sessionId);
       } catch {
-        // Failed to load session
+        // 세션 로드 실패
       }
     },
     [deletingSessionId, loadSessionMessages],
@@ -51,7 +51,7 @@ export function useSessionActions() {
         // 세션 목록 새로고침 (useSessionsInfiniteQuery로 처리)
         // 참고: 이는 이 훅을 사용하는 컴포넌트에서 처리됨
       } catch (error) {
-        // Failed to delete session
+        // 세션 삭제 실패
         throw error; // 모달이 에러 상태를 처리하도록 재전파
       } finally {
         setDeletingSessionId(null);

@@ -1,8 +1,8 @@
 // src/main/components/NewsSection.tsx
-import { useCallback, memo } from 'react';
 import { useNews } from '@/main/hooks/useNews';
-import { decodeHtmlEntities } from '@/shared/lib/utils';
 import { useComposerStore } from '@/main/stores/useComposerStore';
+import { decodeHtmlEntities } from '@/shared/lib/utils';
+import { memo, useCallback } from 'react';
 
 // 스켈레톤 카드 컴포넌트
 const NewsSkeletonCard = memo(function NewsSkeletonCard() {
@@ -66,13 +66,13 @@ export const NewsSection = memo(function NewsSection() {
                     : 'bg-success'
               }`}
             ></span>
-            {loading ? 'Loading...' : isFetching ? 'Updating...' : 'Live updates'}
+            {loading ? '로딩 중...' : isFetching ? '업데이트 중...' : '실시간 업데이트'}
           </span>
           <button
             onClick={() => refresh()}
             className="rounded bg-accent-primary/10 px-2 py-1 text-xs text-accent-primary hover:bg-accent-primary/20"
           >
-            Refresh
+            새로고침
           </button>
         </div>
       </div>
@@ -128,7 +128,7 @@ export const NewsSection = memo(function NewsSection() {
                       뉴스 보러 가기
                     </a>
                   ) : (
-                    <span className="text-xs text-text-muted">No link</span>
+                    <span className="text-xs text-text-muted">링크 없음</span>
                   )}
                 </div>
               </div>

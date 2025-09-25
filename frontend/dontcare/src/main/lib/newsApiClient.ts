@@ -2,7 +2,7 @@
 export const API_BASE =
   import.meta.env?.VITE_API_BASE_URL ??
   (() => {
-    throw new Error('VITE_API_BASE_URL environment variable is required');
+    throw new Error('VITE_API_BASE_URL 환경 변수가 필요합니다');
   })();
 export const NEWS_API_URL = `${API_BASE}/crawlings/news/`;
 

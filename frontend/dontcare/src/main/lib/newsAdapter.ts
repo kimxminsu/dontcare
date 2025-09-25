@@ -1,6 +1,6 @@
 // src/main/lib/newsAdapter.ts
-import type { NewsItem } from '@/main/types/main.types';
 import { formatTimeAgo } from '@/main/lib/newsUtils';
+import type { NewsItem } from '@/main/types/main.types';
 
 type RawNews = {
   id?: string | number;
@@ -25,7 +25,7 @@ type NewsApiResponse = {
 export function adaptNewsResponse(payload: NewsApiResponse): NewsItem[] {
   const items = payload?.items ?? [];
   return items.map((n, idx) => {
-    const title = n.title ?? 'No title';
+    const title = n.title ?? '제목 없음';
     const desc = n.description ?? null;
     const when = n.pub_date ?? n.publication_date;
     const url = n.original_link ?? n.link ?? n.url ?? '#';
@@ -37,7 +37,7 @@ export function adaptNewsResponse(payload: NewsApiResponse): NewsItem[] {
     return {
       id: String(n.id ?? `news-${idx}`),
       headline: title,
-      source: n.publisher ?? 'Unknown',
+      source: n.publisher ?? '알 수 없음',
       time: timeAgo,
       url,
       imageUrl: image,

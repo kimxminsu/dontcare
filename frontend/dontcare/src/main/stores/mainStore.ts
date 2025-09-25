@@ -1,7 +1,7 @@
+import { vertexAIService } from '@/main/services/vertexAiService';
+import type { Agent, ChatMessage, MainStore, Session, User } from '@/main/types/main.types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
-import type { MainStore, Agent, User, ChatMessage, Session } from '@/main/types/main.types';
-import { vertexAIService } from '@/main/services/vertexAiService';
 
 const defaultAgents: Agent[] = [
   {
@@ -90,7 +90,8 @@ const defaultAgents: Agent[] = [
     description: '종합 분석 및 리포트 작성',
     icon: 'R',
     status: 'ready',
-    sampleQuestion: '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 리스크 평가까지 종합한 투자 분석 보고서를 작성해줘.',
+    sampleQuestion:
+      '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 리스크 평가까지 종합한 투자 분석 보고서를 작성해줘.',
     keywords: ['report', 'strategy', 'historical', 'performance', 'optimization'],
     color: '#512d9bff',
   },
@@ -308,7 +309,7 @@ export const useMainStore = create<MainStore>()(
             });
           } else {
             // 예상하지 못한 에러만 로그에 기록
-            // Failed to load session messages
+            // 세션 메시지 로드 실패
             const errorMsg =
               error instanceof Error ? error.message : '세션 로드 중 오류가 발생했습니다.';
             set({

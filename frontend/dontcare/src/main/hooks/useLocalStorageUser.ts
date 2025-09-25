@@ -1,7 +1,7 @@
-import { useState, useEffect } from 'react';
 import { useAuthStore } from '@/auth/stores/authStore';
 import type { User } from '@/main/types/main.types';
 import { createDefaultAvatar } from '@/main/utils/avatarUtils';
+import { useEffect, useState } from 'react';
 
 /**
  * Custom hook to read user information from localStorage and transform it
@@ -33,7 +33,7 @@ export function useLocalStorageUser(): User | null {
 
         setUser(transformedUser);
       } catch {
-        // Failed to load user from localStorage
+        // localStorage에서 사용자 로드 실패
         setUser(null);
       }
     };

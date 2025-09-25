@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { useLogout } from '@/auth/hooks/useLogout';
 import { useLocalStorageUser } from '@/main/hooks/useLocalStorageUser';
+import { useState } from 'react';
 
 interface UserProfileProps {
   className?: string;
@@ -28,7 +28,7 @@ export function UserProfile({ className = '' }: UserProfileProps) {
       setIsProfileDropdownOpen(false);
     } catch {
       // 에러는 useLogout 훅에서 처리되고 logoutError를 통해 노출됨
-      // Logout failed
+      // 로그아웃 실패
     }
   };
 

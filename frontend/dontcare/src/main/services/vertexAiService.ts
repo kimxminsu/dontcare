@@ -86,7 +86,7 @@ class VertexAIService {
     });
 
     if (!response.ok) {
-      throw new Error(`Session creation failed: ${response.status}`);
+      throw new Error(`세션 생성 실패: ${response.status}`);
     }
 
     const data = await response.json();
@@ -134,7 +134,7 @@ class VertexAIService {
     const response = await fetch(url, { method: 'GET' });
 
     if (!response.ok) {
-      throw new Error(`List sessions failed: ${response.status}`);
+      throw new Error(`세션 목록 조회 실패: ${response.status}`);
     }
 
     const data = await response.json();
@@ -171,7 +171,7 @@ class VertexAIService {
       const response = await fetch(url, { method: 'GET' });
 
       if (!response.ok) {
-        const errorMessage = `Get session failed: ${response.status}`;
+        const errorMessage = `세션 조회 실패: ${response.status}`;
         SessionLogger.logSessionError(
           sessionId,
           new Error(errorMessage),
@@ -282,9 +282,7 @@ class VertexAIService {
       // ✅ 최종 무결성 검사
       const finalSessionId = this.extractSessionId(session.name);
       if (!finalSessionId || finalSessionId !== sessionId) {
-        const error = new Error(
-          `Session data inconsistency: expected ${sessionId}, got ${finalSessionId}`,
-        );
+        const error = new Error(`세션 데이터 불일치: 예상 ${sessionId}, 실제 ${finalSessionId}`);
         SessionLogger.logSessionError(sessionId, error, 'getSession-id-mismatch', userId);
         SessionLogger.endOperation(operationId, false, error.message);
         throw error;
@@ -341,7 +339,7 @@ class VertexAIService {
       });
 
       if (!response.ok || !response.body) {
-        throw new Error(`Streaming failed: ${response.status}`);
+        throw new Error(`스트리밍 실패: ${response.status}`);
       }
 
       // 디버깅: 응답 헤더 확인
@@ -431,7 +429,7 @@ class VertexAIService {
 
       onComplete();
     } catch (error) {
-      onError(error instanceof Error ? error : new Error('Streaming failed'));
+      onError(error instanceof Error ? error : new Error('스트리밍 실패'));
     }
   }
   async updateSession(sessionId: string, displayName: string): Promise<void> {
@@ -448,7 +446,7 @@ class VertexAIService {
     });
 
     if (!response.ok) {
-      throw new Error(`Update session failed: ${response.status}`);
+      throw new Error(`세션 업데이트 실패: ${response.status}`);
     }
   }
 
@@ -459,7 +457,7 @@ class VertexAIService {
     const response = await fetch(url, { method: 'DELETE' });
 
     if (!response.ok) {
-      throw new Error(`Delete session failed: ${response.status}`);
+      throw new Error(`세션 삭제 실패: ${response.status}`);
     }
   }
 }

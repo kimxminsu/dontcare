@@ -1,7 +1,7 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { ApiStockItem, MarketData } from '@/main/types/main.types';
 import { fetchStocks } from '@/main/services/stocks';
+import type { ApiStockItem, MarketData } from '@/main/types/main.types';
 import { formatNumber } from '@/main/utils/number';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 const normalize = (item: ApiStockItem): MarketData => {
   const rate = Number(item.changeRate);
@@ -40,7 +40,7 @@ export function useMarketData(refreshMs = 60_000) {
       setLoading(false);
     } catch (e: unknown) {
       // ✅ 실패 시 setData를 건드리지 않아 이전 값 유지
-      setError(e instanceof Error ? e.message : 'failed to load');
+      setError(e instanceof Error ? e.message : '로드 실패');
       setLoading(false);
     }
   }, []);
