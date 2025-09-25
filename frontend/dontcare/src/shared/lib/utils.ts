@@ -23,8 +23,8 @@ export function decodeHtmlEntities(text: string): string {
     if (decoded !== text) {
       return decoded;
     }
-  } catch (error) {
-    console.warn('DOM-based HTML decoding failed:', error);
+  } catch {
+    // DOM-based HTML decoding failed
   }
 
   // 정규식 기반 HTML 엔티티 디코딩 (백업 방법)

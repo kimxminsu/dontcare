@@ -87,8 +87,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         name: user.name,
       };
       localStorage.setItem('userInfo', JSON.stringify(safeUserInfo));
-    } catch (error) {
-      console.warn('사용자 정보 localStorage 저장 실패:', error);
+    } catch {
+      // 사용자 정보 localStorage 저장 실패
     }
   },
 
@@ -97,8 +97,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const userInfo = localStorage.getItem('userInfo');
       if (!userInfo) return null;
       return JSON.parse(userInfo);
-    } catch (error) {
-      console.warn('사용자 정보 localStorage 로드 실패:', error);
+    } catch {
+      // 사용자 정보 localStorage 로드 실패
       localStorage.removeItem('userInfo');
       return null;
     }
@@ -107,8 +107,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   clearUserFromStorage: () => {
     try {
       localStorage.removeItem('userInfo');
-    } catch (error) {
-      console.warn('사용자 정보 localStorage 정리 실패:', error);
+    } catch {
+      // 사용자 정보 localStorage 정리 실패
     }
   },
 }));

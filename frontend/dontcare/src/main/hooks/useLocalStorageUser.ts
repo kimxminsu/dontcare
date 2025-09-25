@@ -32,8 +32,8 @@ export function useLocalStorageUser(): User | null {
         };
 
         setUser(transformedUser);
-      } catch (error) {
-        console.warn('Failed to load user from localStorage:', error);
+      } catch {
+        // Failed to load user from localStorage
         setUser(null);
       }
     };
