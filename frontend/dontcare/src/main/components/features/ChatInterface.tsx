@@ -305,14 +305,16 @@ export function ChatInterface() {
 
   return (
     <>
-      {/* ✅ 세션 로딩 인디케이터 */}
+      {/* ✅ 세션 로딩 인디케이터 - 화면 중앙에 위치 */}
       {isSessionLoading && (
-        <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
-          <SessionLoadingIndicator
-            sessionName={activeSession?.displayName}
-            isVisible={isSessionLoading}
-            showProgress={true}
-          />
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-bg-primary/80 backdrop-blur-sm">
+          <div className="mx-4 w-full max-w-md">
+            <SessionLoadingIndicator
+              sessionName={activeSession?.displayName}
+              isVisible={isSessionLoading}
+              showProgress={true}
+            />
+          </div>
         </div>
       )}
 
