@@ -23,12 +23,15 @@ SERVE_WEB_INTERFACE = True
 
 # Call the function to get the FastAPI app instance
 # Ensure the agent directory name ('capital_agent') matches your agent folder
-app: FastAPI = get_fast_api_app(
+adk_app: FastAPI = get_fast_api_app(
     agents_dir=AGENT_DIR,
     session_service_uri=SESSION_SERVICE_URI,
     allow_origins=ALLOWED_ORIGINS,
     web=SERVE_WEB_INTERFACE,
 )
+
+app = FastAPI()
+app.mount("/stream", adk_app)
 
 @app.get("/hello")
 async def read_root():
