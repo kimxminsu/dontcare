@@ -1,233 +1,196 @@
 # -*- coding: utf-8 -*-
 """
-한국투자증권(KIS) Open API 클라이언트 유틸리티
+주식 시세 조회 유틸리티
 
-이 모듈은 한국투자증권 Open API를 사용하여 국내 주식 시세 정보를 가져오는 기능을 제공합니다.
-
-주요 기능:
-- Access Token 발급 및 관리
-- 국내 주식 시세 조회 (코스피, 코스닥)
-- API 요청 및 응답 처리
-
-환경 변수:
-- KIS_APP_KEY: 한국투자증권 앱 키
-- KIS_APP_SECRET: 한국투자증권 앱 시크릿
-- KIS_BASE_URL: API 베이스 URL (기본: https://openapi.koreainvestment.com:9443)
+yfinance를 활용하여 해외 주식 지수 정보를 제공하는 유틸리티
 """
 
-import os
-import requests
 import logging
-from typing import Dict, Optional, Any
+import time
+import random
+from typing import Dict
+from functools import wraps
 from datetime import datetime, timedelta
-
-from .token_manager import get_token_manager, KISTokenError
 
 logger = logging.getLogger(__name__)
 
+# 외부 라이브러리 imports
+try:
+    import yfinance as yf
+    import pandas as pd
+    import requests
 
-class KISAPIError(Exception):
-    """KIS API 관련 기본 예외"""
+    YF_AVAILABLE = True
+except ImportError as e:
+    logger.warning(f"yfinance or related libraries not available: {e}")
+    YF_AVAILABLE = False
 
-    pass
-
-
-class KISAPIConnectionError(KISAPIError):
-    """KIS API 연결 관련 예외"""
-
-    pass
-
-
-class KISAPIAuthenticationError(KISAPIError):
-    """KIS API 인증 관련 예외"""
-
-    pass
+# Rate limiting을 위한 글로벌 변수들
+_last_api_call = None
+_api_call_count = 0
+_rate_limit_window = datetime.now()
 
 
-class KISAPIRateLimitError(KISAPIError):
-    """KIS API Rate Limit 관련 예외"""
-
-    pass
-
-
-class KISAPIClient:
-    """한국투자증권 Open API 클라이언트"""
-
-    def __init__(self):
-        self.app_key = os.getenv("KIS_APP_KEY")
-        self.app_secret = os.getenv("KIS_APP_SECRET")
-        self.base_url = os.getenv(
-            "KIS_BASE_URL", "https://openapi.koreainvestment.com:9443"
-        )
-
-        if not self.app_key or not self.app_secret:
-            raise ValueError(
-                "KIS_APP_KEY and KIS_APP_SECRET environment variables are required"
-            )
-
-        # Redis 기반 토큰 매니저 사용
-        self.token_manager = get_token_manager()
-
-    def _is_token_valid(self, is_overseas: bool = False) -> bool:
-        """토큰 유효성 체크 - 이제 토큰 매니저가 관리"""
-        try:
-            # 토큰 매니저에서 토큰 정보 조회
-            token_info = self.token_manager.get_token_info()
-            return token_info.get("is_valid", False)
-        except Exception as e:
-            logger.warning(f"Error checking token validity: {e}")
-            return False
-
-    def _get_headers(self, tr_id: str, custtype: str = "P") -> Dict[str, str]:
-        """
-        API 요청 헤더 생성
-
-        Args:
-            tr_id: 거래 ID
-            custtype: 고객구분 (P: 개인)
-        """
-        try:
-            # 토큰 매니저에서 유효한 토큰 가져오기 (자동 갱신 포함)
-            token = self.token_manager.get_token()
-        except KISTokenError as e:
-            logger.error(f"Failed to get valid token: {e}")
-            raise KISAPIAuthenticationError(f"토큰 획득 실패: {str(e)}")
-
-        return {
-            "Content-Type": "application/json",
-            "authorization": f"Bearer {token}",
-            "appkey": self.app_key,
-            "appsecret": self.app_secret,
-            "tr_id": tr_id,
-            "custtype": custtype,
-        }
-
-    def _is_token_expired(self) -> bool:
-        """토큰 만료 여부 확인 (하위호환성 유지)"""
-        return not self._is_token_valid(is_overseas=False)
-
-    def _make_request(
-        self,
-        method: str,
-        endpoint: str,
-        tr_id: str,
-        params: Optional[Dict] = None,
-        data: Optional[Dict] = None,
-        custtype: str = "P",
-    ) -> Dict[str, Any]:
-        """API 요청 실행"""
-        url = f"{self.base_url}{endpoint}"
-        headers = self._get_headers(tr_id, custtype)
-
-        try:
-            if method.upper() == "GET":
-                response = requests.get(url, headers=headers, params=params, timeout=30)
-            elif method.upper() == "POST":
-                response = requests.post(
-                    url, headers=headers, json=data, params=params, timeout=30
-                )
-            else:
-                raise ValueError(f"Unsupported HTTP method: {method}")
-
-            response.raise_for_status()
-            return response.json()
-
-        except requests.exceptions.Timeout:
-            logger.error(f"KIS API request timeout: {url}")
-            raise KISAPIConnectionError(f"API 요청 시간 초과: {endpoint}")
-        except requests.exceptions.ConnectionError:
-            logger.error(f"KIS API connection error: {url}")
-            raise KISAPIConnectionError(f"API 연결 오류: {endpoint}")
-        except requests.HTTPError as e:
-            logger.error(f"KIS API HTTP error: {e}")
-            if e.response.status_code == 403:
-                # 토큰 관련 오류 시 캐시 무효화
-                logger.warning("Token authentication failed, invalidating cache")
-                self.token_manager.invalidate_token()
-                raise KISAPIAuthenticationError(f"API 권한 오류: {endpoint}")
-            elif e.response.status_code == 429:
-                raise KISAPIRateLimitError(f"API 요청 횟수 초과: {endpoint}")
-            else:
-                raise KISAPIError(f"API HTTP 오류: {e}")
-        except requests.RequestException as e:
-            logger.error(f"KIS API request failed: {e}")
-            raise KISAPIConnectionError(f"API 요청 실패: {str(e)}")
-        except ValueError as e:
-            logger.error(f"Invalid response from KIS API: {e}")
-            raise KISAPIError(f"API 응답 파싱 오류: {str(e)}")
-
-    def get_domestic_stock_price(
-        self, stock_code: str, market_code: str = "J"
-    ) -> Dict[str, Any]:
-        """
-        국내 주식 현재가 조회
-
-        Args:
-            stock_code: 종목코드 (6자리)
-            market_code: 시장구분코드 (J: 주식, ETF, ETN)
-
-        Returns:
-            주식 현재가 정보
-        """
-        endpoint = "/uapi/domestic-stock/v1/quotations/inquire-price"
-        tr_id = "FHKST01010100"
-
-        params = {"FID_COND_MRKT_DIV_CODE": market_code, "FID_INPUT_ISCD": stock_code}
-
-        return self._make_request("GET", endpoint, tr_id, params=params)
-
-    def get_market_index(self, market_code: str = "0001") -> Dict[str, Any]:
-        """
-        국내 시장 지수 조회
-
-        Args:
-            market_code: 시장코드 (0001: 코스피, 1001: 코스닥)
-
-        Returns:
-            시장 지수 정보
-        """
-        endpoint = "/uapi/domestic-stock/v1/quotations/inquire-index-price"
-        tr_id = "FHPUP02100000"
-
-        params = {"FID_COND_MRKT_DIV_CODE": "U", "FID_INPUT_ISCD": market_code}
-
-        return self._make_request("GET", endpoint, tr_id, params=params)
-
-
-def safe_float_conversion(value: str, default: float = 0.0) -> float:
+def rate_limit_decorator(min_interval=2.0, max_calls_per_minute=10):
     """
-    문자열을 안전하게 float로 변환
+    API 호출에 rate limiting을 적용하는 데코레이터
 
     Args:
-        value: 변환할 문자열 값
-        default: 변환 실패 시 기본값
+        min_interval: 최소 호출 간격 (초)
+        max_calls_per_minute: 분당 최대 호출 수
+    """
+
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            global _last_api_call, _api_call_count, _rate_limit_window
+
+            current_time = datetime.now()
+
+            # 분당 호출 수 제한 체크
+            if current_time - _rate_limit_window > timedelta(minutes=1):
+                _api_call_count = 0
+                _rate_limit_window = current_time
+
+            if _api_call_count >= max_calls_per_minute:
+                wait_time = 60 - (current_time - _rate_limit_window).seconds
+                logger.warning(f"Rate limit reached. Waiting {wait_time} seconds...")
+                time.sleep(wait_time)
+                _api_call_count = 0
+                _rate_limit_window = datetime.now()
+
+            # 최소 간격 체크
+            if _last_api_call is not None:
+                elapsed = (current_time - _last_api_call).total_seconds()
+                if elapsed < min_interval:
+                    wait_time = min_interval - elapsed
+                    logger.info(f"Rate limiting: waiting {wait_time:.2f} seconds")
+                    time.sleep(wait_time)
+
+            _last_api_call = datetime.now()
+            _api_call_count += 1
+
+            return func(*args, **kwargs)
+
+        return wrapper
+
+    return decorator
+
+
+def retry_on_429(max_retries=3, base_delay=1.0):
+    """
+    429 에러 발생 시 exponential backoff로 재시도하는 데코레이터
+
+    Args:
+        max_retries: 최대 재시도 횟수
+        base_delay: 기본 대기 시간 (초)
+    """
+
+    def decorator(func):
+        @wraps(func)
+        def wrapper(*args, **kwargs):
+            for attempt in range(max_retries + 1):
+                try:
+                    return func(*args, **kwargs)
+                except Exception as e:
+                    error_str = str(e).lower()
+
+                    # 429 에러나 rate limit 관련 에러 체크
+                    if (
+                        "429" in error_str
+                        or "too many requests" in error_str
+                        or "rate limit" in error_str
+                    ):
+                        if attempt < max_retries:
+                            # Exponential backoff with jitter
+                            delay = base_delay * (2**attempt) + random.uniform(0, 1)
+                            logger.warning(
+                                f"429 error on attempt {attempt + 1}/{max_retries + 1}. "
+                                f"Retrying in {delay:.2f} seconds..."
+                            )
+                            time.sleep(delay)
+                            continue
+                        else:
+                            logger.error(
+                                f"Max retries reached for 429 error. Falling back to default data."
+                            )
+                            return None
+                    else:
+                        # 다른 종류의 에러는 즉시 재발생
+                        raise e
+            return None
+
+        return wrapper
+
+    return decorator
+
+
+# 간단한 메모리 캐시 구현
+_cache = {}
+_cache_timestamps = {}
+
+
+def get_cached_data(symbol: str, max_age_minutes=5):
+    """
+    캐시된 데이터 조회
+
+    Args:
+        symbol: 주식 심볼
+        max_age_minutes: 캐시 최대 유효 시간 (분)
 
     Returns:
-        변환된 float 값 또는 기본값
+        캐시된 데이터 또는 None
     """
-    if not value or value.strip() == "":
-        return default
+    if symbol not in _cache or symbol not in _cache_timestamps:
+        return None
 
-    try:
-        return float(value)
-    except (ValueError, TypeError):
-        logger.warning(f"Failed to convert '{value}' to float, using default {default}")
-        return default
+    cache_time = _cache_timestamps[symbol]
+    current_time = datetime.now()
+
+    if current_time - cache_time > timedelta(minutes=max_age_minutes):
+        # 캐시 만료
+        del _cache[symbol]
+        del _cache_timestamps[symbol]
+        return None
+
+    logger.info(f"Using cached data for {symbol}")
+    return _cache[symbol]
+
+
+def set_cached_data(symbol: str, data: dict):
+    """
+    데이터를 캐시에 저장
+
+    Args:
+        symbol: 주식 심볼
+        data: 저장할 데이터
+    """
+    _cache[symbol] = data
+    _cache_timestamps[symbol] = datetime.now()
+    logger.info(f"Cached data for {symbol}")
+
+
+def clear_cache():
+    """캐시 초기화"""
+    global _cache, _cache_timestamps
+    _cache.clear()
+    _cache_timestamps.clear()
+    logger.info("Cache cleared")
 
 
 def create_standardized_response(
     title: str, market: str, price: str, change: str, change_rate: str, sign: str
 ) -> Dict[str, str]:
     """
-    표준화된 응답 형식으로 데이터 변환 (한국투자증권 API 필드명 기준)
+    표준화된 응답 형식으로 데이터 변환
 
     Args:
-        title: 종목명 (stck_shrn_iscd)
-        market: 시장명 (rprs_mrkt_kor_name)
-        price: 현재가 (stck_prpr)
-        change: 전일대비 (prdy_vrss)
-        change_rate: 등락률 (prdy_ctrt)
-        sign: 등락부호 (prdy_vrss_sign)
+        title: 종목명
+        market: 시장명
+        price: 현재가
+        change: 전일대비
+        change_rate: 등락률
+        sign: 등락부호 (0: 보합, 1: 상승, 2: 하락)
 
     Returns:
         표준화된 응답 데이터
@@ -242,8 +205,421 @@ def create_standardized_response(
     }
 
 
-# 시장별 대표 종목 코드 (예시)
-MARKET_INDICES = {
-    "kospi": "0001",  # 코스피 지수
-    "kosdaq": "1001",  # 코스닥 지수
+# yfinance용 주요 종목 심볼과 정보
+STOCK_SYMBOLS = {
+    "AAPL": {"name": "Apple Inc", "sector": "Technology"},
+    "MSFT": {"name": "Microsoft Corporation", "sector": "Technology"},
+    "GOOGL": {"name": "Alphabet Inc", "sector": "Technology"},
+    "TSLA": {"name": "Tesla Inc", "sector": "Consumer Cyclical"},
+    "AMZN": {"name": "Amazon.com Inc", "sector": "Consumer Cyclical"},
+    "NVDA": {"name": "NVIDIA Corporation", "sector": "Technology"},
 }
+
+
+# yfinance 관련 함수들 - 429 에러 회피 강화
+@rate_limit_decorator(min_interval=5.0, max_calls_per_minute=5)
+@retry_on_429(max_retries=2, base_delay=3.0)
+def get_stock_data(symbol: str) -> dict:
+    """
+    개별 주식 데이터 조회 (429 에러 회피 강화)
+
+    Args:
+        symbol: 주식 심볼 (예: AAPL)
+
+    Returns:
+        주식 데이터
+    """
+    logger.info(f"Requested data for {symbol}")
+
+    # 먼저 캐시 확인 (더 긴 캐시 시간으로 API 호출 빈도 감소)
+    cached_data = get_cached_data(symbol, max_age_minutes=15)
+    if cached_data is not None:
+        return cached_data
+
+    try:
+        if not YF_AVAILABLE:
+            raise Exception("yfinance library not available")
+
+        # User-Agent 설정으로 API 제한 완화
+        session = requests.Session()
+        session.headers.update(
+            {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            }
+        )
+
+        # 1단계: 최소한의 데이터로 시도
+        try:
+            hist = yf.download(
+                symbol, period="2d", progress=False, session=session, timeout=10
+            )
+        except Exception as e1:
+            logger.warning(f"First attempt failed for {symbol}: {str(e1)}")
+            # 2단계: 더 짧은 기간으로 재시도
+            try:
+                time.sleep(random.uniform(2, 4))  # 추가 대기
+                hist = yf.download(symbol, period="1d", progress=False, timeout=5)
+            except Exception as e2:
+                logger.warning(f"Second attempt failed for {symbol}: {str(e2)}")
+                # 3단계: 완전히 실패 시 빈 DataFrame으로 설정
+                hist = pd.DataFrame()
+
+        if hist.empty:
+            raise Exception("No historical data available")
+
+        # yf.download() 결과 처리
+        latest = hist.iloc[-1]
+        previous = hist.iloc[-2] if len(hist) > 1 else latest
+
+        # Column 접근 방식 조정 (yf.download는 MultiIndex를 가질 수 있음)
+        if isinstance(hist.columns, pd.MultiIndex):
+            # MultiIndex인 경우 (symbol이 포함된 경우)
+            close_col = (
+                ("Close", symbol)
+                if ("Close", symbol) in hist.columns
+                else hist.columns[hist.columns.get_level_values(0) == "Close"][0]
+            )
+            open_col = (
+                ("Open", symbol)
+                if ("Open", symbol) in hist.columns
+                else hist.columns[hist.columns.get_level_values(0) == "Open"][0]
+            )
+            high_col = (
+                ("High", symbol)
+                if ("High", symbol) in hist.columns
+                else hist.columns[hist.columns.get_level_values(0) == "High"][0]
+            )
+            low_col = (
+                ("Low", symbol)
+                if ("Low", symbol) in hist.columns
+                else hist.columns[hist.columns.get_level_values(0) == "Low"][0]
+            )
+            volume_col = (
+                ("Volume", symbol)
+                if ("Volume", symbol) in hist.columns
+                else hist.columns[hist.columns.get_level_values(0) == "Volume"][0]
+            )
+
+            current_close = float(latest[close_col])
+            previous_close = (
+                float(previous[close_col]) if len(hist) > 1 else float(latest[open_col])
+            )
+            open_price = float(latest[open_col])
+            high_price = float(latest[high_col])
+            low_price = float(latest[low_col])
+            volume = int(latest[volume_col])
+        else:
+            # 일반 컬럼인 경우
+            current_close = float(latest["Close"])
+            previous_close = (
+                float(previous["Close"]) if len(hist) > 1 else float(latest["Open"])
+            )
+            open_price = float(latest["Open"])
+            high_price = float(latest["High"])
+            low_price = float(latest["Low"])
+            volume = int(latest["Volume"])
+
+        change = current_close - previous_close
+        change_percent = (change / previous_close * 100) if previous_close != 0 else 0
+
+        data = {
+            "symbol": symbol,
+            "name": STOCK_SYMBOLS.get(symbol, {}).get("name", symbol),
+            "sector": STOCK_SYMBOLS.get(symbol, {}).get("sector", "Unknown"),
+            "price": current_close,
+            "open": open_price,
+            "high": high_price,
+            "low": low_price,
+            "volume": volume,
+            "previous_close": previous_close,
+            "change": change,
+            "change_percent": change_percent,
+            "date": hist.index[-1].strftime("%Y-%m-%d"),
+            "data_source": "yfinance_download",
+        }
+
+        # 캐시에 저장
+        set_cached_data(symbol, data)
+
+        logger.info(f"Successfully retrieved real data for {symbol}")
+        return data
+
+    except Exception as e:
+        error_msg = str(e).lower()
+
+        # 구체적인 에러 타입별 로깅
+        if "429" in error_msg or "too many requests" in error_msg:
+            logger.warning(f"Yahoo Finance API rate limit exceeded for {symbol}")
+        elif "expecting value" in error_msg or "json" in error_msg:
+            logger.warning(
+                f"Invalid JSON response for {symbol} (likely due to 429 error)"
+            )
+        elif "connection" in error_msg or "timeout" in error_msg:
+            logger.warning(f"Network connection issue for {symbol}: {str(e)}")
+        else:
+            logger.warning(f"Unexpected error for {symbol}: {str(e)}")
+
+        logger.warning(f"Falling back to default data for {symbol}")
+
+        # 기본값 반환
+        default_data = get_default_stock_data(symbol)
+        set_cached_data(symbol, default_data)  # 기본값도 캐싱하여 재시도 방지
+        return default_data
+
+
+def get_multiple_stocks_data(symbols: list) -> dict:
+    """
+    429 에러 대응이 강화된 다중 주식 데이터 조회
+
+    Args:
+        symbols: 주식 심볼 리스트
+
+    Returns:
+        각 심볼별 데이터가 포함된 딕셔너리
+    """
+    if not YF_AVAILABLE:
+        logger.error("yfinance library not installed")
+        return {"error": "yfinance not installed"}
+
+    results = {}
+
+    # 개별적으로 조회 (rate limiting 적용됨)
+    for i, symbol in enumerate(symbols):
+        logger.info(f"Processing {symbol} ({i+1}/{len(symbols)})")
+
+        try:
+            # get_stock_data는 이미 rate limiting과 retry가 적용됨
+            stock_data = get_stock_data(symbol)
+            results[symbol] = stock_data
+
+            # 각 요청 사이에 추가 대기 (안전장치)
+            if i < len(symbols) - 1:  # 마지막이 아닐 때만
+                time.sleep(random.uniform(1.5, 2.5))
+
+        except Exception as e:
+            logger.error(f"Failed to get data for {symbol}: {str(e)}")
+            results[symbol] = get_default_stock_data(symbol)
+            results[symbol]["note"] = "Using default data due to API error"
+
+    logger.info(f"Completed processing {len(results)} stocks")
+    return results
+
+
+def get_default_stock_data(symbol: str) -> dict:
+    """
+    기본값 주식 데이터 반환 (API 오류 시 사용)
+
+    Args:
+        symbol: 주식 심볼
+
+    Returns:
+        기본값 데이터
+    """
+    default_data = {
+        "AAPL": {"price": 220.00, "name": "Apple Inc", "sector": "Technology"},
+        "MSFT": {
+            "price": 430.00,
+            "name": "Microsoft Corporation",
+            "sector": "Technology",
+        },
+        "GOOGL": {"price": 160.00, "name": "Alphabet Inc", "sector": "Technology"},
+        "TSLA": {"price": 240.00, "name": "Tesla Inc", "sector": "Consumer Cyclical"},
+        "AMZN": {
+            "price": 170.00,
+            "name": "Amazon.com Inc",
+            "sector": "Consumer Cyclical",
+        },
+        "NVDA": {"price": 450.00, "name": "NVIDIA Corporation", "sector": "Technology"},
+    }
+
+    data = default_data.get(
+        symbol, {"price": 0.00, "name": "Unknown", "sector": "Unknown"}
+    )
+
+    return {
+        "symbol": symbol,
+        "name": data["name"],
+        "sector": data["sector"],
+        "price": data["price"],
+        "open": data["price"],
+        "high": data["price"],
+        "low": data["price"],
+        "volume": 0,
+        "previous_close": data["price"],
+        "change": 0.00,
+        "change_percent": 0.00,
+        "date": "N/A",
+        "data_source": "default",
+    }
+
+
+def get_all_stock_data() -> list:
+    """
+    yfinance 가이드를 기반으로 한 모든 주식 데이터 조회
+    yf.download()을 사용하여 효율적으로 배치 처리
+
+    Returns:
+        주식 데이터 리스트
+    """
+    # 조회할 주식 심볼들
+    symbols = list(STOCK_SYMBOLS.keys())
+
+    try:
+        # 배치로 모든 데이터 조회 (가이드 권장 방법)
+        stocks_data = get_multiple_stocks_data(symbols)
+
+        if "error" in stocks_data:
+            logger.error(f"Batch fetch failed: {stocks_data['error']}")
+            # 에러 시 기본값들로 대체
+            return [get_default_stock_data(symbol) for symbol in symbols]
+
+        results = []
+        for symbol in symbols:
+            if symbol in stocks_data and "error" not in stocks_data[symbol]:
+                results.append(stocks_data[symbol])
+            else:
+                logger.warning(f"Using default data for {symbol}")
+                results.append(get_default_stock_data(symbol))
+
+        logger.info(f"Successfully processed {len(results)} stocks")
+        return results
+
+    except Exception as e:
+        logger.error(f"Failed to get all stock data: {str(e)}")
+        # 전체 실패 시 모든 심볼에 대해 기본값 반환
+        return [get_default_stock_data(symbol) for symbol in symbols]
+
+
+@rate_limit_decorator(min_interval=8.0, max_calls_per_minute=3)
+@retry_on_429(max_retries=1, base_delay=5.0)
+def get_enhanced_stock_data(symbol: str) -> dict:
+    """
+    개별 주식에 대한 상세 정보 조회 (배당, 분할 등 포함)
+    더 엄격한 rate limiting 적용 (상세 데이터는 더 많은 API 호출 필요)
+
+    Args:
+        symbol: 주식 심볼
+
+    Returns:
+        상세 주식 데이터
+    """
+    # 먼저 캐시 확인 (상세 데이터는 더 오래 캐싱)
+    cache_key = f"{symbol}_enhanced"
+    cached_data = get_cached_data(cache_key, max_age_minutes=30)
+    if cached_data is not None:
+        return cached_data
+
+    try:
+        if not YF_AVAILABLE:
+            raise Exception("yfinance library not available")
+
+        # 기본 데이터 가져오기 (이미 rate limited)
+        basic_data = get_stock_data(symbol)
+        if "error" in basic_data:
+            return basic_data
+
+        # User-Agent 설정
+        session = requests.Session()
+        session.headers.update(
+            {
+                "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36"
+            }
+        )
+
+        # 429 에러 방지: yf.download 사용으로 안정성 향상
+        try:
+
+            # download 방식으로 1년 데이터 조회
+            hist_1year = yf.download(
+                symbol, period="1y", progress=False, session=session
+            )
+
+            if not hist_1year.empty:
+                # MultiIndex 처리
+                if isinstance(hist_1year.columns, pd.MultiIndex):
+                    high_col = [col for col in hist_1year.columns if col[0] == "High"][
+                        0
+                    ]
+                    low_col = [col for col in hist_1year.columns if col[0] == "Low"][0]
+                    week_52_high = float(hist_1year[high_col].max())
+                    week_52_low = float(hist_1year[low_col].min())
+                else:
+                    week_52_high = float(hist_1year["High"].max())
+                    week_52_low = float(hist_1year["Low"].min())
+
+                # 기본 정보에 안전하게 계산된 추가 정보 포함
+                basic_data.update(
+                    {
+                        "52_week_high": week_52_high,
+                        "52_week_low": week_52_low,
+                        "enhanced": True,
+                        "enhancement_source": "calculated_from_history",
+                    }
+                )
+            else:
+                # 히스토리 데이터도 없으면 기본값
+                basic_data.update(
+                    {
+                        "52_week_high": basic_data.get("price", 0),
+                        "52_week_low": basic_data.get("price", 0),
+                        "enhanced": False,
+                        "enhancement_source": "fallback_to_current_price",
+                    }
+                )
+
+        except Exception as e:
+            logger.warning(f"Could not fetch enhanced data for {symbol}: {e}")
+            basic_data["enhanced"] = False
+
+        # 캐시에 저장
+        set_cached_data(cache_key, basic_data)
+        return basic_data
+
+    except Exception as e:
+        logger.error(f"Failed to get enhanced data for {symbol}: {e}")
+        fallback_data = get_default_stock_data(symbol)
+        fallback_data["enhanced"] = False
+        set_cached_data(cache_key, fallback_data)
+        return fallback_data
+
+
+def get_cache_status() -> dict:
+    """
+    현재 캐시 상태 조회
+
+    Returns:
+        캐시 상태 정보
+    """
+    current_time = datetime.now()
+    cache_info = {}
+
+    for symbol, timestamp in _cache_timestamps.items():
+        age_minutes = (current_time - timestamp).total_seconds() / 60
+        cache_info[symbol] = {
+            "cached_at": timestamp.strftime("%Y-%m-%d %H:%M:%S"),
+            "age_minutes": round(age_minutes, 2),
+            "data_source": _cache.get(symbol, {}).get("data_source", "unknown"),
+        }
+
+    return {"total_cached_items": len(_cache), "cache_details": cache_info}
+
+
+def force_refresh_symbol(symbol: str) -> dict:
+    """
+    특정 심볼의 캐시를 강제로 새로고침
+
+    Args:
+        symbol: 주식 심볼
+
+    Returns:
+        새로 조회된 데이터
+    """
+    # 캐시에서 제거
+    if symbol in _cache:
+        del _cache[symbol]
+    if symbol in _cache_timestamps:
+        del _cache_timestamps[symbol]
+
+    # 새로 조회
+    logger.info(f"Force refreshing data for {symbol}")
+    return get_stock_data(symbol)
