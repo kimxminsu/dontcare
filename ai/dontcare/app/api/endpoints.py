@@ -12,6 +12,8 @@ import hashlib
 import redis
 import json
 import logging
+from aiohttp import ClientSession
+from starlette.responses import StreamingResponse
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
@@ -467,22 +469,16 @@ async def ai_stream(request: Request):
     payload = {"classMethod": "async_stream_query", "input": input_payload}
 
     async def sse_gen():
-        # async with httpx.AsyncClient(timeout=None) as client:
-        client = httpx.AsyncClient(timeout=None)
-        try:
-            async with client.stream(
-                "POST", STREAM_QUERY_URL, headers=headers, json=payload
-            ) as r:
-                if r.status_code >= 400:
-                    err = await r.aread()
+        async with ClientSession(headers=headers) as session:
+            async with session.post(STREAM_QUERY_URL, json=payload) as resp:
+                if resp.status >= 400:
+                    err = await resp.read()
                     yield f"event: error\ndata: {err.decode()}\n\n".encode()
                     return
-                async for chunk in r.aiter_bytes():
+                async for chunk in resp.content.iter_chunked(1024):
                     if chunk:
                         yield b"data: " + chunk + b"\n\n"
                         await asyncio.sleep(0)
-        finally:
-            await client.aclose()
 
     return StreamingResponse(
         sse_gen(),
