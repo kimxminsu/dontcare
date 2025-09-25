@@ -1,31 +1,23 @@
+import { useCallback } from 'react';
 import { useMainStore } from '@/main/stores/mainStore';
+import { useComposerStore } from '@/main/stores/useComposerStore';
 
 export function AgentsSidebar() {
   const { agents, activeAgent } = useMainStore();
+  const setDraft = useComposerStore((s) => s.setDraft);
+  const requestFocus = useComposerStore((s) => s.requestFocus);
 
-  const insertAgentQuestion = (agentId: string) => {
-    const agent = agents.find((a) => a.id === agentId);
-    if (agent) {
-      const input = document.getElementById('messageInput') as HTMLTextAreaElement;
-      if (input) {
-        input.value = agent.sampleQuestion;
-        input.focus();
-
-        // 텍스트 영역 자동 크기 조정
-        input.style.height = 'auto';
-        input.style.height = Math.min(input.scrollHeight, 200) + 'px';
-
-        // 하이라이트 효과 추가
-        const wrapper = input.closest('.input-wrapper');
-        if (wrapper) {
-          (wrapper as HTMLElement).style.borderColor = 'var(--accent-primary)';
-          setTimeout(() => {
-            (wrapper as HTMLElement).style.borderColor = '';
-          }, 1000);
-        }
+  const insertAgentQuestion = useCallback(
+    (agentId: string) => {
+      const agent = agents.find((a) => a.id === agentId);
+      if (agent) {
+        // ✅ ComposerStore를 통한 올바른 텍스트 삽입
+        setDraft(agent.sampleQuestion);
+        requestFocus();
       }
-    }
-  };
+    },
+    [agents, setDraft, requestFocus],
+  );
 
   return (
     <div className="w-60 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:hidden">

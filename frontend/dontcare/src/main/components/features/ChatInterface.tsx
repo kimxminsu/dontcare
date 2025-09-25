@@ -38,7 +38,8 @@ export function ChatInterface() {
         textareaRef.current.style.height = Math.min(textareaRef.current.scrollHeight, 200) + 'px';
       }
     }
-  }, [draft, inputValue]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [draft]); // ✅ inputValue 의존성 제거로 무한 루프 방지
 
   // 포커스 요청 처리
   useEffect(() => {
@@ -232,7 +233,12 @@ export function ChatInterface() {
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
-    setInputValue(e.target.value);
+    const newValue = e.target.value;
+    setInputValue(newValue);
+
+    // ComposerStore의 draft도 업데이트하여 동기화 유지
+    const setDraft = useComposerStore.getState().setDraft;
+    setDraft(newValue);
 
     // 텍스트에어리어 자동 크기 조정
     e.target.style.height = 'auto';
