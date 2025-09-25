@@ -13,12 +13,7 @@ export class SessionValidationError extends Error {
   readonly field?: string;
   readonly context?: string;
 
-  constructor(
-    message: string,
-    sessionId?: string,
-    field?: string,
-    context?: string,
-  ) {
+  constructor(message: string, sessionId?: string, field?: string, context?: string) {
     super(message);
     this.name = 'SessionValidationError';
     if (sessionId !== undefined) this.sessionId = sessionId;

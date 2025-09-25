@@ -268,7 +268,10 @@ class VertexAIService {
             sessionId,
           });
           SessionLogger.endOperation(operationId, true);
-          SessionLogger.logSessionSnapshot(sessionId, sanitizedSession as unknown as Record<string, unknown>);
+          SessionLogger.logSessionSnapshot(
+            sessionId,
+            sanitizedSession as unknown as Record<string, unknown>,
+          );
           return sanitizedSession;
         }
 
