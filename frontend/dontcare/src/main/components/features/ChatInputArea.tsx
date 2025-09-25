@@ -11,7 +11,7 @@ import { useSessionManager } from '@/main/hooks/useSessionManager';
  */
 export function ChatInputArea() {
   // 입력 관련 로직
-  const { inputValue, textareaRef, handleInputChange } = useChatInput();
+  const { inputValue, textareaRef, handleInputChange, clearInput } = useChatInput();
 
   // 메시지 전송 로직
   const { sendMessage } = useMessageSending();
@@ -22,12 +22,20 @@ export function ChatInputArea() {
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
-      sendMessage(inputValue.trim());
+      const message = inputValue.trim();
+      if (message) {
+        sendMessage(message);
+        clearInput(); // 🆕 메시지 전송 후 입력창 초기화
+      }
     }
   };
 
   const handleSendClick = () => {
-    sendMessage(inputValue.trim());
+    const message = inputValue.trim();
+    if (message) {
+      sendMessage(message);
+      clearInput(); // 🆕 메시지 전송 후 입력창 초기화
+    }
   };
 
   return (

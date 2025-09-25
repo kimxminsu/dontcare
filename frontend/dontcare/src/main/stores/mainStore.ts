@@ -222,15 +222,25 @@ export const useMainStore = create<MainStore>()(
 
             if (textContent) {
               const role = event?.content?.role;
+              const author = event?.author;
+
+              // 🆕 메시지 타입 판단 로직 개선
+              let messageType: 'user' | 'ai' = 'ai';
+              if (role === 'user' || role === 'human') {
+                messageType = 'user';
+              } else if (!author || author === 'user' || author === 'human') {
+                messageType = 'user';
+              }
+
               const message: ChatMessage = {
                 id: `${Date.now()}-${Math.random()}`,
                 content: textContent,
-                type: role === 'user' ? 'user' : 'ai',
+                type: messageType,
                 timestamp: new Date(),
               };
 
-              if (role !== 'user' && event?.author) {
-                message.agentId = event.author;
+              if (messageType === 'ai' && author) {
+                message.agentId = author;
               }
 
               messages.push(message);
@@ -239,9 +249,12 @@ export const useMainStore = create<MainStore>()(
 
           // sessionState에서 추가 메시지 추출
           if (Object.keys(sessionState).length > 0) {
+            // 🆕 이미 추가된 메시지의 content 목록 생성 (중복 방지용)
+            const existingContents = new Set(messages.map(msg => msg.content.trim()));
+
             // new_search_agent_output과 같은 AI 응답 데이터 처리
             for (const [key, value] of Object.entries(sessionState)) {
-              if (typeof value === 'string' && value.trim()) {
+              if (typeof value === 'string' && value.trim() && !existingContents.has(value.trim())) {
                 const agentType = key.includes('news')
                   ? 'news'
                   : key.includes('finance')
@@ -270,10 +283,24 @@ export const useMainStore = create<MainStore>()(
           // 메시지를 시간순으로 정렬
           messages.sort((a, b) => a.timestamp.getTime() - b.timestamp.getTime());
 
+          // 🆕 중복 메시지 제거 로직 추가
+          const uniqueMessages = messages.reduce((acc: ChatMessage[], current: ChatMessage) => {
+            const exists = acc.some(msg =>
+              msg.content.trim() === current.content.trim() &&
+              msg.type === current.type &&
+              Math.abs(msg.timestamp.getTime() - current.timestamp.getTime()) < 2000 // 2초 이내
+            );
+
+            if (!exists) {
+              acc.push(current);
+            }
+            return acc;
+          }, []);
+
           set({
-            messages,
+            messages: uniqueMessages, // 중복 제거된 메시지 사용
             activeSession: session,
-            isFirstMessage: messages.length === 0,
+            isFirstMessage: uniqueMessages.length === 0,
             isLoading: false,
             isSessionLoading: false,
           });

@@ -383,6 +383,11 @@ class VertexAIService {
           try {
             const eventObj = JSON.parse(dataStr);
 
+            // 🆕 partial이 false면 중복 메시지이므로 무시 (onComplete은 호출하지 않음)
+            if (eventObj.partial === false) {
+              continue; // 중복 메시지이므로 건너뛰고 다음 이벤트 처리 계속
+            }
+
             const parts = eventObj?.content?.parts;
             if (Array.isArray(parts)) {
               for (const part of parts) {
@@ -416,7 +421,12 @@ class VertexAIService {
 
                 // 텍스트 콘텐츠 처리
                 if (typeof part.text === 'string') {
-                  onToken(part.text);
+                  // 🆕 partial이 true일 때만 스트리밍 업데이트 (중복 방지)
+                  if (eventObj.partial === true) {
+                    onToken(part.text);
+                  }
+                  // partial이 false이면 스트리밍 완료를 의미하므로 텍스트는 무시
+                  // (이미 스트리밍으로 조립된 메시지와 중복되기 때문)
                 }
               }
             }
@@ -427,7 +437,7 @@ class VertexAIService {
         }
       }
 
-      onComplete();
+      onComplete(); // 🆕 스트림 완료 시 onComplete() 호출 (타이핑 표시기 정상 동작)
     } catch (error) {
       onError(error instanceof Error ? error : new Error('스트리밍 실패'));
     }
