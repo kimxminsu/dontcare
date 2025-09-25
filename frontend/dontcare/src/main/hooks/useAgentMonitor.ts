@@ -35,7 +35,7 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
 
   // 🔧 FIX: Add force re-render trigger
   const [forceUpdateCounter, setForceUpdateCounter] = useState(0);
-  const forceUpdate = useCallback(() => setForceUpdateCounter(c => c + 1), []);
+  const forceUpdate = useCallback(() => setForceUpdateCounter((c) => c + 1), []);
 
   const eventSourceRef = useRef<EventSource | null>(null);
   const reconnectTimeoutRef = useRef<NodeJS.Timeout | null>(null);
