@@ -46,8 +46,6 @@ services:
       - "9000:9000"
     environment:
       - PYTHONUNBUFFERED=1
-    networks:
-      - backend-net
 
   adk:
     build: 
@@ -57,8 +55,8 @@ services:
     container_name: adk
     ports:
       - "8000:8000"
-    volumes:
-      - ./ai/dontcare/sa.json:/secrets/sa.json:ro 
+    # volumes:
+    #   - ./ai/dontcare/sa.json:/secrets/sa.json:ro 
     restart: unless-stopped
 
   django:
