@@ -3,8 +3,8 @@ from . import views
 
 urlpatterns = [
     # 해외 주식 (기존)
-    path("", views.get_all_markets, name="all_stocks"),
-    path("<str:symbol>/", views.get_individual_stock, name="individual_stock"),
+    path("us/", views.get_all_markets, name="all_stocks"),
+    path("us/<str:symbol>/", views.get_individual_stock, name="individual_stock"),
     # 한국 주식 (신규)
     path("kr/", views.get_all_kr_markets, name="all_kr_stocks"),
     path("kr/<str:symbol>/", views.get_individual_kr_stock, name="individual_kr_stock"),
