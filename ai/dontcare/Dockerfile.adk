@@ -1,20 +1,21 @@
 FROM python:3.13-slim
 
-RUN apt-get update && apt-get install -y \
-    curl \
-    && rm -rf /var/lib/apt/lists/*
-
 WORKDIR /app
 
+# 의존성
 COPY requirements.txt .
-RUN pip install --no-cache-dir --upgrade pip && \
-    pip install --no-cache-dir -r requirements.txt
+RUN pip install --no-cache-dir -r requirements.txt
 
-COPY agents/ ./agents/
+# 비특권 사용자
+RUN adduser --disabled-password --gecos "" appuser && chown -R appuser:appuser /app
 
-ENV PYTHONPATH="/app"
+# 앱 복사
+COPY . .
 
-EXPOSE 9000
+USER appuser
+# ENV PATH="/home/appuser/.local/bin:$PATH"
 
-CMD ["adk", "api_server", "--host=0.0.0.0", "--port=9000", "--allow_origins='*'"]
+EXPOSE 8000
 
+# Uvicorn은 main.py의 app을 PORT로 구동
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000}"]
