@@ -10,7 +10,7 @@ const defaultAgents: Agent[] = [
     description: '실시간 뉴스 정보 수집 및 요약',
     icon: 'N',
     status: 'ready',
-    sampleQuestion: '오늘의 주요 시장 뉴스와 핵심 이벤트를 요약해줘.',
+    sampleQuestion: '오늘 삼성전자 관련된 최신 뉴스 알려줘',
     keywords: [
       'news',
       'market',
@@ -30,7 +30,7 @@ const defaultAgents: Agent[] = [
     description: '기업 재무제표 및 밸류에이션 분석',
     icon: 'F',
     status: 'ready',
-    sampleQuestion: '[종목명]의 재무 건전성과 밸류에이션 지표를 분석해줘.',
+    sampleQuestion: '네이버 2022년 재무제표 분석해줘',
     keywords: [
       'financial',
       'earnings',
@@ -51,7 +51,7 @@ const defaultAgents: Agent[] = [
     description: '차트 패턴 및 기술적 지표 분석',
     icon: 'T',
     status: 'ready',
-    sampleQuestion: '주요 지수의 기술적 지표(RSI, 이동평균선 등)와 차트 패턴을 분석해줘.',
+    sampleQuestion: '애플 주가의 최근 RSI랑 MACD 추세 분석해줘',
     keywords: [
       'technical',
       'chart',
@@ -72,7 +72,7 @@ const defaultAgents: Agent[] = [
     description: '전략 테스트 및 성과 분석',
     icon: 'B',
     status: 'ready',
-    sampleQuestion: '20일 이동평균선 교차를 활용한 모멘텀 전략을 백테스트하고 성과를 보여줘.',
+    sampleQuestion: '테슬라 최근 3년간 투자 전략 백테스트 결과와 리스크 분석해줘',
     keywords: [
       'backtest',
       'strategy',
@@ -90,7 +90,7 @@ const defaultAgents: Agent[] = [
     description: '종합 분석 및 리포트 작성',
     icon: 'R',
     status: 'ready',
-    sampleQuestion: '시장 동향, 재무 분석, 핵심 인사이트를 종합한 투자 리포트를 작성해줘.',
+    sampleQuestion: '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 리스크 평가까지 종합한 투자 분석 보고서를 작성해줘.',
     keywords: ['report', 'strategy', 'historical', 'performance', 'optimization'],
     color: '#512d9bff',
   },
