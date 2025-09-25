@@ -139,7 +139,7 @@ def get_all_markets(request):
             results.append(
                 create_standardized_response(
                     title="코스피",
-                    market="코스피",
+                    market="KOSPI",
                     price=output.get("bstp_nmix_prpr", "0"),  # 현재가
                     change=output.get("bstp_nmix_prdy_vrss", "0"),  # 전일대비
                     change_rate=output.get("bstp_nmix_prdy_ctrt", "0"),  # 등락률
@@ -154,7 +154,7 @@ def get_all_markets(request):
             results.append(
                 create_standardized_response(
                     title="코스피",
-                    market="코스피",
+                    market="KOSPI",
                     price="2500.00",  # 임시 기본값
                     change="0.00",
                     change_rate="0.00",
@@ -167,7 +167,7 @@ def get_all_markets(request):
         results.append(
             create_standardized_response(
                 title="코스피",
-                market="코스피",
+                market="KOSPI",
                 price="2500.00",
                 change="0.00",
                 change_rate="0.00",
@@ -183,7 +183,7 @@ def get_all_markets(request):
             results.append(
                 create_standardized_response(
                     title="코스닥",
-                    market="코스닥",
+                    market="KOSDAQ",
                     price=output.get("bstp_nmix_prpr", "0"),
                     change=output.get("bstp_nmix_prdy_vrss", "0"),
                     change_rate=output.get("bstp_nmix_prdy_ctrt", "0"),
@@ -198,7 +198,7 @@ def get_all_markets(request):
             results.append(
                 create_standardized_response(
                     title="코스닥",
-                    market="코스닥",
+                    market="KOSDAQ",
                     price="800.00",
                     change="0.00",
                     change_rate="0.00",
@@ -210,7 +210,7 @@ def get_all_markets(request):
         results.append(
             create_standardized_response(
                 title="코스닥",
-                market="코스닥",
+                market="KOSDAQ",
                 price="800.00",
                 change="0.00",
                 change_rate="0.00",
@@ -277,7 +277,7 @@ def get_all_markets(request):
                 results.append(
                     create_standardized_response(
                         title="나스닥 종합지수",  # 항상 "나스닥 종합지수"로 표시
-                        market="나스닥",
+                        market="QQQ (NASDAQ ETF)",
                         price=last_price,
                         change=str(diff_value),
                         change_rate=rate_value,
@@ -292,7 +292,7 @@ def get_all_markets(request):
                 results.append(
                     create_standardized_response(
                         title="나스닥 종합지수",
-                        market="나스닥",
+                        market="QQQ (NASDAQ ETF)",
                         price="18000.00",
                         change="0.00",
                         change_rate="0.00",
@@ -307,7 +307,7 @@ def get_all_markets(request):
             results.append(
                 create_standardized_response(
                     title="나스닥 종합지수",
-                    market="나스닥",
+                    market="QQQ (NASDAQ ETF)",
                     price="18000.00",
                     change="0.00",
                     change_rate="0.00",
@@ -319,7 +319,7 @@ def get_all_markets(request):
         results.append(
             create_standardized_response(
                 title="나스닥 종합지수",
-                market="나스닥",
+                market="QQQ (NASDAQ ETF)",
                 price="18000.00",
                 change="0.00",
                 change_rate="0.00",
