@@ -54,7 +54,7 @@ services:
     image: my-adk-server:latest
     container_name: adk
     ports:
-      - "8080:8080"
+      - "8000:8000"
     volumes:
       - ./ai/dontcare/sa.json:/secrets/sa.json:ro 
     restart: unless-stopped
