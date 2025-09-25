@@ -1,3 +1,10 @@
+import { SessionLogger } from '@/main/utils/sessionLogger';
+import {
+  validateSession,
+  checkSessionIntegrity,
+  sanitizeSession,
+} from '@/main/utils/sessionValidation';
+
 interface UserInfo {
   email: string;
 }
@@ -153,31 +160,154 @@ class VertexAIService {
 
   async getSession(sessionId: string): Promise<Session> {
     const userId = this.getUserId();
+    const operationId = SessionLogger.startOperation(sessionId, 'load');
+
+    SessionLogger.debug('VertexAIService', `Starting getSession for ID: ${sessionId}`, { userId });
+
     const url = `${this.API_BASE}/sessions/${sessionId}?user_id=${encodeURIComponent(userId)}`;
 
-    const response = await fetch(url, { method: 'GET' });
+    try {
+      const response = await fetch(url, { method: 'GET' });
 
-    if (!response.ok) {
-      throw new Error(`Get session failed: ${response.status}`);
+      if (!response.ok) {
+        const errorMessage = `Get session failed: ${response.status}`;
+        SessionLogger.logSessionError(
+          sessionId,
+          new Error(errorMessage),
+          'getSession-fetch',
+          userId,
+        );
+        SessionLogger.endOperation(operationId, false, errorMessage);
+        throw new Error(errorMessage);
+      }
+
+      const data = await response.json();
+      const sessionData = data.output;
+
+      SessionLogger.debug('VertexAIService', 'Raw session data received', {
+        sessionId,
+        hasName: !!sessionData.name,
+        hasDisplayName: !!sessionData.displayName,
+        eventsCount: sessionData.events?.length || 0,
+      });
+
+      // ✅ Session name recovery logic with enhanced logging
+      let sessionName = sessionData.name;
+      if (!sessionName || typeof sessionName !== 'string' || sessionName.trim() === '') {
+        SessionLogger.warn('VertexAIService', 'Missing or invalid session name, reconstructing', {
+          sessionId,
+          originalName: sessionName,
+          userId,
+        });
+
+        sessionName = `projects/234660980134/locations/us-central1/reasoningEngines/5973061733521031168/sessions/${sessionId}`;
+        SessionLogger.info('VertexAIService', 'Session name reconstructed', {
+          sessionId,
+          reconstructedName: sessionName,
+        });
+      }
+
+      // ✅ Display name generation logic improvement with logging
+      let displayName = sessionData.displayName;
+      if (!displayName || typeof displayName !== 'string' || displayName.trim() === '') {
+        // Try to extract session ID from the name for a better display name
+        const extractedId = sessionName.split('/').pop();
+        displayName =
+          extractedId && extractedId !== 'unknown'
+            ? `Session ${extractedId.slice(0, 8)}`
+            : `Session ${sessionId.slice(0, 8)}`;
+
+        SessionLogger.info('VertexAIService', 'Display name generated', {
+          sessionId,
+          generatedDisplayName: displayName,
+          extractedId,
+        });
+      }
+
+      // ✅ Validate critical session data with logging
+      if (!sessionId || sessionId.trim() === '') {
+        const error = new Error('Session ID is required but was empty or undefined');
+        SessionLogger.logSessionError(sessionId || 'empty', error, 'getSession-validation', userId);
+        SessionLogger.endOperation(operationId, false, error.message);
+        throw error;
+      }
+
+      // ✅ Create session object
+      const session: Session = {
+        name: sessionName,
+        displayName: displayName,
+        state: sessionData.sessionState || {},
+        events: sessionData.events || [],
+        userId: sessionData.userId,
+        appName: sessionData.appName,
+        lastUpdateTime: sessionData.lastUpdateTime,
+        createdAt: sessionData.createTime ? new Date(sessionData.createTime) : new Date(),
+        updatedAt: sessionData.updateTime ? new Date(sessionData.updateTime) : new Date(),
+        isActive: sessionData.isActive || true,
+      };
+
+      // ✅ Enhanced validation with SessionLogger
+      const validation = validateSession(session, 'getSession-final-validation');
+      if (!validation.isValid) {
+        SessionLogger.logSessionError(
+          sessionId,
+          new Error('Session validation failed'),
+          'getSession-validation',
+          userId,
+        );
+        SessionLogger.endOperation(
+          operationId,
+          false,
+          `Validation failed: ${validation.errors.join(', ')}`,
+        );
+
+        // Try to sanitize the session before failing
+        const sanitizedSession = sanitizeSession(session, sessionId);
+        if (sanitizedSession && checkSessionIntegrity(sanitizedSession)) {
+          SessionLogger.info('VertexAIService', 'Session recovered through sanitization', {
+            sessionId,
+          });
+          SessionLogger.endOperation(operationId, true);
+          SessionLogger.logSessionSnapshot(sessionId, sanitizedSession as unknown as Record<string, unknown>);
+          return sanitizedSession;
+        }
+
+        throw new Error(`Session validation failed: ${validation.errors.join(', ')}`);
+      }
+
+      // ✅ Final integrity check
+      const finalSessionId = this.extractSessionId(session.name);
+      if (!finalSessionId || finalSessionId !== sessionId) {
+        const error = new Error(
+          `Session data inconsistency: expected ${sessionId}, got ${finalSessionId}`,
+        );
+        SessionLogger.logSessionError(sessionId, error, 'getSession-id-mismatch', userId);
+        SessionLogger.endOperation(operationId, false, error.message);
+        throw error;
+      }
+
+      // ✅ Success logging
+      SessionLogger.endOperation(operationId, true);
+      SessionLogger.info('VertexAIService', 'Session successfully loaded and validated', {
+        sessionId,
+      });
+      SessionLogger.logSessionSnapshot(sessionId, session as unknown as Record<string, unknown>);
+
+      return session;
+    } catch (error) {
+      SessionLogger.logSessionError(sessionId, error, 'getSession', userId);
+      SessionLogger.endOperation(
+        operationId,
+        false,
+        error instanceof Error ? error.message : 'Unknown error',
+      );
+      throw error;
     }
+  }
 
-    const data = await response.json();
-    const sessionData = data.output;
-
-    return {
-      name: sessionData.name,
-      displayName:
-        sessionData.displayName ||
-        `Session ${sessionData.name ? sessionData.name.split('/').pop()?.slice(0, 8) : 'unknown'}`,
-      state: sessionData.sessionState || {},
-      events: sessionData.events || [],
-      userId: sessionData.userId,
-      appName: sessionData.appName,
-      lastUpdateTime: sessionData.lastUpdateTime,
-      createdAt: sessionData.createTime ? new Date(sessionData.createTime) : new Date(),
-      updatedAt: sessionData.updateTime ? new Date(sessionData.updateTime) : new Date(),
-      isActive: sessionData.isActive || true,
-    };
+  // ✅ Add instance method for session ID extraction (for internal validation)
+  private extractSessionId(sessionName: string | undefined): string {
+    return extractSessionId(sessionName);
   }
 
   async streamMessage(

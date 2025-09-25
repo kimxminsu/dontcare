@@ -4,12 +4,27 @@ import { useComposerStore } from '@/main/stores/useComposerStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { SessionLoadingIndicator } from '@/main/components/ui/SessionLoadingIndicator';
+import {
+  SessionRecoveryNotification,
+  useSessionRecovery,
+} from '@/main/components/ui/SessionRecoveryNotification';
 
 export function ChatInterface() {
   const [inputValue, setInputValue] = useState('');
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const queryClient = useQueryClient();
   const { draft, focusTick, clear } = useComposerStore();
+
+  // ✅ 세션 복구 상태 관리
+  const {
+    isRecovering,
+    recoveryAttempt,
+    showNotification,
+    handleRetry,
+    handleCreateNew,
+    handleDismiss,
+  } = useSessionRecovery();
   const {
     agents,
     activeSession,
@@ -22,7 +37,6 @@ export function ChatInterface() {
     addSession,
     setSessions,
     isTyping,
-    isFirstMessage,
     isSessionLoading,
     sessionLoadError,
     setSessionLoadError,
@@ -94,8 +108,16 @@ export function ChatInterface() {
 
       let sessionToUse = activeSession;
 
-      // 첫 번째 메시지이고 활성 세션이 없는 경우에만 세션 생성
-      if (!sessionToUse && isFirstMessage) {
+      // ✅ 세션 유효성 재검증 (중요: 무효한 세션 감지 시 null로 설정)
+      if (sessionToUse && !extractSessionId(sessionToUse.name)) {
+        console.warn(
+          '[ChatInterface] Invalid session detected during message send, will create new session',
+        );
+        sessionToUse = null;
+      }
+
+      // ✅ 세션이 없는 경우에만 새 세션 생성 (isFirstMessage 조건 제거로 버그 수정)
+      if (!sessionToUse) {
         try {
           // 1. 세션 생성 (displayName 없이)
           sessionToUse = await vertexAIService.createSession();
@@ -158,15 +180,40 @@ export function ChatInterface() {
       };
       addMessage(aiMessage);
 
-      // 응답 스트리밍
+      // ✅ 스트리밍 전 최종 안전장치
       if (!sessionToUse) {
+        console.error('[ChatInterface] No session available for streaming, aborting');
         setIsTyping(false);
         setActiveAgent(null);
         return;
       }
 
+      // ✅ 세션 ID 추출 및 검증
+      const finalSessionId = extractSessionId(sessionToUse.name);
+      if (!finalSessionId) {
+        console.error(
+          '[ChatInterface] Cannot extract session ID from session name, aborting:',
+          sessionToUse.name,
+        );
+        setIsTyping(false);
+        setActiveAgent(null);
+
+        // 에러 메시지 추가
+        const errorMessage: ChatMessage = {
+          id: (Date.now() + 2).toString(),
+          content: '세션 오류가 발생했습니다. 새로운 채팅을 시작해 주세요.',
+          type: 'ai',
+          timestamp: new Date(),
+          agentId,
+        };
+        addMessage(errorMessage);
+        return;
+      }
+
+      console.log(`[ChatInterface] Starting stream for session: ${finalSessionId}`);
+
       await vertexAIService.streamMessage(
-        extractSessionId(sessionToUse.name),
+        finalSessionId,
         messageText,
         // onToken: 스트리밍 메시지에 텍스트 추가
         (content: string) => {
@@ -185,15 +232,30 @@ export function ChatInterface() {
           setIsTyping(false);
           setActiveAgent(null);
         },
-        // onError: 에러 처리
-        () => {
+        // onError: ✅ 개선된 에러 처리
+        (error: Error) => {
+          console.error('[ChatInterface] Streaming error:', error);
           setIsTyping(false);
           setActiveAgent(null);
+
+          // ✅ 에러 타입별 메시지 분기
+          let errorContent =
+            'Sorry, I encountered an error while processing your request. Please try again.';
+
+          if (error.message.includes('session') || error.message.includes('Session')) {
+            errorContent =
+              '세션 오류가 발생했습니다. 새로운 채팅을 시작하거나 페이지를 새로고침 해주세요.';
+          } else if (error.message.includes('network') || error.message.includes('fetch')) {
+            errorContent =
+              '네트워크 오류가 발생했습니다. 인터넷 연결을 확인하고 다시 시도해주세요.';
+          } else if (error.message.includes('timeout')) {
+            errorContent = '응답 시간이 초과되었습니다. 잠시 후 다시 시도해주세요.';
+          }
+
           // 에러 메시지 추가
           const errorMessage: ChatMessage = {
             id: (Date.now() + 2).toString(),
-            content:
-              'Sorry, I encountered an error while processing your request. Please try again.',
+            content: errorContent,
             type: 'ai',
             timestamp: new Date(),
             agentId,
@@ -209,7 +271,6 @@ export function ChatInterface() {
     inputValue,
     activeSession,
     determineAgent,
-    isFirstMessage,
     setIsFirstMessage,
     setActiveAgent,
     addMessage,
@@ -247,6 +308,34 @@ export function ChatInterface() {
 
   return (
     <>
+      {/* ✅ 세션 로딩 인디케이터 */}
+      {isSessionLoading && (
+        <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
+          <SessionLoadingIndicator
+            sessionName={activeSession?.displayName}
+            isVisible={isSessionLoading}
+            showProgress={true}
+          />
+        </div>
+      )}
+
+      {/* ✅ 세션 복구 알림 */}
+      {showNotification && (
+        <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
+          <SessionRecoveryNotification
+            sessionId={extractSessionId(activeSession?.name)}
+            sessionName={activeSession?.displayName}
+            isRecovering={isRecovering}
+            recoveryAttempt={recoveryAttempt}
+            maxRetries={3}
+            onRetry={handleRetry}
+            onCreateNew={handleCreateNew}
+            onDismiss={handleDismiss}
+            autoHide={false}
+          />
+        </div>
+      )}
+
       {/* 타이핑 표시기 */}
       {isTyping && (
         <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
@@ -263,8 +352,8 @@ export function ChatInterface() {
         </div>
       )}
 
-      {/* 에러 메시지 */}
-      {sessionLoadError && (
+      {/* ✅ 개선된 에러 메시지 (세션 관련 에러는 위의 알림으로 처리) */}
+      {sessionLoadError && !showNotification && (
         <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
           <div className="mb-2 rounded-lg bg-red-50 p-3 text-sm text-red-600 dark:bg-red-900/20 dark:text-red-400">
             <div className="flex items-center">

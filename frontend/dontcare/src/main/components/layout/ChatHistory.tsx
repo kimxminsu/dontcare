@@ -5,6 +5,7 @@ import type { Session } from '@/main/types/main.types';
 import { DeleteSessionModal } from '@/main/components/ui/DeleteSessionModal';
 import { useSessionActions } from '@/main/hooks/useSessionActions';
 import { extractSessionId } from '@/main/services/vertexAiService';
+import { MiniSessionLoading } from '@/main/components/ui/SessionLoadingIndicator';
 
 // 시간대별로 세션을 그룹화하는 헬퍼 함수
 function groupSessionsByTime(sessions: Session[]): Array<{ title: string; items: Session[] }> {
@@ -103,7 +104,9 @@ export function ChatHistory() {
   return (
     <div className="min-h-0 flex-1 overflow-y-auto px-3 py-3 md:px-4 md:py-4">
       {isLoadingSessions && sessions.length === 0 && (
-        <div className="mb-4 px-2 text-xs text-text-muted md:text-sm">세션을 불러오는 중...</div>
+        <div className="mb-4">
+          <MiniSessionLoading size="sm" />
+        </div>
       )}
 
       {sessionGroups.map((group, index) => (
@@ -169,10 +172,12 @@ export function ChatHistory() {
         </div>
       ))}
 
-      {/* 무한 스크롤 로더 */}
+      {/* ✅ 개선된 무한 스크롤 로더 */}
       <div ref={loadMoreRef} className="py-4">
         {isFetchingNextPage && (
-          <div className="text-center text-xs text-text-muted md:text-sm">더 불러오는 중...</div>
+          <div className="flex justify-center">
+            <MiniSessionLoading size="sm" />
+          </div>
         )}
         {!hasNextPage && sessions.length > 0 && (
           <div className="text-center text-xs text-text-muted md:text-sm">
