@@ -7,12 +7,12 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
 # 비특권 사용자
-RUN adduser --disabled-password --gecos "" appuser && chown -R appuser:appuser /app
+# RUN adduser --disabled-password --gecos "" appuser && chown -R appuser:appuser /app
 
 # 앱 복사
 COPY . .
 
-USER appuser
+# USER appuser
 # ENV PATH="/home/appuser/.local/bin:$PATH"
 
 EXPOSE 8000
