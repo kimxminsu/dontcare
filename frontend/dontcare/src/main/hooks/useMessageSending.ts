@@ -88,7 +88,8 @@ export function useMessageSending() {
 
           // 2. displayName 추출 및 설정
           const firstSentence = cleanMessageText.split(/[.!?]/)[0];
-          const extracted = firstSentence && firstSentence.length > 0 ? firstSentence : cleanMessageText;
+          const extracted =
+            firstSentence && firstSentence.length > 0 ? firstSentence : cleanMessageText;
           const displayName =
             extracted && extracted.length > 64 ? extracted.substring(0, 64) : extracted;
 

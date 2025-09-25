@@ -20,12 +20,7 @@ export function useSessionManager() {
   } = useSessionRecovery();
 
   // UI 표시용 상태들 (메시지 전송 로직은 useMessageSending에 포함됨)
-  const {
-    isSessionLoading,
-    sessionLoadError,
-    activeSession,
-    isTyping,
-  } = useMainStore();
+  const { isSessionLoading, sessionLoadError, activeSession, isTyping } = useMainStore();
 
   // 세션 ID 추출 헬퍼
   const getSessionId = (session: typeof activeSession) => {

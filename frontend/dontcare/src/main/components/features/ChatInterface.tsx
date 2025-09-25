@@ -10,7 +10,6 @@ import { ChatInputArea } from './ChatInputArea';
  * 각 영역별로 컴포넌트를 분리하여 관심사를 명확히 분리
  */
 export function ChatInterface() {
-
   return (
     <>
       {/* 세션 상태 인디케이터들 */}

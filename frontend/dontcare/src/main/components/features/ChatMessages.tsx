@@ -167,7 +167,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
 
                     {/* 인라인 타이핑 표시기 - 스트리밍 중인 메시지에만 표시 */}
                     {message.isStreaming && (
-                      <span className="inline-flex gap-1 ml-1 align-middle">
+                      <span className="ml-1 inline-flex gap-1 align-middle">
                         <span className="h-1 w-1 animate-typing rounded-full bg-text-muted"></span>
                         <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.2s]"></span>
                         <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.4s]"></span>
@@ -179,7 +179,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
             )}
           </div>
         ))}
-
       </div>
     </div>
   );
