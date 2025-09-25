@@ -280,20 +280,18 @@ async def ai_stream(request: Request):
 
     async def sse_gen():
         async with httpx.AsyncClient(timeout=None) as client:
-            try:
-                async with client.stream(
-                    "POST", STREAM_QUERY_URL, headers=headers, json=payload
-                ) as r:
-                    if r.status_code >= 400:
-                        err = await r.aread()
-                        yield f"event: error\ndata: {err.decode()}\n\n".encode()
-                        return
-                    async for chunk in r.aiter_bytes():
-                        if chunk:
-                            yield b"data: " + chunk + b"\n\n"
-                            await asyncio.sleep(0)
-            finally:
-                await client.aclose()
+            async with client.stream(
+                "POST", STREAM_QUERY_URL, headers=headers, json=payload
+            ) as r:
+                if r.status_code >= 400:
+                    err = await r.aread()
+                    yield f"event: error\ndata: {err.decode()}\n\n".encode()
+                    return
+                async for chunk in r.aiter_bytes():
+                    if chunk:
+                        yield b"data: " + chunk + b"\n\n"
+                        await asyncio.sleep(0)
+
     return StreamingResponse(
         sse_gen(),
         media_type="text/event-stream",
