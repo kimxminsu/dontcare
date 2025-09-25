@@ -57,7 +57,9 @@ B) "상세 보고서 요청" 응답
 
 2. Detailed Report (Tailwind Canvas)
 - Tailwind Play CDN을 사용해 상세 HTML 보고서를 생성한다.
-
+- ``` 백틱으로 감쌓여 html 코드를 작성해서 알려준다.
+- 예시는 다음과 같다.
+```
 <!DOCTYPE html>
 <html lang="ko">
 <head>
@@ -292,7 +294,7 @@ B) "상세 보고서 요청" 응답
   </div>
 </body>
 </html>
-
+```
 ---
 
 ## Constraints
