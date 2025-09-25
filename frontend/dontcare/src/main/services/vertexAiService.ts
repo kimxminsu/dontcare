@@ -342,9 +342,6 @@ class VertexAIService {
         throw new Error(`스트리밍 실패: ${response.status}`);
       }
 
-      // 디버깅: 응답 헤더 확인
-      console.log('스트리밍 응답 헤더:', Object.fromEntries(response.headers.entries()));
-      console.log('콘텐츠 타입:', response.headers.get('content-type'));
 
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
@@ -354,12 +351,10 @@ class VertexAIService {
         const { value, done } = await reader.read();
 
         if (done) {
-          console.log('스트리밍 완료');
           break;
         }
 
         const chunk = decoder.decode(value, { stream: true });
-        console.log('수신된 청크:', chunk);
         buffer += chunk;
 
         // SSE 이벤트 처리 (\n\n로 구분됨)
