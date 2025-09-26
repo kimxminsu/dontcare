@@ -21,7 +21,7 @@ export function MainLayout() {
       <div className="w-60 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:hidden">
         <AgentMonitor
           sseEndpoint="/stream/run_sse"
-          autoConnect={true}
+          autoConnect={false}
         />
       </div>
     </div>

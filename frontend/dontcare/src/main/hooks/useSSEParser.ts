@@ -35,8 +35,19 @@ export function useSSEParser(options: UseSSEParserOptions = {}) {
   // SSE 메시지 파싱 함수
   const parseSSEMessage = useCallback(
     (data: string): ParsedSSEResult | null => {
+      // 빈 데이터나 잘못된 형식 사전 검증 (안전성 강화)
+      if (!data || data.trim() === '') {
+        return null;
+      }
+
+      // JSON 형식 기본 검증 (성능상 간단한 검사만)
+      const trimmedData = data.trim();
+      if (!trimmedData.startsWith('{') || !trimmedData.endsWith('}')) {
+        return null;
+      }
+
       try {
-        const message: SSEMessage = JSON.parse(data);
+        const message: SSEMessage = JSON.parse(trimmedData);
         const updates: AgentStatusUpdate[] = [];
         const now = new Date();
 
@@ -178,7 +189,8 @@ export function useSSEParser(options: UseSSEParserOptions = {}) {
 
         return null;
       } catch {
-        // SSE 메시지 파싱 실패 - 무시하고 진행
+        // 불완전한 JSON이거나 파싱 실패 - 안전하게 무시하고 진행
+        // (부분 JSON의 경우 다음 청크에서 완성될 수 있음)
         return null;
       }
     },

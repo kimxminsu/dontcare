@@ -145,7 +145,11 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
 
           // SSE 메시지 파싱
           if (event.data.startsWith('data: ')) {
-            const data = event.data.substring(6); // 'data: ' 제거
+            const data = event.data.substring(6).trim(); // 'data: ' 제거 및 공백 제거
+
+            // 빈 데이터 무시 (안전성 강화)
+            if (!data) return;
+
             const result = sseParser.parseSSEMessage(data);
 
             if (result) {
