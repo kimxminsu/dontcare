@@ -1,4 +1,4 @@
-import { useAgentMonitor } from '@/main/hooks/useAgentMonitor';
+import { useAgentStreaming } from '@/main/hooks/useAgentStreaming';
 import { AgentCard } from '@/main/components/layout/AgentCard';
 
 interface AgentMonitorProps {
@@ -12,16 +12,13 @@ export function AgentMonitor({
   autoConnect = false,
   onAgentSelect,
 }: AgentMonitorProps) {
-  const monitor = useAgentMonitor({
-    ...(sseEndpoint ? { sseEndpoint } : {}),
+  const streaming = useAgentStreaming({
+    endpoint: sseEndpoint,
     autoConnect,
-    onConnectionStateChange: () => {
-      // SSE 연결 상태 변경 이벤트 처리 (UI 업데이트 불필요)
-    },
   });
 
-  // 표시할 에이전트 목록 (전체 에이전트만 표시)
-  const displayAgents = monitor.allAgents;
+  // 표시할 에이전트 목록
+  const displayAgents = streaming.allAgents;
 
   // 제목만 표시
   const TitleSection = () => (
@@ -46,15 +43,6 @@ export function AgentMonitor({
             agent={agent}
             onSelect={(agentId) => {
               onAgentSelect?.(agentId);
-
-              // 에이전트 선택 시 샘플 질문 삽입 (기존 로직 호환)
-              if ('sampleQuestion' in agent) {
-                // 기존 Agent 타입의 경우 sampleQuestion 사용
-                // Agent 선택됨
-              } else {
-                // RealTimeAgent의 경우 기본 질문 생성
-                // RealTimeAgent 선택됨
-              }
             }}
           />
         ))
@@ -64,18 +52,18 @@ export function AgentMonitor({
 
   // 에이전트 활성화 애니메이션
   const ActiveAgentHighlight = () => {
-    if (!monitor.hasActiveAgents) return null;
+    if (!streaming.hasActiveAgents) return null;
 
     return (
       <div className="mb-3 rounded-lg border border-blue-200 bg-blue-50 p-2 dark:border-blue-800 dark:bg-blue-900/20">
         <div className="flex items-center gap-2 text-sm text-blue-700 dark:text-blue-300">
           <div className="h-2 w-2 animate-pulse rounded-full bg-blue-500"></div>
           <span className="font-medium">
-            {monitor.activeAgentCount}개의 에이전트가 작업 중입니다
+            {streaming.activeAgentCount}개의 에이전트가 작업 중입니다
           </span>
         </div>
         <div className="mt-1 flex flex-wrap gap-1">
-          {monitor.activeAgents.map((agent) => (
+          {streaming.activeAgents.map((agent) => (
             <span
               key={agent.id}
               className="rounded bg-blue-100 px-1.5 py-0.5 text-xs text-blue-800 dark:bg-blue-800 dark:text-blue-200"
