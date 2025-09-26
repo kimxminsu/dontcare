@@ -43,4 +43,9 @@ urlpatterns = [
     path(
         "dashboard/parallel/", views.get_dashboard_parallel, name="dashboard_parallel"
     ),
+    # ================================================================
+    # KIS API (한국투자증권) 전용 엔드포인트
+    # ================================================================
+    # KIS API를 사용한 시장 지수 조회
+    path("", views.get_all_markets_kis, name="kis_all_markets"),
 ]
