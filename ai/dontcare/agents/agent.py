@@ -17,7 +17,7 @@ callback = get_callback_tools()
 # --- Define Root Agent ---
 root_agent = Agent(
     name="root_agent",
-    model=config.GPT,
+    model=config.GEMINI,
     instruction=prompts.ROOT_AGENT,
     after_agent_callback=callback,
     tools=tools,
