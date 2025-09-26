@@ -9,6 +9,20 @@ from stocks.utils import (
     get_all_kr_stock_data,
     get_kr_stock_data,
     STOCK_SYMBOLS_KR,
+    # ETF 관련 imports 추가
+    get_multiple_etfs_parallel,
+    get_etf_data,
+    ETF_SYMBOLS,
+    # 원자재 관련 imports 추가
+    get_multiple_commodities_parallel,
+    get_commodity_data,
+    COMMODITY_SYMBOLS,
+    # 환율 관련 imports 추가
+    get_multiple_currencies_parallel,
+    get_currency_data,
+    CURRENCY_SYMBOLS,
+    # 대시보드 관련 imports 추가
+    get_dashboard_data_parallel,
 )
 import json
 
@@ -88,6 +102,65 @@ class Command(BaseCommand):
             action="store_true",
             help="Force refresh all Korean index symbols",
         )
+        # ETF 관련 명령어
+        parser.add_argument(
+            "--test-etfs",
+            action="store_true",
+            help="Test ETF API connectivity (QQQ, SPY, etc.)",
+        )
+        parser.add_argument(
+            "--refresh-etf",
+            type=str,
+            help="Force refresh specific ETF symbol (e.g., QQQ, SPY)",
+        )
+        parser.add_argument(
+            "--refresh-all-etfs",
+            action="store_true",
+            help="Force refresh all ETF symbols",
+        )
+        # 원자재 관련 명령어
+        parser.add_argument(
+            "--test-commodities",
+            action="store_true",
+            help="Test commodity API connectivity (GC=F, CL=F, etc.)",
+        )
+        parser.add_argument(
+            "--refresh-commodity",
+            type=str,
+            help="Force refresh specific commodity symbol (e.g., GC=F, CL=F)",
+        )
+        parser.add_argument(
+            "--refresh-all-commodities",
+            action="store_true",
+            help="Force refresh all commodity symbols",
+        )
+        # 환율 관련 명령어
+        parser.add_argument(
+            "--test-currencies",
+            action="store_true",
+            help="Test currency API connectivity (USDKRW=X, EURUSD=X, etc.)",
+        )
+        parser.add_argument(
+            "--refresh-currency",
+            type=str,
+            help="Force refresh specific currency symbol (e.g., USDKRW=X)",
+        )
+        parser.add_argument(
+            "--refresh-all-currencies",
+            action="store_true",
+            help="Force refresh all currency symbols",
+        )
+        # 대시보드 관련 명령어
+        parser.add_argument(
+            "--test-dashboard",
+            action="store_true",
+            help="Test dashboard parallel processing functionality",
+        )
+        parser.add_argument(
+            "--refresh-dashboard",
+            action="store_true",
+            help="Force refresh dashboard data (parallel processing)",
+        )
 
     def handle(self, *args, **options):
         if options["status"]:
@@ -118,6 +191,28 @@ class Command(BaseCommand):
             self.refresh_all_us_indexes()
         elif options["refresh_all_kr_indexes"]:
             self.refresh_all_kr_indexes()
+        elif options["test_etfs"]:
+            self.test_etfs()
+        elif options["refresh_etf"]:
+            self.refresh_etf(options["refresh_etf"])
+        elif options["refresh_all_etfs"]:
+            self.refresh_all_etfs()
+        elif options["test_commodities"]:
+            self.test_commodities()
+        elif options["refresh_commodity"]:
+            self.refresh_commodity(options["refresh_commodity"])
+        elif options["refresh_all_commodities"]:
+            self.refresh_all_commodities()
+        elif options["test_currencies"]:
+            self.test_currencies()
+        elif options["refresh_currency"]:
+            self.refresh_currency(options["refresh_currency"])
+        elif options["refresh_all_currencies"]:
+            self.refresh_all_currencies()
+        elif options["test_dashboard"]:
+            self.test_dashboard()
+        elif options["refresh_dashboard"]:
+            self.refresh_dashboard()
         else:
             self.stdout.write(
                 self.style.WARNING(
@@ -573,4 +668,412 @@ class Command(BaseCommand):
                 self.style.ERROR(
                     f"Failed to refresh all Korean index symbols: {str(e)}"
                 )
+            )
+
+    # === ETF 관련 메서드들 ===
+
+    def test_etfs(self):
+        """ETF API 연결 테스트"""
+        self.stdout.write("Testing ETF API connectivity...")
+
+        try:
+            self.stdout.write(f"Available ETFs: {list(ETF_SYMBOLS.keys())}")
+
+            # 병렬 처리로 ETF 데이터 조회
+            etf_symbols = list(ETF_SYMBOLS.keys())
+            data = get_multiple_etfs_parallel(etf_symbols)
+
+            if data and len(data) > 0:
+                api_count = sum(
+                    1 for item in data if item.get("data_source") == "yfinance_api"
+                )
+                default_count = len(data) - api_count
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"✓ ETF API test successful! "
+                        f"Got {len(data)} ETFs ({api_count} from API, {default_count} from defaults)"
+                    )
+                )
+
+                # 샘플 데이터 출력
+                if data:
+                    sample = data[0]
+                    self.stdout.write(
+                        f"Sample: {sample['symbol']} - {sample['name']}: ${sample['price']}"
+                    )
+            else:
+                self.stdout.write(self.style.WARNING("No ETF data received"))
+
+        except Exception as e:
+            self.stdout.write(self.style.ERROR(f"ETF API test failed: {str(e)}"))
+
+    def refresh_etf(self, symbol):
+        """특정 ETF 심볼 새로고침"""
+        symbol = symbol.upper()
+
+        if symbol not in ETF_SYMBOLS:
+            self.stdout.write(
+                self.style.ERROR(
+                    f"Invalid ETF symbol: {symbol}. Available: {list(ETF_SYMBOLS.keys())}"
+                )
+            )
+            return
+
+        self.stdout.write(f"Refreshing ETF symbol: {symbol}")
+
+        try:
+            data = get_etf_data(symbol)
+
+            if data.get("data_source") == "yfinance_api":
+                self.stdout.write(
+                    self.style.SUCCESS(f"✓ Refreshed {symbol}: ${data['price']}")
+                )
+            else:
+                self.stdout.write(
+                    self.style.WARNING(f"Using default data for {symbol}")
+                )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh ETF {symbol}: {str(e)}")
+            )
+
+    def refresh_all_etfs(self):
+        """모든 ETF 새로고침"""
+        self.stdout.write("Refreshing all ETF symbols...")
+        self.stdout.write(
+            self.style.WARNING("This may take a while due to parallel processing.")
+        )
+
+        try:
+            etf_symbols = list(ETF_SYMBOLS.keys())
+            data = get_multiple_etfs_parallel(etf_symbols)
+
+            api_count = sum(
+                1 for item in data if item.get("data_source") == "yfinance_api"
+            )
+            default_count = len(data) - api_count
+
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"Refreshed {len(data)} ETF symbols "
+                    f"({api_count} from API, {default_count} from defaults)"
+                )
+            )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh all ETF symbols: {str(e)}")
+            )
+
+    # === 원자재 관련 메서드들 ===
+
+    def test_commodities(self):
+        """원자재 API 연결 테스트"""
+        self.stdout.write("Testing Commodity API connectivity...")
+
+        try:
+            self.stdout.write(
+                f"Available Commodities: {list(COMMODITY_SYMBOLS.keys())}"
+            )
+
+            # 병렬 처리로 원자재 데이터 조회
+            commodity_symbols = list(COMMODITY_SYMBOLS.keys())
+            data = get_multiple_commodities_parallel(commodity_symbols)
+
+            if data and len(data) > 0:
+                api_count = sum(
+                    1 for item in data if item.get("data_source") == "yfinance_api"
+                )
+                default_count = len(data) - api_count
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"✓ Commodity API test successful! "
+                        f"Got {len(data)} commodities ({api_count} from API, {default_count} from defaults)"
+                    )
+                )
+
+                # 샘플 데이터 출력
+                if data:
+                    sample = data[0]
+                    self.stdout.write(
+                        f"Sample: {sample['symbol']} - {sample['name']}: ${sample['price']}"
+                    )
+            else:
+                self.stdout.write(self.style.WARNING("No commodity data received"))
+
+        except Exception as e:
+            self.stdout.write(self.style.ERROR(f"Commodity API test failed: {str(e)}"))
+
+    def refresh_commodity(self, symbol):
+        """특정 원자재 심볼 새로고침"""
+        symbol = symbol.upper()
+
+        if symbol not in COMMODITY_SYMBOLS:
+            self.stdout.write(
+                self.style.ERROR(
+                    f"Invalid commodity symbol: {symbol}. Available: {list(COMMODITY_SYMBOLS.keys())}"
+                )
+            )
+            return
+
+        self.stdout.write(f"Refreshing commodity symbol: {symbol}")
+
+        try:
+            data = get_commodity_data(symbol)
+
+            if data.get("data_source") == "yfinance_api":
+                self.stdout.write(
+                    self.style.SUCCESS(f"✓ Refreshed {symbol}: ${data['price']}")
+                )
+            else:
+                self.stdout.write(
+                    self.style.WARNING(f"Using default data for {symbol}")
+                )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh commodity {symbol}: {str(e)}")
+            )
+
+    def refresh_all_commodities(self):
+        """모든 원자재 새로고침"""
+        self.stdout.write("Refreshing all commodity symbols...")
+        self.stdout.write(
+            self.style.WARNING("This may take a while due to parallel processing.")
+        )
+
+        try:
+            commodity_symbols = list(COMMODITY_SYMBOLS.keys())
+            data = get_multiple_commodities_parallel(commodity_symbols)
+
+            api_count = sum(
+                1 for item in data if item.get("data_source") == "yfinance_api"
+            )
+            default_count = len(data) - api_count
+
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"Refreshed {len(data)} commodity symbols "
+                    f"({api_count} from API, {default_count} from defaults)"
+                )
+            )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh all commodity symbols: {str(e)}")
+            )
+
+    # === 환율 관련 메서드들 ===
+
+    def test_currencies(self):
+        """환율 API 연결 테스트"""
+        self.stdout.write("Testing Currency API connectivity...")
+
+        try:
+            self.stdout.write(f"Available Currencies: {list(CURRENCY_SYMBOLS.keys())}")
+
+            # 병렬 처리로 환율 데이터 조회
+            currency_symbols = list(CURRENCY_SYMBOLS.keys())
+            data = get_multiple_currencies_parallel(currency_symbols)
+
+            if data and len(data) > 0:
+                api_count = sum(
+                    1 for item in data if item.get("data_source") == "yfinance_api"
+                )
+                default_count = len(data) - api_count
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"✓ Currency API test successful! "
+                        f"Got {len(data)} currencies ({api_count} from API, {default_count} from defaults)"
+                    )
+                )
+
+                # 샘플 데이터 출력
+                if data:
+                    sample = data[0]
+                    self.stdout.write(
+                        f"Sample: {sample['symbol']} - {sample['name']}: {sample['price']}"
+                    )
+            else:
+                self.stdout.write(self.style.WARNING("No currency data received"))
+
+        except Exception as e:
+            self.stdout.write(self.style.ERROR(f"Currency API test failed: {str(e)}"))
+
+    def refresh_currency(self, symbol):
+        """특정 환율 심볼 새로고침"""
+        symbol = symbol.upper()
+
+        if symbol not in CURRENCY_SYMBOLS:
+            self.stdout.write(
+                self.style.ERROR(
+                    f"Invalid currency symbol: {symbol}. Available: {list(CURRENCY_SYMBOLS.keys())}"
+                )
+            )
+            return
+
+        self.stdout.write(f"Refreshing currency symbol: {symbol}")
+
+        try:
+            data = get_currency_data(symbol)
+
+            if data.get("data_source") == "yfinance_api":
+                self.stdout.write(
+                    self.style.SUCCESS(f"✓ Refreshed {symbol}: {data['price']}")
+                )
+            else:
+                self.stdout.write(
+                    self.style.WARNING(f"Using default data for {symbol}")
+                )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh currency {symbol}: {str(e)}")
+            )
+
+    def refresh_all_currencies(self):
+        """모든 환율 새로고침"""
+        self.stdout.write("Refreshing all currency symbols...")
+        self.stdout.write(
+            self.style.WARNING("This may take a while due to parallel processing.")
+        )
+
+        try:
+            currency_symbols = list(CURRENCY_SYMBOLS.keys())
+            data = get_multiple_currencies_parallel(currency_symbols)
+
+            api_count = sum(
+                1 for item in data if item.get("data_source") == "yfinance_api"
+            )
+            default_count = len(data) - api_count
+
+            self.stdout.write(
+                self.style.SUCCESS(
+                    f"Refreshed {len(data)} currency symbols "
+                    f"({api_count} from API, {default_count} from defaults)"
+                )
+            )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh all currency symbols: {str(e)}")
+            )
+
+    # === 대시보드 관련 메서드들 ===
+
+    def test_dashboard(self):
+        """대시보드 병렬 처리 테스트"""
+        self.stdout.write("Testing Dashboard parallel processing...")
+        self.stdout.write(
+            self.style.WARNING("This will test all market data types in parallel.")
+        )
+
+        try:
+            import time
+
+            start_time = time.time()
+
+            # 대시보드 병렬 데이터 조회
+            data = get_dashboard_data_parallel()
+
+            end_time = time.time()
+            processing_time = end_time - start_time
+
+            if data:
+                # 각 카테고리별 결과 요약
+                categories = [
+                    "us_stocks",
+                    "kr_stocks",
+                    "us_indexes",
+                    "kr_indexes",
+                    "etfs",
+                    "commodities",
+                    "currencies",
+                ]
+
+                self.stdout.write(
+                    self.style.SUCCESS("✓ Dashboard parallel processing successful!")
+                )
+                self.stdout.write(f"Processing time: {processing_time:.2f} seconds")
+                self.stdout.write(
+                    f"Cache status: {data.get('cache_status', 'unknown')}"
+                )
+
+                for category in categories:
+                    if category in data:
+                        count = (
+                            len(data[category])
+                            if isinstance(data[category], list)
+                            else 0
+                        )
+                        self.stdout.write(f"  {category}: {count} items")
+
+                self.stdout.write(
+                    f"Total symbols processed: {data.get('total_symbols', 0)}"
+                )
+            else:
+                self.stdout.write(self.style.WARNING("No dashboard data received"))
+
+        except Exception as e:
+            self.stdout.write(self.style.ERROR(f"Dashboard test failed: {str(e)}"))
+
+    def refresh_dashboard(self):
+        """대시보드 데이터 강제 새로고침"""
+        self.stdout.write("Force refreshing dashboard data...")
+        self.stdout.write(
+            self.style.WARNING(
+                "This will clear cache and reload all market data in parallel."
+            )
+        )
+
+        try:
+            # 캐시 초기화
+            clear_cache()
+
+            import time
+
+            start_time = time.time()
+
+            # 대시보드 병렬 데이터 조회 (캐시가 비어있으므로 새로 조회)
+            data = get_dashboard_data_parallel()
+
+            end_time = time.time()
+            processing_time = end_time - start_time
+
+            if data:
+                api_count = 0
+                total_count = 0
+
+                # 각 카테고리의 API vs 기본값 개수 계산
+                for category_name, category_data in data.items():
+                    if isinstance(category_data, list):
+                        for item in category_data:
+                            total_count += 1
+                            if item.get("data_source") in ["yfinance_api", "yfinance"]:
+                                api_count += 1
+
+                self.stdout.write(
+                    self.style.SUCCESS(
+                        f"✓ Dashboard refresh completed in {processing_time:.2f} seconds"
+                    )
+                )
+                self.stdout.write(
+                    f"Refreshed {total_count} total symbols "
+                    f"({api_count} from API, {total_count - api_count} from defaults)"
+                )
+                self.stdout.write(
+                    f"Cache status: {data.get('cache_status', 'refreshed')}"
+                )
+            else:
+                self.stdout.write(
+                    self.style.WARNING("No dashboard data received after refresh")
+                )
+
+        except Exception as e:
+            self.stdout.write(
+                self.style.ERROR(f"Failed to refresh dashboard: {str(e)}")
             )
