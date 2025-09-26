@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Sidebar } from '@/main/components/layout/Sidebar';
 import { MainContent } from '@/main/components/layout/MainContent';
-import { AgentsSidebar } from '@/main/components/layout/AgentsSidebar';
+import { AgentMonitor } from '@/main/components/layout/AgentMonitor';
 import { useSessionSync } from '@/main/hooks/useSessionSync';
 
 export function MainLayout() {
@@ -18,7 +18,13 @@ export function MainLayout() {
     <div className="font-system flex h-screen overflow-hidden bg-bg-primary text-text-primary">
       <Sidebar isCollapsed={isSidebarCollapsed} onToggleSidebar={toggleSidebar} />
       <MainContent isSidebarCollapsed={isSidebarCollapsed} onToggleSidebar={toggleSidebar} />
-      <AgentsSidebar />
+      <div className="w-60 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:hidden">
+        <AgentMonitor
+          sseEndpoint="/stream/run_sse"
+          autoConnect={true}
+          showConnectionStatus={true}
+        />
+      </div>
     </div>
   );
 }

@@ -84,18 +84,8 @@ export function AgentCard({ agent, isActive = false, onSelect }: AgentCardProps)
   // 아이콘 결정: RealTimeAgent면 icon 사용, Agent면 기존 방식
   const displayIcon = isRealTimeAgent(agent) ? agent.icon : agent.icon;
 
-  // 에이전트 카테고리 표시 (RealTimeAgent의 경우)
-  const categoryBadge =
-    isRealTimeAgent(agent) && agent.category === 'root' ? (
-      <div className="absolute -right-1 -top-1 rounded-full bg-purple-500 px-1.5 py-0.5 text-xs font-medium text-white">
-        실장
-      </div>
-    ) : null;
-
   return (
     <div key={agent.id} className={`${styles.container} p-3`} onClick={() => onSelect(agent.id)}>
-      {categoryBadge}
-
       {/* 아이콘과 이름을 가로로 배치 */}
       <div className="mb-2 flex items-center gap-2">
         <div
@@ -107,25 +97,6 @@ export function AgentCard({ agent, isActive = false, onSelect }: AgentCardProps)
       </div>
 
       <div className="text-xs leading-relaxed text-text-muted">{agent.description}</div>
-
-      {/* 도구 목록 표시 (RealTimeAgent의 경우) */}
-      {isRealTimeAgent(agent) && agent.tools.length > 0 && (
-        <div className="mt-1 flex flex-wrap gap-1">
-          {agent.tools.slice(0, 2).map((tool, index) => (
-            <span
-              key={index}
-              className="rounded bg-gray-100 px-1.5 py-0.5 text-xs text-gray-600 dark:bg-gray-800 dark:text-gray-400"
-            >
-              {tool.replace(/_/g, ' ')}
-            </span>
-          ))}
-          {agent.tools.length > 2 && (
-            <span className="text-xs text-gray-500 dark:text-gray-400">
-              +{agent.tools.length - 2}
-            </span>
-          )}
-        </div>
-      )}
 
       <div className={`mt-2 flex items-center gap-1.5 text-xs ${styles.statusColor}`}>
         <span
