@@ -78,14 +78,14 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
     ),
 
     onFunctionCall: useCallback(
-      (agentId: string, taskId: string, args: Record<string, unknown>) => {
-        console.log(`🔄 Agent ${agentId} called with task ${taskId}:`, args);
+      () => {
+        // Agent 호출 완료 (기능적 처리 불필요)
       },
       [],
     ),
 
-    onFunctionResponse: useCallback((agentId: string, taskId: string, result: unknown) => {
-      console.log(`✅ Agent ${agentId} completed task ${taskId}:`, result);
+    onFunctionResponse: useCallback(() => {
+      // Agent 작업 완료 (기능적 처리 불필요)
     }, []),
 
     onPartialText: useCallback(
@@ -121,14 +121,14 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
       }
 
       isConnectingRef.current = true;
-      console.log('🔌 Connecting to SSE:', endpoint);
+      // SSE 연결 시작
 
       try {
         const eventSource = new EventSource(endpoint);
         eventSourceRef.current = eventSource;
 
         eventSource.onopen = () => {
-          console.log('✅ SSE Connected');
+          // SSE 연결 성공
           setState((prev) => ({
             ...prev,
             isConnected: true,
@@ -149,13 +149,13 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
             const result = sseParser.parseSSEMessage(data);
 
             if (result) {
-              console.log('📨 SSE Message parsed:', result.type, result.agentUpdates);
+              // SSE 메시지 파싱 완료
             }
           }
         };
 
         eventSource.onerror = () => {
-          console.error('❌ SSE Connection error');
+          // SSE 연결 오류
           setState((prev) => ({
             ...prev,
             isConnected: false,
@@ -174,7 +174,7 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
           }, reconnectInterval);
         };
       } catch (error) {
-        console.error('Failed to create EventSource:', error);
+        // EventSource 생성 실패
         setState((prev) => ({
           ...prev,
           isConnected: false,
@@ -188,7 +188,7 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
 
   // SSE 연결 해제
   const disconnect = useCallback(() => {
-    console.log('🔌 Disconnecting SSE');
+    // SSE 연결 해제
 
     if (reconnectTimeoutRef.current) {
       clearTimeout(reconnectTimeoutRef.current);

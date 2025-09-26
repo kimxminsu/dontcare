@@ -177,8 +177,8 @@ export function useSSEParser(options: UseSSEParserOptions = {}) {
         }
 
         return null;
-      } catch (error) {
-        console.error('Failed to parse SSE message:', error);
+      } catch {
+        // SSE 메시지 파싱 실패 - 무시하고 진행
         return null;
       }
     },

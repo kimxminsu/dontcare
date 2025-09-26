@@ -15,8 +15,8 @@ export function AgentMonitor({
   const monitor = useAgentMonitor({
     ...(sseEndpoint ? { sseEndpoint } : {}),
     autoConnect,
-    onConnectionStateChange: (isConnected) => {
-      console.log('SSE Connection state changed:', isConnected);
+    onConnectionStateChange: () => {
+      // SSE 연결 상태 변경 이벤트 처리 (UI 업데이트 불필요)
     },
   });
 
@@ -50,10 +50,10 @@ export function AgentMonitor({
               // 에이전트 선택 시 샘플 질문 삽입 (기존 로직 호환)
               if ('sampleQuestion' in agent) {
                 // 기존 Agent 타입의 경우 sampleQuestion 사용
-                console.log('Agent selected with sample question:', agent.sampleQuestion);
+                // Agent 선택됨
               } else {
                 // RealTimeAgent의 경우 기본 질문 생성
-                console.log('RealTimeAgent selected:', agent.name);
+                // RealTimeAgent 선택됨
               }
             }}
           />
