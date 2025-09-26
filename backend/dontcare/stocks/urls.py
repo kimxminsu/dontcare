@@ -22,4 +22,29 @@ urlpatterns = [
         views.get_individual_kr_index,
         name="individual_kr_index",
     ),
+    # ETF 관련 엔드포인트
+    path("etfs/", views.get_all_etfs, name="all_etfs"),
+    path("etfs/<str:symbol>/", views.get_individual_etf, name="individual_etf"),
+    # 원자재 관련 엔드포인트
+    path("commodities/", views.get_all_commodities, name="all_commodities"),
+    path(
+        "commodities/<str:symbol>/",
+        views.get_individual_commodity,
+        name="individual_commodity",
+    ),
+    # 환율 관련 엔드포인트
+    path("currencies/", views.get_all_currencies, name="all_currencies"),
+    path(
+        "currencies/<str:symbol>/",
+        views.get_individual_currency,
+        name="individual_currency",
+    ),
+    # 섹터 ETF 관련 엔드포인트 (Not implemented yet)
+    # path("sectors/", views.get_all_sectors, name="all_sectors"),
+    # path("sectors/<str:symbol>/", views.get_individual_sector, name="individual_sector"),
+    # 통합 대시보드 엔드포인트
+    path("dashboard/", views.get_dashboard, name="dashboard"),
+    path(
+        "dashboard/parallel/", views.get_dashboard_parallel, name="dashboard_parallel"
+    ),
 ]
