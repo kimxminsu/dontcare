@@ -5,17 +5,16 @@ KIS API 토큰 관리 모듈
 Redis를 사용하여 KIS API 액세스 토큰을 캐시하고 관리합니다.
 여러 사용자가 동시에 접속해도 하나의 토큰을 공유하여 효율적으로 API를 사용할 수 있습니다.
 """
-
 import os
-import json
-import logging
+import requests
+import time
+import threading
 from datetime import datetime, timedelta
 from typing import Optional, Dict, Any
-import requests
+import logging
 from django.core.cache import cache
 from django.core.cache.backends.redis import RedisCache
 from django.core.cache.backends.locmem import LocMemCache
-import threading
 
 logger = logging.getLogger(__name__)
 
@@ -125,7 +124,6 @@ class KISTokenManager:
                     logger.info(
                         "Token refresh in progress by another process, waiting with backoff..."
                     )
-                    import time
 
                     max_retries = 5
                     base_wait_time = 2  # 2초부터 시작
@@ -148,7 +146,7 @@ class KISTokenManager:
                                 expires_at = datetime.fromisoformat(expires_str)
                                 if datetime.now() < expires_at:
                                     logger.info(
-                                        "Token refreshed by another process during backoff"
+                                        f"Token refreshed by another process during wait"
                                     )
                                     return token
                             except (ValueError, TypeError):
@@ -169,7 +167,7 @@ class KISTokenManager:
                         try:
                             expires_at = datetime.fromisoformat(expires_str)
                             if datetime.now() < expires_at:
-                                logger.info("Token already refreshed by another thread")
+                                logger.debug("Token already fresh (double-check)")
                                 return token
                         except (ValueError, TypeError):
                             pass
