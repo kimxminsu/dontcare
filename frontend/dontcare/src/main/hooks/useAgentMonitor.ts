@@ -77,12 +77,9 @@ export function useAgentMonitor(options: UseAgentMonitorOptions = {}) {
       [setActiveAgent, forceUpdate],
     ),
 
-    onFunctionCall: useCallback(
-      () => {
-        // Agent 호출 완료 (기능적 처리 불필요)
-      },
-      [],
-    ),
+    onFunctionCall: useCallback(() => {
+      // Agent 호출 완료 (기능적 처리 불필요)
+    }, []),
 
     onFunctionResponse: useCallback(() => {
       // Agent 작업 완료 (기능적 처리 불필요)
