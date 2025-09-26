@@ -39,11 +39,7 @@ urlpatterns = [
         views.get_individual_currency,
         name="individual_currency",
     ),
-    # 섹터 ETF 관련 엔드포인트 (Not implemented yet)
-    # path("sectors/", views.get_all_sectors, name="all_sectors"),
-    # path("sectors/<str:symbol>/", views.get_individual_sector, name="individual_sector"),
     # 통합 대시보드 엔드포인트
-    path("dashboard/", views.get_dashboard, name="dashboard"),
     path(
         "dashboard/parallel/", views.get_dashboard_parallel, name="dashboard_parallel"
     ),

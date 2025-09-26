@@ -229,10 +229,7 @@ STOCK_SYMBOLS_KR = {
         "sector": "Communication Services",
         "market": "KOSPI",
     },
-    "051910.KS": {"name": "LG화학", "sector": "Materials", "market": "KOSPI"},
     "005380.KS": {"name": "현대차", "sector": "Consumer Cyclical", "market": "KOSPI"},
-    "373220.KS": {"name": "LG에너지솔루션", "sector": "Materials", "market": "KOSPI"},
-    "068270.KS": {"name": "셀트리온", "sector": "Healthcare", "market": "KOSPI"},
     "105560.KS": {"name": "KB금융", "sector": "Financials", "market": "KOSPI"},
 }
 
@@ -1105,12 +1102,6 @@ def get_default_kr_stock_data(symbol: str) -> dict:
             "price": 45000,
             "name": "카카오",
             "sector": "Communication Services",
-            "market": "KOSPI",
-        },
-        "051910.KS": {
-            "price": 380000,
-            "name": "LG화학",
-            "sector": "Materials",
             "market": "KOSPI",
         },
         "005380.KS": {
