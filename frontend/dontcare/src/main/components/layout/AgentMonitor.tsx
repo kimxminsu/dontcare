@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAgentMonitor } from '@/main/hooks/useAgentMonitor';
-import { AgentCard } from './AgentCard';
+import { AgentCard } from '@/main/components/layout/AgentCard';
 
 interface AgentMonitorProps {
   sseEndpoint?: string;

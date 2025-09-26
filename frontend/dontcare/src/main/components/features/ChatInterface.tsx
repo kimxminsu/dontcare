@@ -1,6 +1,6 @@
-import { SessionIndicators } from './SessionIndicators';
-import { ErrorDisplay } from './ErrorDisplay';
-import { ChatInputArea } from './ChatInputArea';
+import { SessionIndicators } from '@/main/components/features/SessionIndicators';
+import { ErrorDisplay } from '@/main/components/features/ErrorDisplay';
+import { ChatInputArea } from '@/main/components/features/ChatInputArea';
 
 /**
  * 채팅 인터페이스 메인 컴포넌트

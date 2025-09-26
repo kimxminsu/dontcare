@@ -1,5 +1,5 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
-import { useSSEParser } from './useSSEParser';
+import { useSSEParser } from '@/main/hooks/useSSEParser';
 import { useMainStore } from '@/main/stores/mainStore';
 import type { AgentStatusUpdate } from '@/main/types/agents';
 import { AGENT_CONFIG } from '@/main/types/agents';
