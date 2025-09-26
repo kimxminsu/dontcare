@@ -22,7 +22,6 @@ export function MainLayout() {
         <AgentMonitor
           sseEndpoint="/stream/run_sse"
           autoConnect={true}
-          showConnectionStatus={true}
         />
       </div>
     </div>

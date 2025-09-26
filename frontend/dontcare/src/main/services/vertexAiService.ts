@@ -342,7 +342,6 @@ class VertexAIService {
         throw new Error(`스트리밍 실패: ${response.status}`);
       }
 
-
       const reader = response.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let buffer = '';
