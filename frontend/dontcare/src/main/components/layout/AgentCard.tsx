@@ -96,13 +96,16 @@ export function AgentCard({ agent, isActive = false, onSelect }: AgentCardProps)
     <div key={agent.id} className={`${styles.container} p-3`} onClick={() => onSelect(agent.id)}>
       {categoryBadge}
 
-      <div
-        className={`mb-2 flex h-8 w-8 items-center justify-center rounded-lg text-lg font-bold transition-all duration-300 ${styles.icon}`}
-      >
-        {displayIcon}
+      {/* 아이콘과 이름을 가로로 배치 */}
+      <div className="mb-2 flex items-center gap-2">
+        <div
+          className={`flex h-8 w-8 items-center justify-center rounded-lg text-lg font-bold transition-all duration-300 ${styles.icon}`}
+        >
+          {displayIcon}
+        </div>
+        <div className="text-sm font-semibold">{agent.name}</div>
       </div>
 
-      <div className="mb-1 text-xs font-semibold">{agent.name}</div>
       <div className="text-xs leading-relaxed text-text-muted">{agent.description}</div>
 
       {/* 도구 목록 표시 (RealTimeAgent의 경우) */}
