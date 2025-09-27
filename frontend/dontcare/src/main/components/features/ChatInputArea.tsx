@@ -18,7 +18,7 @@ export function ChatInputArea() {
     clearInput,
     isComposing,
     handleCompositionStart,
-    handleCompositionEnd
+    handleCompositionEnd,
   } = useChatInput();
 
   // 메시지 전송 로직

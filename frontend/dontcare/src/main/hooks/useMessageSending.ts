@@ -19,12 +19,8 @@ export function useMessageSending() {
   const SUBMISSION_DEBOUNCE_MS = 500; // 500ms 최소 간격으로 중복 제출 방지
 
   // 에이전트 워크플로우 추적 (전역 store)
-  const {
-    resetAllAgents,
-    parseAuthorActivity,
-    handleFunctionCall,
-    handleFunctionResponse,
-  } = useAgentWorkflowStore();
+  const { resetAllAgents, parseAuthorActivity, handleFunctionCall, handleFunctionResponse } =
+    useAgentWorkflowStore();
 
   const {
     agents,
@@ -41,6 +37,7 @@ export function useMessageSending() {
     isSessionLoading,
     sessionLoadError,
     setSessionLoadError,
+    setIsPreparingResponse,
   } = useMainStore();
 
   // 에이전트 결정 로직 (기존과 동일)
@@ -75,6 +72,9 @@ export function useMessageSending() {
     const cleanMessageText = messageText.trim();
 
     try {
+      // 에이전트 준비 상태 시작
+      setIsPreparingResponse(true);
+
       // 새 메시지 시작 시 에이전트 추적 초기화
       resetAllAgents();
 
@@ -148,12 +148,14 @@ export function useMessageSending() {
             addSession(sessionToUse);
           }
         } catch {
+          setIsPreparingResponse(false);
           setActiveAgent(null);
           return;
         }
       }
 
       // 스트리밍 응답 시작
+      setIsPreparingResponse(false);
       setIsTyping(true);
 
       // 스트리밍을 위한 AI 메시지 자리표시자 생성
@@ -171,6 +173,7 @@ export function useMessageSending() {
       // ✅ 스트리밍 전 최종 안전장치
       if (!sessionToUse) {
         // 스트리밍을 위한 세션을 사용할 수 없음, 중단
+        setIsPreparingResponse(false);
         setIsTyping(false);
         setActiveAgent(null);
         return;
@@ -180,6 +183,7 @@ export function useMessageSending() {
       const finalSessionId = extractSessionId(sessionToUse.name);
       if (!finalSessionId) {
         // 세션 이름에서 세션 ID를 추출할 수 없음, 중단
+        setIsPreparingResponse(false);
         setIsTyping(false);
         setActiveAgent(null);
 
@@ -227,6 +231,7 @@ export function useMessageSending() {
         (error: Error) => {
           // 스트리밍 오류
           completeStreamingMessage(aiMessageId);
+          setIsPreparingResponse(false);
           setIsTyping(false);
           setActiveAgent(null);
           // 모든 에이전트를 오류 상태로 설정
@@ -262,6 +267,7 @@ export function useMessageSending() {
         },
       );
     } catch {
+      setIsPreparingResponse(false);
       setIsTyping(false);
       setActiveAgent(null);
     }

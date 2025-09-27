@@ -2,17 +2,27 @@ import { useEffect, useRef, useState } from 'react';
 import ReactMarkdown from 'react-markdown';
 import type { ChatMessage } from '@/main/types/main.types';
 import { decodeHtmlEntities } from '@/shared/lib/utils';
+import { useMainStore } from '@/main/stores/mainStore';
+import { AgentPreparationLoader } from '@/main/components/ui/AgentPreparationLoader';
+import { SessionPreparationLoader } from '@/main/components/ui/SessionPreparationLoader';
 
 interface ChatMessagesProps {
   messages: ChatMessage[];
 }
 
 export function ChatMessages({ messages }: ChatMessagesProps) {
+  const { isPreparingResponse, isTyping } = useMainStore();
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const messageRefs = useRef<Map<string, HTMLDivElement>>(new Map());
   const [previousMessages, setPreviousMessages] = useState<ChatMessage[]>([]);
   const [userHasScrolled, setUserHasScrolled] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
+
+  // 현재 스트리밍 중인 AI 메시지 찾기 (2단계 조건 판별용)
+  const getCurrentAiMessage = () => {
+    const aiMessages = messages.filter((msg) => msg.type === 'ai');
+    return aiMessages[aiMessages.length - 1] || null;
+  };
 
   // 메시지 ref를 설정하는 함수
   const setMessageRef = (element: HTMLDivElement | null, messageId: string) => {
@@ -179,6 +189,38 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
             )}
           </div>
         ))}
+
+        {/* 1단계: 세션 준비 로딩 UI */}
+        {isPreparingResponse && !isTyping && (
+          <div className="flex animate-slide-up flex-col gap-3">
+            <div className="flex gap-3 py-4">
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
+                AI
+              </div>
+              <div className="flex-1">
+                <SessionPreparationLoader isVisible={true} />
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* 2단계: A2A 워크플로우 로딩 UI (SSE 시작 후 첫 응답 전까지) */}
+        {isTyping &&
+          (() => {
+            const currentAiMessage = getCurrentAiMessage();
+            return currentAiMessage?.content && currentAiMessage.content.length <= 50;
+          })() && (
+            <div className="flex animate-slide-up flex-col gap-3">
+              <div className="flex gap-3 py-4">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
+                  AI
+                </div>
+                <div className="flex-1">
+                  <AgentPreparationLoader isVisible={true} />
+                </div>
+              </div>
+            </div>
+          )}
       </div>
     </div>
   );

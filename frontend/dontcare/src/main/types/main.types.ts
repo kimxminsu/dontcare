@@ -94,6 +94,7 @@ export interface MainStore {
   isTyping: boolean;
   isLoading: boolean;
   isSessionLoading: boolean;
+  isPreparingResponse: boolean;
   sessionLoadError: string | null;
   streamingMessageId: string | null;
   setUser: (user: User | null) => void;
@@ -105,6 +106,7 @@ export interface MainStore {
   setIsFirstMessage: (isFirst: boolean) => void;
   setIsLoading: (isLoading: boolean) => void;
   setSessionLoading: (loading: boolean) => void;
+  setIsPreparingResponse: (isPreparing: boolean) => void;
   setSessionLoadError: (error: string | null) => void;
   setSessions: (sessions: Session[]) => void;
   setActiveSession: (session: Session | null) => void;

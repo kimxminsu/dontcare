@@ -24,7 +24,7 @@ export function Sidebar({ isCollapsed, onToggleSidebar }: SidebarProps) {
           <div className="flex items-center">
             <span
               onClick={startNewChat}
-              className="animate-gradient-text cursor-pointer bg-gradient-to-r from-accent-primary via-accent-secondary to-accent-primary bg-[length:200%_100%] bg-clip-text text-xl font-bold tracking-tight text-transparent transition-all duration-300 hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.8)] hover:scale-105 md:text-2xl"
+              className="animate-gradient-text cursor-pointer bg-gradient-to-r from-accent-primary via-accent-secondary to-accent-primary bg-[length:200%_100%] bg-clip-text text-xl font-bold tracking-tight text-transparent transition-all duration-300 hover:scale-105 hover:drop-shadow-[0_0_8px_rgba(124,58,237,0.8)] md:text-2xl"
               style={{ WebkitTextFillColor: 'transparent' }}
             >
               Don&apos;t Care

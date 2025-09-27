@@ -128,6 +128,7 @@ export const useMainStore = create<MainStore>()(
       isTyping: false,
       isLoading: false,
       isSessionLoading: false,
+      isPreparingResponse: false,
       sessionLoadError: null,
       streamingMessageId: null,
 
@@ -168,6 +169,8 @@ export const useMainStore = create<MainStore>()(
 
       setIsFirstMessage: (isFirst: boolean) => set({ isFirstMessage: isFirst }),
 
+      setIsPreparingResponse: (isPreparing: boolean) => set({ isPreparingResponse: isPreparing }),
+
       setIsLoading: (isLoading: boolean) => set({ isLoading }),
 
       setSessionLoading: (isSessionLoading: boolean) => set({ isSessionLoading }),
@@ -191,6 +194,7 @@ export const useMainStore = create<MainStore>()(
           activeSession: null,
           streamingMessageId: null,
           isSessionLoading: false,
+          isPreparingResponse: false,
           sessionLoadError: null,
         });
       },
@@ -204,6 +208,7 @@ export const useMainStore = create<MainStore>()(
           isTyping: false,
           streamingMessageId: null,
           isSessionLoading: false,
+          isPreparingResponse: false,
           sessionLoadError: null,
         });
       },

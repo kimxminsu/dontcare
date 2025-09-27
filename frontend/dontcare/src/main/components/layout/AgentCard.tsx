@@ -80,7 +80,7 @@ export function AgentCard({
   onSelect,
   compact = false,
   showTools = false,
-  isActive = false
+  isActive = false,
 }: AgentCardProps) {
   // 에이전트 타입에 따라 상태 결정
   let status: AgentStatus;
@@ -124,11 +124,13 @@ export function AgentCard({
         aria-label={`${agent.name} - ${styles.statusText}`}
       >
         <div className="flex items-center gap-2">
-          <div className={`flex h-6 w-6 items-center justify-center rounded-lg text-sm ${styles.icon}`}>
+          <div
+            className={`flex h-6 w-6 items-center justify-center rounded-lg text-sm ${styles.icon}`}
+          >
             {agent.icon}
           </div>
-          <div className="flex-1 min-w-0">
-            <div className="text-xs font-medium truncate">{agent.name}</div>
+          <div className="min-w-0 flex-1">
+            <div className="truncate text-xs font-medium">{agent.name}</div>
             <div className={`text-xs ${styles.statusColor} flex items-center gap-1`}>
               <span className={`h-1 w-1 rounded-full ${styles.indicator}`}></span>
               <span className="truncate">{styles.statusText}</span>
@@ -141,37 +143,42 @@ export function AgentCard({
 
   return (
     <div
-      className={`${styles.container} ${styles.pulseRing} p-3 mb-3`}
+      className={`${styles.container} ${styles.pulseRing} mb-3 p-3`}
       onClick={handleClick}
       role="button"
       tabIndex={0}
       aria-label={`${agent.name} - ${styles.statusText}`}
     >
       {/* 헤더: 아이콘과 이름 */}
-      <div className="flex items-center gap-3 mb-3">
-        <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl font-bold transition-all duration-300 ${styles.icon}`}>
+      <div className="mb-3 flex items-center gap-3">
+        <div
+          className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl font-bold transition-all duration-300 ${styles.icon}`}
+        >
           {agent.icon}
         </div>
-        <div className="flex-1 min-w-0">
-          <div className="text-sm font-semibold text-text-primary truncate">{agent.name}</div>
-          <div className="text-xs text-text-muted truncate">
+        <div className="min-w-0 flex-1">
+          <div className="truncate text-sm font-semibold text-text-primary">{agent.name}</div>
+          <div className="truncate text-xs text-text-muted">
             {isRealTimeAgent(agent)
-              ? (agent.category === 'root' ? '루트 에이전트' : '서브 에이전트')
-              : 'AI 비서'
-            }
+              ? agent.category === 'root'
+                ? '루트 에이전트'
+                : '서브 에이전트'
+              : 'AI 비서'}
           </div>
         </div>
       </div>
 
       {/* 설명 */}
-      <div className="text-xs leading-relaxed text-text-muted mb-3 line-clamp-2">
+      <div className="mb-3 line-clamp-2 text-xs leading-relaxed text-text-muted">
         {agent.description}
       </div>
 
       {/* 상태 정보 */}
       <div className="flex items-center justify-between">
         <div className={`flex items-center gap-1.5 text-xs ${styles.statusColor}`}>
-          <span className={`h-2 w-2 rounded-full transition-all duration-300 ${styles.indicator}`}></span>
+          <span
+            className={`h-2 w-2 rounded-full transition-all duration-300 ${styles.indicator}`}
+          ></span>
           <span className="font-medium">{styles.statusText}</span>
         </div>
 
@@ -187,26 +194,26 @@ export function AgentCard({
 
       {/* 현재 작업 ID 표시 (RealTimeAgent만) */}
       {isRealTimeAgent(agent) && agent.currentTaskId && (
-        <div className="mt-2 text-xs text-text-muted bg-bg-secondary rounded px-2 py-1">
+        <div className="mt-2 rounded bg-bg-secondary px-2 py-1 text-xs text-text-muted">
           작업: {agent.currentTaskId.slice(0, 8)}...
         </div>
       )}
 
       {/* 도구 정보 (RealTimeAgent만, 옵션) */}
       {showTools && isRealTimeAgent(agent) && agent.tools.length > 0 && (
-        <div className="mt-3 pt-2 border-t border-border-color">
-          <div className="text-xs text-text-muted mb-1">사용 도구:</div>
+        <div className="mt-3 border-t border-border-color pt-2">
+          <div className="mb-1 text-xs text-text-muted">사용 도구:</div>
           <div className="flex flex-wrap gap-1">
             {agent.tools.slice(0, 3).map((tool) => (
               <span
                 key={tool}
-                className="px-2 py-0.5 text-xs bg-bg-secondary rounded text-text-muted truncate"
+                className="truncate rounded bg-bg-secondary px-2 py-0.5 text-xs text-text-muted"
               >
                 {tool}
               </span>
             ))}
             {agent.tools.length > 3 && (
-              <span className="px-2 py-0.5 text-xs bg-bg-secondary rounded text-text-muted">
+              <span className="rounded bg-bg-secondary px-2 py-0.5 text-xs text-text-muted">
                 +{agent.tools.length - 3}
               </span>
             )}
@@ -216,9 +223,9 @@ export function AgentCard({
 
       {/* 샘플 질문 표시 (레거시 Agent만) */}
       {isLegacyAgent(agent) && (
-        <div className="mt-3 pt-2 border-t border-border-color">
-          <div className="text-xs text-text-muted mb-1">예시 질문:</div>
-          <div className="text-xs text-text-primary italic">
+        <div className="mt-3 border-t border-border-color pt-2">
+          <div className="mb-1 text-xs text-text-muted">예시 질문:</div>
+          <div className="text-xs italic text-text-primary">
             &ldquo;{agent.sampleQuestion}&rdquo;
           </div>
         </div>
