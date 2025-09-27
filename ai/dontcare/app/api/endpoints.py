@@ -40,6 +40,7 @@ STREAM_QUERY_URL = f"{BASE_V1BETA1}:streamQuery?alt=sse"
 
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 
+
 # Redis 연결 관리자
 class RedisManager:
     _instance = None
@@ -59,7 +60,7 @@ class RedisManager:
                         socket_connect_timeout=REDIS_CONNECT_TIMEOUT,
                         socket_timeout=REDIS_SOCKET_TIMEOUT,
                         max_connections=REDIS_MAX_CONNECTIONS,
-                        decode_responses=True
+                        decode_responses=True,
                     )
                     # 연결 테스트
                     self._redis_client.ping()
@@ -71,6 +72,7 @@ class RedisManager:
                 logging.error(f"Redis 연결 실패: {e}")
                 self._redis_client = None
         return self._redis_client
+
 
 # Fallback용 간단한 인메모리 캐시
 class SimpleCache:
@@ -101,6 +103,7 @@ class SimpleCache:
         else:
             self.cache.clear()
             self.timestamps.clear()
+
 
 # Redis 기반 캐시 (Fallback 포함)
 class HybridCache:
@@ -205,6 +208,7 @@ class HybridCache:
         # Redis 실패 시 fallback 캐시 사용
         self.fallback_cache.invalidate(pattern)
 
+
 # 캐시 인스턴스 생성
 session_cache = HybridCache(ttl_seconds=300)
 
@@ -267,7 +271,6 @@ async def create_session(body: dict) -> JSONResponse:
     # Google Cloud Vertex AI Agent Engine이 displayName을 지원하지 않으므로 제거
     # displayName은 백엔드에서만 사용하고 Google Cloud API로는 전달하지 않음
 
-
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(QUERY_URL, headers=_headers(), json=payload)
 
@@ -287,7 +290,7 @@ async def list_sessions(
     user_id: str,
     page_size: Optional[int] = Query(20, ge=1, le=100, description="페이지당 세션 수"),
     page_token: Optional[str] = Query(None, description="다음 페이지 토큰"),
-    use_cache: Optional[bool] = Query(True, description="캐시 사용 여부")
+    use_cache: Optional[bool] = Query(True, description="캐시 사용 여부"),
 ) -> JSONResponse:
     """
     v1beta1 API를 사용한 세션 목록 조회 with 페이징 및 캐싱
@@ -299,20 +302,20 @@ async def list_sessions(
     if use_cache:
         cached_data, cache_type = session_cache.get_with_info(cache_key)
         if cached_data:
-            return JSONResponse({
-                "output": cached_data,
-                "cached": True,
-                "cache_type": cache_type,
-                "cache_key": cache_key
-            })
+            return JSONResponse(
+                {
+                    "output": cached_data,
+                    "cached": True,
+                    "cache_type": cache_type,
+                    "cache_key": cache_key,
+                }
+            )
 
     # v1beta1 API URL 구성
     list_url = f"{BASE_V1BETA1}/sessions"
 
     # 쿼리 파라미터 구성
-    params = {
-        "pageSize": page_size
-    }
+    params = {"pageSize": page_size}
 
     # user_id로 필터링 (Google Cloud Sessions API 필터 형식)
     if user_id:
@@ -332,7 +335,7 @@ async def list_sessions(
                 empty_response = {
                     "sessions": [],
                     "nextPageToken": None,
-                    "totalCount": 0
+                    "totalCount": 0,
                 }
                 return JSONResponse({"output": empty_response})
             return _err(r)
@@ -344,7 +347,9 @@ async def list_sessions(
         normalized_response = {
             "sessions": response_data.get("sessions", []),
             "nextPageToken": response_data.get("nextPageToken"),
-            "totalCount": response_data.get("totalCount", len(response_data.get("sessions", [])))
+            "totalCount": response_data.get(
+                "totalCount", len(response_data.get("sessions", []))
+            ),
         }
 
         # displayName 필드 확인 및 정규화 (Google Cloud API 구조 그대로 유지)
@@ -360,22 +365,23 @@ async def list_sessions(
         if use_cache:
             session_cache.set(cache_key, normalized_response)
 
-        return JSONResponse({
-            "output": normalized_response,
-            "cached": False,
-            "cache_type": "none",
-            "cache_key": cache_key if use_cache else None
-        })
+        return JSONResponse(
+            {
+                "output": normalized_response,
+                "cached": False,
+                "cache_type": "none",
+                "cache_key": cache_key if use_cache else None,
+            }
+        )
 
     except httpx.TimeoutException:
         return JSONResponse(
             status_code=504,
-            content={"error": "Request timeout while fetching sessions"}
+            content={"error": "Request timeout while fetching sessions"},
         )
     except Exception as e:
         return JSONResponse(
-            status_code=500,
-            content={"error": f"Failed to fetch sessions: {str(e)}"}
+            status_code=500, content={"error": f"Failed to fetch sessions: {str(e)}"}
         )
 
 
@@ -388,12 +394,14 @@ async def get_session(user_id: str, session_id: str) -> JSONResponse:
     # 캐시 조회 시도
     cached_session, cache_type = session_cache.get_with_info(cache_key)
     if cached_session:
-        return JSONResponse({
-            "output": cached_session,
-            "cached": True,
-            "cache_type": cache_type,
-            "cache_key": cache_key
-        })
+        return JSONResponse(
+            {
+                "output": cached_session,
+                "cached": True,
+                "cache_type": cache_type,
+                "cache_key": cache_key,
+            }
+        )
 
     payload = {
         "classMethod": "async_get_session",
@@ -477,48 +485,52 @@ async def delete_session(user_id: str, session_id: str) -> JSONResponse:
         # 관련 세션 상세 캐시도 광범위 무효화
         session_cache.invalidate(f"session_detail_{user_id}")
 
-    return _err(r) if r.status_code >= 400 else JSONResponse({"message": "Session deleted successfully"})
+    return (
+        _err(r)
+        if r.status_code >= 400
+        else JSONResponse({"message": "Session deleted successfully"})
+    )
 
 
 # 5) 스트리밍
-@router.post("/stream")
-async def ai_stream(request: Request):
-    body = await request.json()
-    token = _access_token()
-    headers = {
-        "Authorization": f"Bearer {token}",
-        "Content-Type": "application/json",
-        "x-goog-user-project": PROJECT_ID,
-    }
+# @router.post("/stream")
+# async def ai_stream(request: Request):
+#     body = await request.json()
+#     token = _access_token()
+#     headers = {
+#         "Authorization": f"Bearer {token}",
+#         "Content-Type": "application/json",
+#         "x-goog-user-project": PROJECT_ID,
+#     }
 
-    input_payload = {
-        "message": body.get("message", ""),
-        "user_id": body.get("user_id"),
-    }
+#     input_payload = {
+#         "message": body.get("message", ""),
+#         "user_id": body.get("user_id"),
+#     }
 
-    if "session_id" in body and body["session_id"]:
-        input_payload["session_id"] = body["session_id"]
+#     if "session_id" in body and body["session_id"]:
+#         input_payload["session_id"] = body["session_id"]
 
-    payload = {"classMethod": "async_stream_query", "input": input_payload}
+#     payload = {"classMethod": "async_stream_query", "input": input_payload}
 
-    async def sse_gen():
-        async with ClientSession(headers=headers) as session:
-            async with session.post(STREAM_QUERY_URL, json=payload) as resp:
-                if resp.status >= 400:
-                    err = await resp.read()
-                    yield f"event: error\ndata: {err.decode()}\n\n".encode()
-                    return
-                async for chunk in resp.content.iter_chunked(1024):
-                    if chunk:
-                        yield b"data: " + chunk + b"\n\n"
-                        await asyncio.sleep(0)
+#     async def sse_gen():
+#         async with ClientSession(headers=headers) as session:
+#             async with session.post(STREAM_QUERY_URL, json=payload) as resp:
+#                 if resp.status >= 400:
+#                     err = await resp.read()
+#                     yield f"event: error\ndata: {err.decode()}\n\n".encode()
+#                     return
+#                 async for chunk in resp.content.iter_chunked(1024):
+#                     if chunk:
+#                         yield b"data: " + chunk + b"\n\n"
+#                         await asyncio.sleep(0)
 
-    return StreamingResponse(
-        sse_gen(),
-        media_type="text/event-stream",
-        headers={
-            "Cache-Control": "no-cache",
-            "Connection": "keep-alive",
-            "X-Accel-Buffering": "no",
-        },
-    )
+#     return StreamingResponse(
+#         sse_gen(),
+#         media_type="text/event-stream",
+#         headers={
+#             "Cache-Control": "no-cache",
+#             "Connection": "keep-alive",
+#             "X-Accel-Buffering": "no",
+#         },
+#     )
