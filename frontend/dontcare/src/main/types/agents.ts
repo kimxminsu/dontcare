@@ -47,8 +47,8 @@ export interface RealTimeAgent {
   icon: string;
   status: AgentStatus;
   isActive: boolean; // 현재 작업 중인지
-  lastActivity?: Date; // 마지막 활동 시간
-  currentTaskId?: string; // 현재 수행 중인 작업 ID
+  lastActivity?: Date | undefined; // 마지막 활동 시간
+  currentTaskId?: string | undefined; // 현재 수행 중인 작업 ID
   tools: string[]; // 사용하는 도구들
   category: 'root' | 'sub';
 }
@@ -123,7 +123,7 @@ export const AGENT_CONFIG: Record<string, RealTimeAgent> = {
 export interface AgentActivityEvent {
   agentId: string;
   status: AgentStatus;
-  taskId?: string;
+  taskId?: string | undefined;
   timestamp: Date;
   data?: unknown;
 }
@@ -134,7 +134,7 @@ export interface AgentStatusUpdate {
   status: AgentStatus;
   isActive: boolean;
   lastActivity: Date;
-  currentTaskId?: string;
+  currentTaskId?: string | undefined;
 }
 
 // SSE 파싱 결과 타입

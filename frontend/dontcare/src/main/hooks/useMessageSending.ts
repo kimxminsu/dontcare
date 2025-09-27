@@ -3,6 +3,7 @@ import { useMainStore } from '@/main/stores/mainStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { useAgentWorkflowStore } from '@/main/stores/agentWorkflowStore';
 
 /**
  * 메시지 전송 관련 로직을 관리하는 커스텀 훅
@@ -16,6 +17,14 @@ export function useMessageSending() {
   const queryClient = useQueryClient();
   const lastSubmissionTime = useRef<number>(0);
   const SUBMISSION_DEBOUNCE_MS = 500; // 500ms 최소 간격으로 중복 제출 방지
+
+  // 에이전트 워크플로우 추적 (전역 store)
+  const {
+    resetAllAgents,
+    parseAuthorActivity,
+    handleFunctionCall,
+    handleFunctionResponse,
+  } = useAgentWorkflowStore();
 
   const {
     agents,
@@ -66,6 +75,9 @@ export function useMessageSending() {
     const cleanMessageText = messageText.trim();
 
     try {
+      // 새 메시지 시작 시 에이전트 추적 초기화
+      resetAllAgents();
+
       // 첫 번째 메시지에서 웰컴 화면 숨기기
       setIsFirstMessage(false);
 
@@ -183,7 +195,7 @@ export function useMessageSending() {
         return;
       }
 
-      // 세션에 대한 스트림 시작
+      // 세션에 대한 스트림 시작 (에이전트 추적 통합)
       await vertexAIService.streamMessage(
         finalSessionId,
         cleanMessageText,
@@ -192,26 +204,33 @@ export function useMessageSending() {
         (content: string) => {
           updateStreamingMessage(aiMessageId, content);
         },
-        // onToolCall: 도구 호출 처리 (로깅 또는 표시 가능)
-        () => {
-          // 도구 호출 처리
+        // onToolCall: 도구 호출 처리 + A2A 에이전트 추적
+        (name: string, args: Record<string, unknown>) => {
+          // Root Agent가 선택한 Sub Agent의 도구 호출
+          handleFunctionCall(name, args.id as string);
         },
-        // onToolResult: 도구 결과 처리 (로깅 또는 표시 가능)
-        () => {
-          // 도구 결과 처리
+        // onToolResult: 도구 결과 처리 + A2A 에이전트 추적
+        (name: string, response: Record<string, unknown>) => {
+          // Sub Agent 작업 완료, Root Agent가 결과 종합
+          const hasError = response.error !== undefined;
+          handleFunctionResponse(name, hasError);
         },
-        // onComplete: 스트리밍 완료
+        // onComplete: 스트리밍 완료 + 에이전트 워크플로우 완료
         () => {
           completeStreamingMessage(aiMessageId);
           setIsTyping(false);
           setActiveAgent(null);
+          // 모든 에이전트 작업 완료 처리
+          resetAllAgents();
         },
-        // onError: ✅ 개선된 에러 처리
+        // onError: ✅ 개선된 에러 처리 + 에이전트 오류 상태
         (error: Error) => {
           // 스트리밍 오류
           completeStreamingMessage(aiMessageId);
           setIsTyping(false);
           setActiveAgent(null);
+          // 모든 에이전트를 오류 상태로 설정
+          resetAllAgents();
 
           // ✅ 에러 타입별 메시지 분기
           let errorContent =
@@ -236,6 +255,10 @@ export function useMessageSending() {
             agentId,
           };
           addMessage(errorMessage);
+        },
+        // onAuthor: 🔥 에이전트 활동 추적 - 가장 중요한 콜백!
+        (author: string, isPartial: boolean) => {
+          parseAuthorActivity(author, isPartial);
         },
       );
     } catch {

@@ -1,119 +1,228 @@
-import type { Agent } from '@/main/types/main.types';
 import type { RealTimeAgent, AgentStatus } from '@/main/types/agents';
+import type { Agent } from '@/main/types/main.types';
 
 interface AgentCardProps {
-  agent: Agent | RealTimeAgent;
-  isActive?: boolean; // 호환성을 위해 유지
-  onSelect: (agentId: string) => void;
+  agent: RealTimeAgent | Agent;
+  onSelect?: ((agentId: string) => void) | undefined;
+  compact?: boolean; // 컴팩트 모드 지원
+  showTools?: boolean; // 도구 정보 표시 여부
+  isActive?: boolean; // 레거시 지원을 위한 prop
 }
 
-// Agent가 RealTimeAgent인지 확인하는 타입 가드
-function isRealTimeAgent(agent: Agent | RealTimeAgent): agent is RealTimeAgent {
+// 타입 가드 함수들
+function isRealTimeAgent(agent: RealTimeAgent | Agent): agent is RealTimeAgent {
   return 'category' in agent && 'tools' in agent;
 }
 
-// AgentStatus별 스타일링 설정
-const getStatusStyles = (status: AgentStatus, isActive: boolean) => {
-  const baseStyles = 'relative mb-2 cursor-pointer rounded-xl border-2 transition-all duration-300';
+function isLegacyAgent(agent: RealTimeAgent | Agent): agent is Agent {
+  return 'sampleQuestion' in agent && 'keywords' in agent;
+}
+
+// AgentStatus별 스타일링 설정 - 더 명확한 시각적 피드백
+const getStatusStyles = (status: AgentStatus) => {
+  const baseStyles = 'relative rounded-xl border-2 transition-all duration-300';
 
   switch (status) {
     case 'calling':
       return {
-        container: `${baseStyles} border-orange-400 bg-orange-50 dark:bg-orange-900/20 animate-pulse`,
-        icon: 'bg-orange-500 text-white animate-bounce',
+        container: `${baseStyles} border-orange-400 bg-orange-50/50 dark:bg-orange-900/20 shadow-orange-400/20 shadow-md`,
+        icon: 'bg-orange-500 text-white animate-pulse',
         indicator: 'bg-orange-500 animate-ping',
-        statusText: '호출 중...',
+        statusText: '도구 호출 중',
         statusColor: 'text-orange-600 dark:text-orange-400',
+        pulseRing: 'ring-2 ring-orange-400/50 ring-offset-2',
       };
 
     case 'processing':
       return {
-        container: `${baseStyles} border-blue-400 bg-blue-50 dark:bg-blue-900/20`,
+        container: `${baseStyles} border-blue-400 bg-blue-50/50 dark:bg-blue-900/20 shadow-blue-400/20 shadow-md`,
         icon: 'bg-blue-500 text-white animate-pulse',
         indicator: 'bg-blue-500 animate-pulse',
-        statusText: '처리 중...',
+        statusText: '분석 처리 중',
         statusColor: 'text-blue-600 dark:text-blue-400',
+        pulseRing: 'ring-2 ring-blue-400/50 ring-offset-2',
       };
 
     case 'completed':
       return {
-        container: `${baseStyles} border-green-400 bg-green-50 dark:bg-green-900/20 animate-pulse`,
+        container: `${baseStyles} border-green-400 bg-green-50/50 dark:bg-green-900/20 shadow-green-400/20 shadow-sm`,
         icon: 'bg-green-500 text-white',
-        indicator: 'bg-green-500 animate-pulse',
-        statusText: '완료됨',
+        indicator: 'bg-green-500',
+        statusText: '작업 완료',
         statusColor: 'text-green-600 dark:text-green-400',
+        pulseRing: '',
       };
 
     case 'error':
       return {
-        container: `${baseStyles} border-red-400 bg-red-50 dark:bg-red-900/20 animate-pulse`,
+        container: `${baseStyles} border-red-400 bg-red-50/50 dark:bg-red-900/20 shadow-red-400/20 shadow-md`,
         icon: 'bg-red-500 text-white animate-bounce',
         indicator: 'bg-red-500 animate-ping',
         statusText: '오류 발생',
         statusColor: 'text-red-600 dark:text-red-400',
+        pulseRing: 'ring-2 ring-red-400/50 ring-offset-2',
       };
 
     default: // 'idle'
-      if (isActive) {
-        return {
-          container: `${baseStyles} border-transparent bg-bg-chat before:absolute before:-inset-0.5 before:-z-10 before:animate-border-flow before:rounded-xl before:bg-gradient-to-r before:from-accent-primary before:via-accent-secondary before:to-accent-primary before:bg-[length:200%_auto] animate-border-flow`,
-          icon: 'bg-accent-gradient animate-pulse',
-          indicator: 'bg-success animate-blink',
-          statusText: '처리 중...',
-          statusColor: 'text-success',
-        };
-      } else {
-        return {
-          container: `${baseStyles} border-border-color bg-bg-tertiary hover:-translate-x-1 hover:bg-bg-chat`,
-          icon: 'bg-bg-secondary',
-          indicator: 'bg-text-muted',
-          statusText: '준비 완료',
-          statusColor: 'text-text-muted',
-        };
-      }
+      return {
+        container: `${baseStyles} border-border-color bg-bg-tertiary hover:border-accent-primary/50 hover:bg-bg-chat hover:shadow-sm cursor-pointer group`,
+        icon: 'bg-text-muted/20 text-text-primary group-hover:bg-accent-primary/20',
+        indicator: 'bg-text-muted/50',
+        statusText: '대기 중',
+        statusColor: 'text-text-muted',
+        pulseRing: '',
+      };
   }
 };
 
-export function AgentCard({ agent, isActive = false, onSelect }: AgentCardProps) {
-  // 상태 결정: RealTimeAgent면 status 사용, 아니면 isActive 기반
-  const effectiveStatus = isRealTimeAgent(agent) ? agent.status : isActive ? 'processing' : 'idle';
-  const effectiveActive = isRealTimeAgent(agent) ? agent.isActive : isActive;
+export function AgentCard({
+  agent,
+  onSelect,
+  compact = false,
+  showTools = false,
+  isActive = false
+}: AgentCardProps) {
+  // 에이전트 타입에 따라 상태 결정
+  let status: AgentStatus;
+  if (isRealTimeAgent(agent)) {
+    status = agent.status;
+  } else if (isLegacyAgent(agent)) {
+    // 레거시 에이전트는 isActive prop으로 상태 결정
+    status = isActive ? 'processing' : 'idle';
+  } else {
+    status = 'idle';
+  }
 
-  const styles = getStatusStyles(effectiveStatus, effectiveActive);
+  const styles = getStatusStyles(status);
 
-  // 아이콘 결정: RealTimeAgent면 icon 사용, Agent면 기존 방식
-  const displayIcon = isRealTimeAgent(agent) ? agent.icon : agent.icon;
+  const handleClick = () => {
+    if (onSelect) {
+      onSelect(agent.id);
+    }
+  };
+
+  // 활동 시간 포맷팅
+  const formatLastActivity = (date: Date) => {
+    const now = new Date();
+    const diff = now.getTime() - date.getTime();
+
+    if (diff < 60000) return '방금 전';
+    if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
+    return date.toLocaleTimeString('ko-KR', {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
+
+  if (compact) {
+    return (
+      <div
+        className={`${styles.container} ${styles.pulseRing} p-2`}
+        onClick={handleClick}
+        role="button"
+        tabIndex={0}
+        aria-label={`${agent.name} - ${styles.statusText}`}
+      >
+        <div className="flex items-center gap-2">
+          <div className={`flex h-6 w-6 items-center justify-center rounded-lg text-sm ${styles.icon}`}>
+            {agent.icon}
+          </div>
+          <div className="flex-1 min-w-0">
+            <div className="text-xs font-medium truncate">{agent.name}</div>
+            <div className={`text-xs ${styles.statusColor} flex items-center gap-1`}>
+              <span className={`h-1 w-1 rounded-full ${styles.indicator}`}></span>
+              <span className="truncate">{styles.statusText}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div key={agent.id} className={`${styles.container} p-3`} onClick={() => onSelect(agent.id)}>
-      {/* 아이콘과 이름을 가로로 배치 */}
-      <div className="mb-2 flex items-center gap-2">
-        <div
-          className={`flex h-8 w-8 items-center justify-center rounded-lg text-lg font-bold transition-all duration-300 ${styles.icon}`}
-        >
-          {displayIcon}
+    <div
+      className={`${styles.container} ${styles.pulseRing} p-3 mb-3`}
+      onClick={handleClick}
+      role="button"
+      tabIndex={0}
+      aria-label={`${agent.name} - ${styles.statusText}`}
+    >
+      {/* 헤더: 아이콘과 이름 */}
+      <div className="flex items-center gap-3 mb-3">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl font-bold transition-all duration-300 ${styles.icon}`}>
+          {agent.icon}
         </div>
-        <div className="text-sm font-semibold">{agent.name}</div>
+        <div className="flex-1 min-w-0">
+          <div className="text-sm font-semibold text-text-primary truncate">{agent.name}</div>
+          <div className="text-xs text-text-muted truncate">
+            {isRealTimeAgent(agent)
+              ? (agent.category === 'root' ? '루트 에이전트' : '서브 에이전트')
+              : 'AI 비서'
+            }
+          </div>
+        </div>
       </div>
 
-      <div className="text-xs leading-relaxed text-text-muted">{agent.description}</div>
-
-      <div className={`mt-2 flex items-center gap-1.5 text-xs ${styles.statusColor}`}>
-        <span
-          className={`h-1.5 w-1.5 rounded-full transition-all duration-300 ${styles.indicator}`}
-        ></span>
-        <span>{styles.statusText}</span>
-
-        {/* 마지막 활동 시간 표시 (RealTimeAgent의 경우) */}
-        {isRealTimeAgent(agent) && agent.lastActivity && (
-          <span className="ml-auto text-xs text-gray-400">
-            {agent.lastActivity.toLocaleTimeString('ko-KR', {
-              hour: '2-digit',
-              minute: '2-digit',
-            })}
-          </span>
-        )}
+      {/* 설명 */}
+      <div className="text-xs leading-relaxed text-text-muted mb-3 line-clamp-2">
+        {agent.description}
       </div>
+
+      {/* 상태 정보 */}
+      <div className="flex items-center justify-between">
+        <div className={`flex items-center gap-1.5 text-xs ${styles.statusColor}`}>
+          <span className={`h-2 w-2 rounded-full transition-all duration-300 ${styles.indicator}`}></span>
+          <span className="font-medium">{styles.statusText}</span>
+        </div>
+
+        {/* 활동 시간 또는 작업 ID */}
+        <div className="text-xs text-text-muted">
+          {isRealTimeAgent(agent) && agent.lastActivity ? (
+            <span>{formatLastActivity(agent.lastActivity)}</span>
+          ) : (
+            <span>미활동</span>
+          )}
+        </div>
+      </div>
+
+      {/* 현재 작업 ID 표시 (RealTimeAgent만) */}
+      {isRealTimeAgent(agent) && agent.currentTaskId && (
+        <div className="mt-2 text-xs text-text-muted bg-bg-secondary rounded px-2 py-1">
+          작업: {agent.currentTaskId.slice(0, 8)}...
+        </div>
+      )}
+
+      {/* 도구 정보 (RealTimeAgent만, 옵션) */}
+      {showTools && isRealTimeAgent(agent) && agent.tools.length > 0 && (
+        <div className="mt-3 pt-2 border-t border-border-color">
+          <div className="text-xs text-text-muted mb-1">사용 도구:</div>
+          <div className="flex flex-wrap gap-1">
+            {agent.tools.slice(0, 3).map((tool) => (
+              <span
+                key={tool}
+                className="px-2 py-0.5 text-xs bg-bg-secondary rounded text-text-muted truncate"
+              >
+                {tool}
+              </span>
+            ))}
+            {agent.tools.length > 3 && (
+              <span className="px-2 py-0.5 text-xs bg-bg-secondary rounded text-text-muted">
+                +{agent.tools.length - 3}
+              </span>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* 샘플 질문 표시 (레거시 Agent만) */}
+      {isLegacyAgent(agent) && (
+        <div className="mt-3 pt-2 border-t border-border-color">
+          <div className="text-xs text-text-muted mb-1">예시 질문:</div>
+          <div className="text-xs text-text-primary italic">
+            &ldquo;{agent.sampleQuestion}&rdquo;
+          </div>
+        </div>
+      )}
     </div>
   );
 }

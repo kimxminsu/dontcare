@@ -321,6 +321,7 @@ class VertexAIService {
     onToolResult: (name: string, response: Record<string, unknown>) => void,
     onComplete: () => void,
     onError: (error: Error) => void,
+    onAuthor?: (author: string, isPartial: boolean) => void,
   ): Promise<void> {
     const userId = this.getUserId();
     const payload = {
@@ -376,6 +377,12 @@ class VertexAIService {
 
           try {
             const eventObj = JSON.parse(dataStr);
+
+            // 🔥 Author 정보 처리 - 에이전트 활동 추적용
+            if (onAuthor && eventObj.author && typeof eventObj.author === 'string') {
+              const isPartial = eventObj.partial === true;
+              onAuthor(eventObj.author, isPartial);
+            }
 
             // 🆕 partial이 false면 중복 메시지이므로 무시 (onComplete은 호출하지 않음)
             if (eventObj.partial === false) {
