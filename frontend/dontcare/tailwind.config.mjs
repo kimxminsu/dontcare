@@ -141,6 +141,21 @@ export default {
           '0%': { transform: 'translateX(-100%)' },
           '100%': { transform: 'translateX(200%)' },
         },
+        // Chat loader specific animations
+        'gentle-emerge': {
+          '0%': {
+            opacity: '0',
+            transform: 'translateY(8px) scale(0.98)'
+          },
+          '100%': {
+            opacity: '1',
+            transform: 'translateY(0) scale(1)'
+          },
+        },
+        'soft-pulse': {
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.7' },
+        },
       },
       animation: {
         'float-slow': 'float 9s ease-in-out infinite',
@@ -159,6 +174,9 @@ export default {
         blink: 'blink 1s infinite',
         'gradient-text': 'gradient-text 2.5s ease-in-out infinite',
         shimmer: 'shimmer 2s ease-in-out infinite',
+        // Chat loader specific animations
+        'gentle-emerge': 'gentle-emerge 400ms cubic-bezier(0.16, 1, 0.3, 1)',
+        'soft-pulse': 'soft-pulse 2s ease-in-out infinite',
       },
     },
   },

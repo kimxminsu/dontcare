@@ -14,26 +14,31 @@ interface AgentPreparationLoaderProps {
 export function AgentPreparationLoader({ isVisible }: AgentPreparationLoaderProps) {
   const { currentMessage, isTextVisible } = useAgentPreparation(isVisible);
 
+  // 디버깅을 위한 콘솔 로그 (개발 환경에서만)
+  if (import.meta.env.DEV) {
+    console.log('[AgentPreparationLoader] isVisible:', isVisible, 'currentMessage:', currentMessage, 'isTextVisible:', isTextVisible);
+  }
+
   if (!isVisible) return null;
 
   return (
     <div
-      className="flex items-center space-x-3 px-4 py-3"
+      className="flex items-center space-x-3 px-4 py-3 animate-gentle-emerge transition-all duration-300 ease-out"
       role="status"
       aria-live="polite"
       aria-label="AI 에이전트가 응답을 준비하고 있습니다"
     >
       {/* 타이핑 인디케이터 도트 - 기존 스타일과 동일 */}
       <div className="flex space-x-1">
-        <span className="h-1 w-1 animate-typing rounded-full bg-text-muted"></span>
-        <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.2s]"></span>
-        <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.4s]"></span>
+        <span className="h-1 w-1 animate-typing rounded-full bg-gray-400"></span>
+        <span className="h-1 w-1 animate-typing rounded-full bg-gray-400 [animation-delay:0.2s]"></span>
+        <span className="h-1 w-1 animate-typing rounded-full bg-gray-400 [animation-delay:0.4s]"></span>
       </div>
 
       {/* A2A 워크플로우 메시지 */}
       <span
-        className={`text-sm text-text-muted transition-opacity duration-300 ${
-          isTextVisible ? 'opacity-100' : 'opacity-50'
+        className={`text-sm text-gray-600 transition-opacity duration-300 ${
+          isTextVisible ? 'opacity-100' : 'opacity-80'
         }`}
       >
         {currentMessage}

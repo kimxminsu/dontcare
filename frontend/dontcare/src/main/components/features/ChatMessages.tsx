@@ -18,12 +18,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
   const [userHasScrolled, setUserHasScrolled] = useState(false);
   const [isAutoScrolling, setIsAutoScrolling] = useState(false);
 
-  // 현재 스트리밍 중인 AI 메시지 찾기 (2단계 조건 판별용)
-  const getCurrentAiMessage = () => {
-    const aiMessages = messages.filter((msg) => msg.type === 'ai');
-    return aiMessages[aiMessages.length - 1] || null;
-  };
-
   // 메시지 ref를 설정하는 함수
   const setMessageRef = (element: HTMLDivElement | null, messageId: string) => {
     if (element) {
@@ -123,7 +117,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
           <div
             key={message.id}
             ref={(element) => setMessageRef(element, message.id)}
-            className="flex animate-slide-up flex-col gap-3"
+            className="flex animate-gentle-emerge flex-col gap-3"
           >
             {message.type === 'user' ? (
               <div className="flex justify-end">
@@ -133,68 +127,73 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
               </div>
             ) : (
               <div className="flex gap-3 py-4">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
+                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm animate-soft-pulse">
                   AI
                 </div>
                 <div className="flex-1 text-sm leading-[1.6] text-text-primary md:text-base md:leading-[1.7] lg:text-lg">
-                  <div className="prose prose-sm dark:prose-invert md:prose-base lg:prose-lg max-w-none">
-                    <ReactMarkdown
-                      components={{
-                        p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
-                        ul: ({ children }) => <ul className="mb-2 ml-4 list-disc">{children}</ul>,
-                        ol: ({ children }) => (
-                          <ol className="mb-2 ml-4 list-decimal">{children}</ol>
-                        ),
-                        li: ({ children }) => <li className="mb-1">{children}</li>,
-                        code: ({ children }) => (
-                          <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800">
-                            {children}
-                          </code>
-                        ),
-                        pre: ({ children }) => (
-                          <pre className="mb-2 overflow-x-auto rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800">
-                            {children}
-                          </pre>
-                        ),
-                        h1: ({ children }) => (
-                          <h1 className="mb-2 text-xl font-bold">{children}</h1>
-                        ),
-                        h2: ({ children }) => (
-                          <h2 className="mb-2 text-lg font-bold">{children}</h2>
-                        ),
-                        h3: ({ children }) => (
-                          <h3 className="mb-2 text-base font-bold">{children}</h3>
-                        ),
-                        blockquote: ({ children }) => (
-                          <blockquote className="mb-2 border-l-4 border-gray-300 pl-4 italic dark:border-gray-600">
-                            {children}
-                          </blockquote>
-                        ),
-                      }}
-                    >
-                      {decodeHtmlEntities(message.content)}
-                    </ReactMarkdown>
+                  {message.content ? (
+                    <div className="prose prose-sm dark:prose-invert md:prose-base lg:prose-lg max-w-none">
+                      <ReactMarkdown
+                        components={{
+                          p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+                          ul: ({ children }) => <ul className="mb-2 ml-4 list-disc">{children}</ul>,
+                          ol: ({ children }) => (
+                            <ol className="mb-2 ml-4 list-decimal">{children}</ol>
+                          ),
+                          li: ({ children }) => <li className="mb-1">{children}</li>,
+                          code: ({ children }) => (
+                            <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800">
+                              {children}
+                            </code>
+                          ),
+                          pre: ({ children }) => (
+                            <pre className="mb-2 overflow-x-auto rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800">
+                              {children}
+                            </pre>
+                          ),
+                          h1: ({ children }) => (
+                            <h1 className="mb-2 text-xl font-bold">{children}</h1>
+                          ),
+                          h2: ({ children }) => (
+                            <h2 className="mb-2 text-lg font-bold">{children}</h2>
+                          ),
+                          h3: ({ children }) => (
+                            <h3 className="mb-2 text-base font-bold">{children}</h3>
+                          ),
+                          blockquote: ({ children }) => (
+                            <blockquote className="mb-2 border-l-4 border-gray-300 pl-4 italic dark:border-gray-600">
+                              {children}
+                            </blockquote>
+                          ),
+                        }}
+                      >
+                        {decodeHtmlEntities(message.content)}
+                      </ReactMarkdown>
 
-                    {/* 인라인 타이핑 표시기 - 스트리밍 중인 메시지에만 표시 */}
-                    {message.isStreaming && (
-                      <span className="ml-1 inline-flex gap-1 align-middle">
-                        <span className="h-1 w-1 animate-typing rounded-full bg-text-muted"></span>
-                        <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.2s]"></span>
-                        <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.4s]"></span>
-                      </span>
-                    )}
-                  </div>
+                      {/* 인라인 타이핑 표시기 - content가 충분히 있는 스트리밍 메시지에만 표시 */}
+                      {message.isStreaming && message.content.length > 50 && (
+                        <span className="ml-1 inline-flex gap-1 align-middle">
+                          <span className="h-1 w-1 animate-typing rounded-full bg-text-muted"></span>
+                          <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.2s]"></span>
+                          <span className="h-1 w-1 animate-typing rounded-full bg-text-muted [animation-delay:0.4s]"></span>
+                        </span>
+                      )}
+                    </div>
+                  ) : (
+                    /* content가 없으면 AgentPreparationLoader를 메시지 내부에 표시 */
+                    <AgentPreparationLoader isVisible={message.isStreaming || false} />
+                  )}
                 </div>
               </div>
             )}
           </div>
         ))}
 
-        {/* 1단계: 세션 준비 로딩 UI */}
+        {/* 1단계: 세션 준비 로딩 UI - 자연스러운 등장 애니메이션 */}
         {isPreparingResponse && !isTyping && (
-          <div className="flex animate-slide-up flex-col gap-3">
+          <div className="flex flex-col gap-3 animate-gentle-emerge transition-all duration-300 ease-out">
             <div className="flex gap-3 py-4">
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
+              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm animate-soft-pulse">
                 AI
               </div>
               <div className="flex-1">
@@ -203,24 +202,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
             </div>
           </div>
         )}
-
-        {/* 2단계: A2A 워크플로우 로딩 UI (SSE 시작 후 첫 응답 전까지) */}
-        {isTyping &&
-          (() => {
-            const currentAiMessage = getCurrentAiMessage();
-            return currentAiMessage?.content && currentAiMessage.content.length <= 50;
-          })() && (
-            <div className="flex animate-slide-up flex-col gap-3">
-              <div className="flex gap-3 py-4">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
-                  AI
-                </div>
-                <div className="flex-1">
-                  <AgentPreparationLoader isVisible={true} />
-                </div>
-              </div>
-            </div>
-          )}
       </div>
     </div>
   );

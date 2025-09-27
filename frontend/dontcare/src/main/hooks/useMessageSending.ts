@@ -3,6 +3,7 @@ import { useMainStore } from '@/main/stores/mainStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRef } from 'react';
+import { flushSync } from 'react-dom';
 import { useAgentWorkflowStore } from '@/main/stores/agentWorkflowStore';
 
 /**
@@ -154,11 +155,7 @@ export function useMessageSending() {
         }
       }
 
-      // 스트리밍 응답 시작
-      setIsPreparingResponse(false);
-      setIsTyping(true);
-
-      // 스트리밍을 위한 AI 메시지 자리표시자 생성
+      // 깜빡임 방지: flushSync로 동기화된 상태 전환
       const aiMessageId = (Date.now() + 1).toString();
       const aiMessage: ChatMessage = {
         id: aiMessageId,
@@ -168,7 +165,17 @@ export function useMessageSending() {
         agentId,
         isStreaming: true,
       };
-      addMessage(aiMessage);
+
+      // 1단계: AI 메시지 추가 (AgentPreparationLoader 준비)
+      flushSync(() => {
+        addMessage(aiMessage);
+      });
+
+      // 2단계: 상태 전환 (SessionPreparationLoader → AgentPreparationLoader)
+      flushSync(() => {
+        setIsPreparingResponse(false);
+        setIsTyping(true);
+      });
 
       // ✅ 스트리밍 전 최종 안전장치
       if (!sessionToUse) {
