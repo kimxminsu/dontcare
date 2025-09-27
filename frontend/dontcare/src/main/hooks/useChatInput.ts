@@ -10,6 +10,7 @@ import { useEffect, useRef, useState } from 'react';
  */
 export function useChatInput() {
   const [inputValue, setInputValue] = useState('');
+  const [isComposing, setIsComposing] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
   const { draft, focusTick, clear } = useComposerStore();
 
@@ -51,11 +52,23 @@ export function useChatInput() {
     clear(); // ComposerStore의 draft 상태도 초기화
   };
 
+  // IME Composition 이벤트 핸들러 (한국어, 중국어, 일본어 입력 처리)
+  const handleCompositionStart = () => {
+    setIsComposing(true);
+  };
+
+  const handleCompositionEnd = () => {
+    setIsComposing(false);
+  };
+
   return {
     inputValue,
     setInputValue,
     textareaRef,
     handleInputChange,
     clearInput,
+    isComposing,
+    handleCompositionStart,
+    handleCompositionEnd,
   };
 }

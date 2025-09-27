@@ -11,7 +11,15 @@ import { useSessionManager } from '@/main/hooks/useSessionManager';
  */
 export function ChatInputArea() {
   // 입력 관련 로직
-  const { inputValue, textareaRef, handleInputChange, clearInput } = useChatInput();
+  const {
+    inputValue,
+    textareaRef,
+    handleInputChange,
+    clearInput,
+    isComposing,
+    handleCompositionStart,
+    handleCompositionEnd
+  } = useChatInput();
 
   // 메시지 전송 로직
   const { sendMessage } = useMessageSending();
@@ -20,12 +28,13 @@ export function ChatInputArea() {
   const { isSessionLoading, isTyping } = useSessionManager();
 
   const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
-    if (e.key === 'Enter' && !e.shiftKey) {
+    // IME 입력 중(composition)일 때는 Enter 키 처리를 건너뛰어 이중 제출 방지
+    if (e.key === 'Enter' && !e.shiftKey && !isComposing) {
       e.preventDefault();
       const message = inputValue.trim();
       if (message) {
         sendMessage(message);
-        clearInput(); // 🆕 메시지 전송 후 입력창 초기화
+        clearInput();
       }
     }
   };
@@ -47,6 +56,8 @@ export function ChatInputArea() {
           value={inputValue}
           onChange={handleInputChange}
           onKeyDown={handleKeyDown}
+          onCompositionStart={handleCompositionStart}
+          onCompositionEnd={handleCompositionEnd}
           disabled={isSessionLoading || isTyping}
           className="font-inherit max-h-48 min-h-6 w-full resize-none border-none bg-transparent py-1 pr-9 text-sm leading-relaxed text-text-primary outline-none placeholder:text-text-muted disabled:opacity-50 md:pr-10 md:text-base lg:text-lg"
           placeholder={

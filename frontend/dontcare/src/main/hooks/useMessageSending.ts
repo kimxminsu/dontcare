@@ -2,6 +2,7 @@ import { extractSessionId, vertexAIService } from '@/main/services/vertexAiServi
 import { useMainStore } from '@/main/stores/mainStore';
 import type { ChatMessage, Session } from '@/main/types/main.types';
 import { useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
 
 /**
  * 메시지 전송 관련 로직을 관리하는 커스텀 훅
@@ -13,6 +14,9 @@ import { useQueryClient } from '@tanstack/react-query';
  */
 export function useMessageSending() {
   const queryClient = useQueryClient();
+  const lastSubmissionTime = useRef<number>(0);
+  const SUBMISSION_DEBOUNCE_MS = 500; // 500ms 최소 간격으로 중복 제출 방지
+
   const {
     agents,
     activeSession,
@@ -46,6 +50,13 @@ export function useMessageSending() {
   const sendMessage = async (messageText: string) => {
     // 입력 검증
     if (!messageText.trim() || isSessionLoading) return;
+
+    // 중복 제출 방지 (rate limiting)
+    const now = Date.now();
+    if (now - lastSubmissionTime.current < SUBMISSION_DEBOUNCE_MS) {
+      return;
+    }
+    lastSubmissionTime.current = now;
 
     // 에러 상태 초기화
     if (sessionLoadError) {
