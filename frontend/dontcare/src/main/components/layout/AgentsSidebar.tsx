@@ -38,12 +38,12 @@ export function AgentsSidebar() {
   };
 
   return (
-    <div className="w-60 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:hidden">
+    <div className="w-full min-w-60 max-w-80 flex-shrink-0 overflow-y-auto border-l border-border-color bg-bg-secondary p-4 max-[1200px]:hidden">
       <div className="mb-3 px-1">
-        <h2 className="mb-2 bg-accent-gradient bg-clip-text text-base font-bold text-transparent">
+        <h2 className="mb-2 break-words bg-accent-gradient bg-clip-text text-sm font-bold text-transparent sm:text-base">
           AI 비서 목록
         </h2>
-        <p className="text-xs leading-relaxed text-text-muted">
+        <p className="break-words text-xs leading-relaxed text-text-muted sm:text-sm">
           원하는 비서를 클릭하면 맞춤형 질문으로 시작할 수 있습니다.
         </p>
       </div>

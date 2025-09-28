@@ -141,7 +141,7 @@ export function AgentCard({
             )}
           </div>
           <div className="min-w-0 flex-1">
-            <div className="truncate text-xs font-medium">{agent.name}</div>
+            <div className="break-words text-xs font-medium">{agent.name}</div>
           </div>
         </div>
       </div>
@@ -172,8 +172,8 @@ export function AgentCard({
           )}
         </div>
         <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-text-primary">{agent.name}</div>
-          <div className="truncate text-xs text-text-muted">
+          <div className="break-words text-sm font-semibold text-text-primary">{agent.name}</div>
+          <div className="break-words text-xs text-text-muted">
             {isRealTimeAgent(agent)
               ? agent.category === 'root'
                 ? '루트 에이전트'
@@ -184,13 +184,13 @@ export function AgentCard({
       </div>
 
       {/* 설명 */}
-      <div className="mb-3 line-clamp-2 text-xs leading-relaxed text-text-muted">
+      <div className="mb-3 line-clamp-2 break-words text-xs leading-relaxed text-text-muted sm:text-sm">
         {agent.description}
       </div>
 
       {/* 현재 작업 ID 표시 (RealTimeAgent만) */}
       {isRealTimeAgent(agent) && agent.currentTaskId && (
-        <div className="mt-2 rounded bg-bg-secondary px-2 py-1 text-xs text-text-muted">
+        <div className="mt-2 break-words rounded bg-bg-secondary px-2 py-1 text-xs text-text-muted">
           작업: {agent.currentTaskId.slice(0, 8)}...
         </div>
       )}
@@ -198,18 +198,18 @@ export function AgentCard({
       {/* 도구 정보 (RealTimeAgent만, 옵션) */}
       {showTools && isRealTimeAgent(agent) && agent.tools.length > 0 && (
         <div className="mt-3 border-t border-border-color pt-2">
-          <div className="mb-1 text-xs text-text-muted">사용 도구:</div>
+          <div className="mb-1 break-words text-xs text-text-muted">사용 도구:</div>
           <div className="flex flex-wrap gap-1">
             {agent.tools.slice(0, 3).map((tool) => (
               <span
                 key={tool}
-                className="truncate rounded bg-bg-secondary px-2 py-0.5 text-xs text-text-muted"
+                className="break-words rounded bg-bg-secondary px-2 py-0.5 text-xs text-text-muted"
               >
                 {tool}
               </span>
             ))}
             {agent.tools.length > 3 && (
-              <span className="rounded bg-bg-secondary px-2 py-0.5 text-xs text-text-muted">
+              <span className="break-words rounded bg-bg-secondary px-2 py-0.5 text-xs text-text-muted">
                 +{agent.tools.length - 3}
               </span>
             )}
@@ -220,8 +220,8 @@ export function AgentCard({
       {/* 샘플 질문 표시 (레거시 Agent만) */}
       {isLegacyAgent(agent) && (
         <div className="mt-3 border-t border-border-color pt-2">
-          <div className="mb-1 text-xs text-text-muted">예시 질문:</div>
-          <div className="text-xs italic text-text-primary">
+          <div className="mb-1 break-words text-xs text-text-muted">예시 질문:</div>
+          <div className="break-words text-xs italic text-text-primary">
             &ldquo;{agent.sampleQuestion}&rdquo;
           </div>
         </div>
