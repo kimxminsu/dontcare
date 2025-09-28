@@ -116,11 +116,13 @@ export const useHTMLCodeBlockStore = create<HTMLCodeBlockState>((set, get) => ({
 
   getPreviewState: (messageId: string) => {
     const state = get();
-    return state.previewStates[messageId] || {
-      isLoading: false,
-      hasError: false,
-      lastContent: '',
-    };
+    return (
+      state.previewStates[messageId] || {
+        isLoading: false,
+        hasError: false,
+        lastContent: '',
+      }
+    );
   },
 
   shouldReloadPreview: (messageId: string, newContent: string) => {
@@ -139,7 +141,7 @@ export const useHTMLCodeBlockStore = create<HTMLCodeBlockState>((set, get) => ({
       delete newPreviewStates[messageId];
       return {
         viewModes: newViewModes,
-        previewStates: newPreviewStates
+        previewStates: newPreviewStates,
       };
     });
   },

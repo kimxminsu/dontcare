@@ -70,7 +70,9 @@ export function HTMLPreview({ content, className = '', messageId = 'default' }: 
 
   // 새로고침 핸들러
   const handleRefresh = () => {
-    const iframe = document.querySelector(`[data-message-id="${messageId}"] iframe`) as HTMLIFrameElement;
+    const iframe = document.querySelector(
+      `[data-message-id="${messageId}"] iframe`,
+    ) as HTMLIFrameElement;
     if (iframe && content) {
       // 강제 리로드를 위해 전역 상태 초기화
       setPreviewContent(messageId, '');
