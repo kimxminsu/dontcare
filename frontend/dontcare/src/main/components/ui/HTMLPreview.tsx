@@ -4,7 +4,7 @@ import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
 
 /**
  * 안전한 iframe을 사용한 HTML 미리보기 컴포넌트
- * Tailwind 인라인 스타일이 포함된 HTML을 실시간으로 렌더링합니다.
+ * 인라인 스타일이 포함된 HTML을 실시간으로 렌더링합니다.
  *
  * 보안 정책:
  * - iframe sandbox에서 allow-scripts 제거로 XSS 방지
