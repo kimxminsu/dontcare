@@ -1,6 +1,6 @@
-import { useRef } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import type { HTMLPreviewProps } from '@/main/types/htmlCodeBlock.types';
-import { useStableIframeContent } from '@/main/hooks/useStableIframeContent';
+import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
 
 /**
  * HTML 미리보기 컴포넌트
@@ -8,12 +8,85 @@ import { useStableIframeContent } from '@/main/hooks/useStableIframeContent';
  */
 export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
+  const [isLoading, setIsLoading] = useState(true);
+  const [hasError, setHasError] = useState(false);
 
-  // 최적화된 iframe 콘텐츠 로딩 훅 사용
-  const { isLoading, hasError, loadIframeContent } = useStableIframeContent({
-    content,
-    iframeRef,
-  });
+  // 스타일 로딩 완료 대기 함수 (인라인 CSS 사용)
+  const waitForStylesLoad = (doc: Document): Promise<void> => {
+    return new Promise((resolve) => {
+      // 인라인 스타일이 적용되었는지 확인
+      const checkStylesLoaded = () => {
+        const testEl = doc.createElement('div');
+        testEl.className = 'text-red-500 hidden';
+        doc.body.appendChild(testEl);
+
+        const styles = doc.defaultView?.getComputedStyle(testEl);
+        const isLoaded = styles?.color === 'rgb(239, 68, 68)' && styles?.display === 'none';
+
+        doc.body.removeChild(testEl);
+        return isLoaded;
+      };
+
+      // 스타일이 적용되었는지 체크 (인라인 CSS는 즉시 적용됨)
+      if (checkStylesLoaded()) {
+        resolve();
+        return;
+      }
+
+      // 최대 1초 동안 50ms마다 체크 (인라인 CSS이므로 빠름)
+      let attempts = 0;
+      const maxAttempts = 20;
+
+      const interval = setInterval(() => {
+        attempts++;
+
+        if (checkStylesLoaded() || attempts >= maxAttempts) {
+          clearInterval(interval);
+          resolve();
+        }
+      }, 50);
+    });
+  };
+
+  // iframe 콘텐츠 로딩 처리
+  const loadIframeContent = useCallback(async () => {
+    const iframe = iframeRef.current;
+    if (!iframe) return;
+
+    try {
+      setIsLoading(true);
+      setHasError(false);
+
+      // iframe 문서 접근
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!iframeDoc) {
+        throw new Error('iframe 문서에 접근할 수 없습니다.');
+      }
+
+      // 완전한 HTML 문서 생성 및 작성
+      const fullHTMLDocument = createFullHTMLDocument(content);
+      iframeDoc.open();
+      iframeDoc.write(fullHTMLDocument);
+      iframeDoc.close();
+
+      // 스타일 로딩 완료 대기
+      await waitForStylesLoad(iframeDoc);
+
+      // 로딩 완료
+      setIsLoading(false);
+      setHasError(false);
+    } catch {
+      setIsLoading(false);
+      setHasError(true);
+    }
+  }, [content]);
+
+  // 콘텐츠 변경 시 iframe 로딩
+  useEffect(() => {
+    if (content && iframeRef.current) {
+      loadIframeContent();
+    }
+  }, [content, loadIframeContent]);
 
   // 새로고침 핸들러
   const handleRefresh = () => {
