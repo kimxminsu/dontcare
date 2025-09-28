@@ -22,14 +22,14 @@ export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
   const [exportProgress, setExportProgress] = useState(0);
 
   // HTML 콘텐츠 정리 (React 19 컴파일러가 자동 최적화)
-  const sanitizedHTML = (() => {
-    try {
-      return sanitizeHTML(children);
-    } catch {
+  let sanitizedHTML = '';
+  try {
+    sanitizedHTML = sanitizeHTML(children);
+  } catch {
+    if (!error) {
       setError('HTML 콘텐츠를 처리할 수 없습니다.');
-      return '';
     }
-  })();
+  }
 
   // PDF 내보내기 지원 여부
   const pdfSupported = isPDFExportSupported();

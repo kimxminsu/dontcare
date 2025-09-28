@@ -7,9 +7,9 @@ import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
  * 인라인 스타일이 포함된 HTML을 실시간으로 렌더링합니다.
  *
  * 보안 정책:
- * - iframe sandbox에서 allow-scripts 허용하되 CSP로 외부 스크립트 차단
- * - allow-same-origin과 함께 안전한 DOM 조작 유지
- * - 인라인 스크립트만 허용하여 제어된 HTML/CSS 미리보기 제공
+ * - iframe sandbox에서 allow-same-origin만 허용하여 DOM 접근 허용
+ * - 스크립트 실행 차단으로 XSS 공격 방지
+ * - 안전한 DOM 조작으로 스타일링된 HTML/CSS 미리보기 제공
  */
 export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -77,24 +77,29 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
       // 스타일 로딩 완료 대기
       await waitForStylesLoad(iframeDoc);
 
-      // iframe 내부 링크 클릭 처리 (새 탭에서 열기)
+      // 링크를 안전하게 처리 (target="_blank" 추가)
       const links = iframeDoc.querySelectorAll('a[href]');
       links.forEach((link) => {
-        link.addEventListener('click', (e) => {
-          e.preventDefault();
-          const href = link.getAttribute('href');
-          if (href && (href.startsWith('http') || href.startsWith('https'))) {
-            window.open(href, '_blank', 'noopener,noreferrer');
-          }
-        });
+        const href = link.getAttribute('href');
+        if (href && (href.startsWith('http') || href.startsWith('https'))) {
+          link.setAttribute('target', '_blank');
+          link.setAttribute('rel', 'noopener noreferrer');
+        } else if (href && !href.startsWith('#')) {
+          // 상대 링크나 기타 링크는 무효화
+          link.removeAttribute('href');
+          const linkElement = link as HTMLElement;
+          linkElement.style.color = '#6b7280';
+          linkElement.style.textDecoration = 'none';
+          linkElement.style.cursor = 'default';
+        }
       });
 
-      // iframe 내부 폼 제출 방지
+      // 폼 요소를 비활성화
       const forms = iframeDoc.querySelectorAll('form');
       forms.forEach((form) => {
-        form.addEventListener('submit', (e) => {
-          e.preventDefault();
-          // 폼 제출이 보안상 차단됨
+        const inputs = form.querySelectorAll('input, textarea, select, button');
+        inputs.forEach((input) => {
+          (input as HTMLInputElement).disabled = true;
         });
       });
 
@@ -213,10 +218,10 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
           ref={iframeRef}
           className="h-full w-full border-0"
           src="about:blank"
-          sandbox="allow-same-origin allow-scripts"
+          sandbox="allow-same-origin"
           title="HTML Preview"
-          // 보안: allow-scripts는 DOM 조작을 위해 허용하되, CSP로 외부 스크립트 실행 차단
-          // allow-same-origin과 함께 안전한 DOM 조작(스타일 체크, 링크 처리) 가능
+          // 보안: allow-same-origin만 허용하여 DOM 접근은 가능하되 스크립트 실행은 차단
+          // 안전한 DOM 조작(스타일 체크, 링크 처리)은 가능하지만 인라인 스크립트는 실행되지 않음
           style={{ minHeight: '400px' }}
         />
       </div>
