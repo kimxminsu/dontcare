@@ -109,9 +109,9 @@ export const AGENT_CONFIG: Record<string, RealTimeAgent> = {
 
   risk_analyst_agent: {
     id: 'risk_analyst_agent',
-    name: '리스크 분석 비서',
-    description: '최대 낙폭, 변동성, VaR 등 리스크 지표를 평가합니다',
-    icon: '⚠️',
+    name: '백테스트 비서',
+    description: '투자 전략 백테스팅을 통해 성과 지표를 분석하고 최적의 투자 전략을 제시합니다',
+    icon: '📊',
     status: 'idle',
     isActive: false,
     tools: ['run_strategy_backtest'],

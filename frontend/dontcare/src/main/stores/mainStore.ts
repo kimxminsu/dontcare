@@ -1,7 +1,7 @@
 import { vertexAIService } from '@/main/services/vertexAiService';
-import type { Agent, ChatMessage, MainStore, Session, User } from '@/main/types/main.types';
-import { AGENT_CONFIG } from '@/main/types/agents';
 import type { RealTimeAgent } from '@/main/types/agents';
+import { AGENT_CONFIG } from '@/main/types/agents';
+import type { Agent, ChatMessage, MainStore, Session, User } from '@/main/types/main.types';
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 
@@ -59,7 +59,7 @@ function convertRealTimeAgentToAgent(
       color: '#3b82f6',
     },
     risk_analyst_agent: {
-      sampleQuestion: '테슬라 최근 3년간 투자 전략 백테스트 결과와 리스크 분석해줘',
+      sampleQuestion: '테슬라 최근 3년간 투자 전략 백테스트 결과와 성과 분석해줘',
       keywords: [
         'backtest',
         'strategy',
@@ -74,7 +74,7 @@ function convertRealTimeAgentToAgent(
     },
     root_agent: {
       sampleQuestion:
-        '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 리스크 평가까지 종합한 투자 분석 보고서를 작성해줘.',
+        '삼성전자에 대해 최근 뉴스, 최근 3년 재무제표 분석, 기술적 지표 분석, 백테스트 분석까지 종합한 투자 분석 보고서를 작성해줘.',
       keywords: ['report', 'strategy', 'comprehensive', 'analysis', 'investment'],
       color: '#8B5CF6',
     },
