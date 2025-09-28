@@ -2,7 +2,7 @@
   <img src="./exec/images/dontcare_logo.png" alt="프로젝트 로고" width="380px" height="250px" />
   <h2> Don’t Care (돈케어) : 투자 결정을 돕는 AI 에이전트 기반 대화형 서비스 </h2>
   <p> 복잡한 투자 정보 분석을 한 서비스 내에서 해결한다 </p>
-  <p> 자율 프로젝트 부울경 2반 TEAM 07 - Agent 6 </p>
+  <p> 자율 프로젝트 부울경 1반 TEAM 07 - Agent 6 </p>
 </div>
 
 ---
