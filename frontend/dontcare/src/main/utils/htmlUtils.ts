@@ -65,7 +65,7 @@ const DEFAULT_PURIFY_CONFIG = {
     'button',
   ],
   ALLOWED_ATTR: [
-    // Tailwind 클래스를 위한 class 속성
+    // CSS 클래스를 위한 class 속성
     'class',
     // 일반적인 속성들
     'id',
@@ -88,7 +88,7 @@ const DEFAULT_PURIFY_CONFIG = {
     'height',
     // 기타 속성
     'type',
-    // 인라인 스타일 (Tailwind 인라인 스타일 지원)
+    // 인라인 스타일 지원
     'style',
   ],
   FORBID_TAGS: [
@@ -132,7 +132,7 @@ const DEFAULT_PURIFY_CONFIG = {
 
 /**
  * AI가 생성한 HTML 코드를 정리하고 보안 처리합니다.
- * Tailwind 인라인 스타일이 포함된 HTML을 안전하게 처리합니다.
+ * 인라인 스타일이 포함된 HTML을 안전하게 처리합니다.
  */
 export function sanitizeHTML(htmlContent: string, options?: HTMLSanitizerOptions): string {
   try {
