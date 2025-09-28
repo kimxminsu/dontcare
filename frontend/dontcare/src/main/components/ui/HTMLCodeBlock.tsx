@@ -135,7 +135,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
       <div className="min-h-[300px] w-full">
         {/* 코드 보기 */}
         {viewMode === 'code' && (
-          <div className="min-w-0 max-w-full overflow-hidden">
+          <div className="w-full">
             <CodeView content={children} />
           </div>
         )}
