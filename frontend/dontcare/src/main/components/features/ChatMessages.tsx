@@ -161,11 +161,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
 
                               // 완전한 HTML 블록이면 HTMLCodeBlock 컴포넌트 사용
                               return (
-                                <HTMLCodeBlock
-                                  {...rest}
-                                  className={className}
-                                  messageId={message.id}
-                                >
+                                <HTMLCodeBlock {...rest} className={className} messageId={message.id}>
                                   {String(children).replace(/\n$/, '')}
                                 </HTMLCodeBlock>
                               );
