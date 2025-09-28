@@ -9,6 +9,16 @@ export async function exportToPDF(
   htmlContent: string,
   options: PDFExportOptions = {},
 ): Promise<PDFExportResult> {
+  // 🔍 PDF 생성 디버깅: 입력 데이터 확인
+  console.log('🔍 exportToPDF Debug:', {
+    contentLength: htmlContent.length,
+    contentPreview: htmlContent.substring(0, 300),
+    hasDoctype: htmlContent.includes('<!DOCTYPE'),
+    hasHtmlTag: htmlContent.includes('<html'),
+    hasStyleTag: htmlContent.includes('<style'),
+    options: options
+  });
+
   try {
     // 기본 옵션 설정
     const {
@@ -51,18 +61,21 @@ export async function exportToPDF(
 
     if (isCompleteDocument) {
       // 완전한 HTML 문서의 경우 그대로 html2pdf에 전달
-      // html2pdf는 완전한 HTML 문서를 직접 처리할 수 있음
+      console.log('📄 Processing complete HTML document directly');
       try {
+        console.log('🚀 Starting html2pdf generation...');
         await html2pdf()
           .set(finalOptions)
           .from(htmlContent)
           .save();
 
+        console.log('✅ PDF generation successful');
         return {
           success: true,
           filename: filename,
         };
       } catch (error) {
+        console.error('❌ PDF generation failed (complete document):', error);
         return {
           success: false,
           error: error instanceof Error ? error.message : 'PDF 생성에 실패했습니다.',
@@ -71,6 +84,7 @@ export async function exportToPDF(
     }
 
     // HTML 프래그먼트인 경우 임시 컨테이너 사용
+    console.log('📄 Processing HTML fragment with container');
     const container = document.createElement('div');
     container.style.position = 'absolute';
     container.style.left = '-9999px';
@@ -78,23 +92,34 @@ export async function exportToPDF(
     container.style.width = '800px';
     container.style.background = '#ffffff';
 
+    console.log('🔧 Setting innerHTML to container');
     // HTML 프래그먼트를 직접 삽입
     container.innerHTML = htmlContent;
 
+    console.log('🔧 Container content preview:', container.innerHTML.substring(0, 200));
     document.body.appendChild(container);
 
     try {
+      console.log('🚀 Starting html2pdf generation from container...');
       // html2pdf.js를 사용한 PDF 생성
       await html2pdf()
         .set(finalOptions)
         .from(container)
         .save();
 
+      console.log('✅ PDF generation successful (fragment)');
       return {
         success: true,
         filename: filename,
       };
+    } catch (error) {
+      console.error('❌ PDF generation failed (fragment):', error);
+      return {
+        success: false,
+        error: error instanceof Error ? error.message : 'PDF 생성에 실패했습니다.',
+      };
     } finally {
+      console.log('🧹 Cleaning up container');
       // 임시 컨테이너 정리
       document.body.removeChild(container);
     }

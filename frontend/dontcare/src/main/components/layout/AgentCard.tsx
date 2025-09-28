@@ -1,6 +1,21 @@
 import type { RealTimeAgent, AgentStatus } from '@/main/types/agents';
 import type { Agent } from '@/main/types/main.types';
 
+// 에이전트 이름에 따른 이미지 매핑 함수
+const getAgentImage = (agentName: string): string => {
+  const imageMap: Record<string, string> = {
+    '비서 실장': '/agents/RootAgent.png',
+    '재무 분석 비서': '/agents/FinanceAssistant.png',
+    '시장 분석 비서': '/agents/ChartAssistant.png',
+    '뉴스 분석 비서': '/agents/NewsAnalyst.png',
+    '백테스트 비서': '/agents/BacktestingAssistant.png',
+  };
+
+  const result = imageMap[agentName] || '';
+  console.log('getAgentImage:', { agentName, result });
+  return result;
+};
+
 interface AgentCardProps {
   agent: RealTimeAgent | Agent;
   onSelect?: ((agentId: string) => void) | undefined;
@@ -116,7 +131,15 @@ export function AgentCard({
           <div
             className={`flex h-6 w-6 items-center justify-center rounded-lg text-sm ${styles.icon}`}
           >
-            {agent.icon}
+            {getAgentImage(agent.name) ? (
+              <img
+                src={getAgentImage(agent.name)}
+                alt={agent.name}
+                className="h-6 w-6 rounded-lg object-cover"
+              />
+            ) : (
+              agent.icon
+            )}
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-medium">{agent.name}</div>
@@ -139,7 +162,15 @@ export function AgentCard({
         <div
           className={`flex h-10 w-10 items-center justify-center rounded-xl text-xl font-bold transition-all duration-300 ${styles.icon}`}
         >
-          {agent.icon}
+          {getAgentImage(agent.name) ? (
+            <img
+              src={getAgentImage(agent.name)}
+              alt={agent.name}
+              className="h-10 w-10 rounded-xl object-cover"
+            />
+          ) : (
+            agent.icon
+          )}
         </div>
         <div className="min-w-0 flex-1">
           <div className="truncate text-sm font-semibold text-text-primary">{agent.name}</div>

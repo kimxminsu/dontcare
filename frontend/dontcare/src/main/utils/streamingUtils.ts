@@ -48,19 +48,6 @@ export function hasIncompleteHtmlBlock(content: string): boolean {
 
   const result = totalHtmlStarts > totalCompletedHtmlBlocks;
 
-  // 🔍 디버깅: HTML 블록 완성도 분석 (개선된 로직)
-  console.log('🔍 hasIncompleteHtmlBlock Debug (Enhanced):', {
-    contentLength: content.length,
-    contentPreview: content.substring(0, 300),
-    explicitHtmlStarts: explicitHtmlStarts.length,
-    explicitHtmlBlocks: explicitHtmlBlocks.length,
-    generalHtmlStarts: generalHtmlStarts.length,
-    implicitHtmlBlocks: implicitHtmlBlocks.length,
-    totalHtmlStarts,
-    totalCompletedHtmlBlocks,
-    isIncomplete: result,
-    detectedHtmlBlocks: generalHtmlStarts.map(block => block.substring(0, 100))
-  });
 
   return result;
 }

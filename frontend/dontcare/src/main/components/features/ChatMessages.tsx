@@ -135,17 +135,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                 <div className="flex-1 text-sm leading-[1.6] text-text-primary md:text-base md:leading-[1.7] lg:text-lg">
                   {message.content ? (
                     <div className="prose prose-sm dark:prose-invert md:prose-base lg:prose-lg max-w-none">
-                      {/* 🔍 메시지 전체 렌더링 디버깅 */}
-                      {(() => {
-                        console.log('📄 ReactMarkdown Rendering:', {
-                          messageId: message.id,
-                          contentLength: message.content.length,
-                          isStreaming: message.isStreaming,
-                          hasHtmlCodeBlock: message.content.includes('```html'),
-                          contentPreview: message.content.substring(0, 500)
-                        });
-                        return null;
-                      })()}
                       <ReactMarkdown
                         components={{
                           p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
@@ -169,37 +158,13 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
 
                               if (isHTML) {
                                 language = 'html';
-                                console.log('🚀 Auto-detected HTML block without language class:', {
-                                  startsWithDoctype: content.startsWith('<!DOCTYPE html>'),
-                                  startsWithHtml: content.startsWith('<html') || content.startsWith('<HTML'),
-                                  hasHtmlTags: content.startsWith('<') && content.includes('</'),
-                                  contentLength: content.length
-                                });
                               }
                             }
 
-                            // 🔍 디버깅: 모든 code 블록 정보 로그
-                            console.log('🔍 Code Block Debug:', {
-                              messageId: message.id,
-                              className: className,
-                              language: language,
-                              autoDetected: !match?.[1] && language === 'html',
-                              children: String(children).substring(0, 100),
-                              isStreaming: message.isStreaming,
-                              messageContent: message.content.substring(0, 200)
-                            });
-
                             // HTML 코드 블록 감지 - 스트리밍 인식 로직
                             if (language === 'html') {
-                              console.log('🎯 HTML Block Detected:', {
-                                messageId: message.id,
-                                isStreaming: message.isStreaming,
-                                hasIncomplete: hasIncompleteHtmlBlock(message.content)
-                              });
-
                               // 스트리밍 중이고 불완전한 HTML 블록이 있으면 일반 코드로 렌더링
                               if (message.isStreaming && hasIncompleteHtmlBlock(message.content)) {
-                                console.log('⚠️ Rendering as regular code (streaming + incomplete)');
                                 return (
                                   <code className="block whitespace-pre-wrap break-words rounded bg-gray-100 px-3 py-2 font-mono text-sm dark:bg-gray-800">
                                     {children}
@@ -208,7 +173,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                               }
 
                               // 스트리밍이 끝났거나 완전한 HTML 블록이면 HTMLCodeBlock 컴포넌트 사용
-                              console.log('✅ Rendering HTMLCodeBlock');
                               return (
                                 <HTMLCodeBlock
                                   {...rest}
@@ -221,11 +185,6 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                             }
 
                             // 일반 인라인 코드 처리
-                            console.log('📝 Rendering regular code block:', {
-                              language: language || 'none',
-                              className: className,
-                              children: String(children).substring(0, 50)
-                            });
                             return (
                               <code className="break-words rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800">
                                 {children}

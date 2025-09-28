@@ -16,13 +16,6 @@ import { CodeView } from '@/main/components/ui/CodeView';
  * 코드 보기, 미리보기, PDF 내보내기 기능을 제공합니다.
  */
 const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: HTMLCodeBlockProps) {
-  // 🔍 디버깅: HTMLCodeBlock 컴포넌트 렌더링 정보
-  console.log('🎯 HTMLCodeBlock Component Rendered:', {
-    messageId,
-    childrenLength: children?.length,
-    childrenPreview: children?.substring(0, 200),
-    timestamp: new Date().toISOString()
-  });
 
   // 전역 상태 관리 또는 로컬 상태 fallback
   const { getViewMode, setViewMode: setGlobalViewMode } = useHTMLCodeBlockStore();
@@ -42,21 +35,9 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
   let hasContentError = false;
   try {
     sanitizedHTML = sanitizeHTML(children);
-    console.log('🔍 HTMLCodeBlock Sanitization:', {
-      messageId,
-      originalLength: children.length,
-      sanitizedLength: sanitizedHTML.length,
-      sanitizedPreview: sanitizedHTML.substring(0, 200),
-      hasContentError: false
-    });
-  } catch (error) {
+  } catch {
     hasContentError = true;
     sanitizedHTML = '';
-    console.log('❌ HTMLCodeBlock Sanitization Error:', {
-      messageId,
-      error: error,
-      hasContentError: true
-    });
   }
 
   // 콘텐츠 에러 처리 (렌더링 외부에서)
@@ -89,8 +70,16 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
         setExportProgress(progress);
       });
 
+      // 🔍 PDF 생성 디버깅: 원본 HTML vs 정제된 HTML
+      console.log('🎯 PDF Generation Debug:', {
+        messageId,
+        originalContent: children.substring(0, 200),
+        sanitizedContent: sanitizedHTML.substring(0, 200),
+        usingOriginal: true
+      });
+
       const result = await exportToPDFAdvanced(
-        sanitizedHTML,
+        children, // 원본 HTML 사용 (스타일 태그 포함)
         {
           filename: `ai-html-report-${Date.now()}.pdf`,
           quality: 2,
@@ -113,16 +102,6 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
 
   // 에러 상태 체크
   const hasError = !!error || !sanitizedHTML;
-
-  // 🔍 디버깅: 렌더링 상태 정보
-  console.log('🔍 HTMLCodeBlock Render State:', {
-    messageId,
-    viewMode,
-    hasError,
-    error,
-    sanitizedHTMLExists: !!sanitizedHTML,
-    childrenExists: !!children
-  });
 
   return (
     <div className="html-code-block w-full max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
