@@ -10,7 +10,7 @@ export function HTMLPreview({
   content,
   className = '',
   enablePDFExport = false,
-  onPDFGenerated
+  onPDFGenerated,
 }: HTMLPreviewProps) {
   const containerRef = useRef<HTMLIFrameElement>(null);
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
@@ -38,7 +38,7 @@ export function HTMLPreview({
         jsPDF: {
           unit: 'in',
           format: 'letter',
-          orientation: 'portrait'
+          orientation: 'portrait',
         },
         enableLinks: true,
       });
@@ -46,10 +46,9 @@ export function HTMLPreview({
       onPDFGenerated?.(result);
 
       if (!result.success) {
-        console.error('PDF 생성 실패:', result.error);
+        // PDF 생성 실패 처리
       }
     } catch (error) {
-      console.error('PDF 생성 중 오류:', error);
       onPDFGenerated?.({
         success: false,
         error: 'PDF 생성 중 오류가 발생했습니다.',
@@ -164,12 +163,12 @@ export function HTMLPreview({
       </div>
 
       {/* 콘텐츠 영역 - iframe으로 AI 생성 HTML 그대로 렌더링 */}
-      <div className="flex-1 bg-white overflow-hidden">
+      <div className="flex-1 overflow-hidden bg-white">
         {content ? (
           <iframe
             ref={containerRef}
             srcDoc={content}
-            className="w-full h-full border-none"
+            className="h-full w-full border-none"
             style={{ minHeight: '500px' }}
             sandbox="allow-same-origin allow-scripts"
             title="HTML Preview"

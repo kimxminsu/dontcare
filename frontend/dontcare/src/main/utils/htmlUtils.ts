@@ -256,9 +256,10 @@ export function createPreviewHTML(htmlContent: string): string {
   if (!htmlContent?.trim()) return '';
 
   // 완전한 HTML 문서인지 확인 (DOCTYPE 또는 <html> 태그 포함)
-  const isCompleteDocument = htmlContent.includes('<!DOCTYPE') ||
-                            htmlContent.includes('<html') ||
-                            htmlContent.includes('<HTML');
+  const isCompleteDocument =
+    htmlContent.includes('<!DOCTYPE') ||
+    htmlContent.includes('<html') ||
+    htmlContent.includes('<HTML');
 
   if (isCompleteDocument) {
     try {
@@ -268,7 +269,7 @@ export function createPreviewHTML(htmlContent: string): string {
 
       // head의 style 태그들도 함께 추출
       const headStyles = Array.from(doc.head.querySelectorAll('style'))
-        .map(style => style.outerHTML)
+        .map((style) => style.outerHTML)
         .join('\n');
 
       // body 내용 추출
@@ -277,7 +278,6 @@ export function createPreviewHTML(htmlContent: string): string {
       // style 태그와 body 내용을 합쳐서 반환
       return headStyles ? `${headStyles}\n${bodyContent}` : bodyContent;
     } catch (error) {
-      console.error('HTML 파싱 오류:', error);
       // 파싱 실패 시 원본 반환
       return htmlContent;
     }

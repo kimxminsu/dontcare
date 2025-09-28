@@ -16,7 +16,6 @@ import { CodeView } from '@/main/components/ui/CodeView';
  * 코드 보기, 미리보기, PDF 내보내기 기능을 제공합니다.
  */
 const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: HTMLCodeBlockProps) {
-
   // 전역 상태 관리 또는 로컬 상태 fallback
   const { getViewMode, setViewMode: setGlobalViewMode } = useHTMLCodeBlockStore();
   const [localViewMode, setLocalViewMode] = useState<ViewMode>('code');
@@ -68,14 +67,6 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
       const tracker = new PDFExportTracker();
       tracker.addListener((progress) => {
         setExportProgress(progress);
-      });
-
-      // 🔍 PDF 생성 디버깅: 원본 HTML vs 정제된 HTML
-      console.log('🎯 PDF Generation Debug:', {
-        messageId,
-        originalContent: children.substring(0, 200),
-        sanitizedContent: sanitizedHTML.substring(0, 200),
-        usingOriginal: true
       });
 
       const result = await exportToPDFAdvanced(
@@ -177,11 +168,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
                 </div>
               </div>
             ) : (
-              <HTMLPreview
-                content={children}
-                className="h-full"
-                enablePDFExport={false}
-              />
+              <HTMLPreview content={children} className="h-full" enablePDFExport={false} />
             )}
           </div>
         )}

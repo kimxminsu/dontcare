@@ -12,7 +12,6 @@ const getAgentImage = (agentName: string): string => {
   };
 
   const result = imageMap[agentName] || '';
-  console.log('getAgentImage:', { agentName, result });
   return result;
 };
 
