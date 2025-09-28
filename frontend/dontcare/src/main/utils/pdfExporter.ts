@@ -83,6 +83,8 @@ async function createTemporaryContainer(htmlContent: string, width: number): Pro
   iframe.style.width = `${width}px`;
   iframe.style.height = '2000px'; // 충분한 높이
   iframe.style.border = 'none';
+  // 스크립트 실행 및 기능을 위한 sandbox 권한 추가
+  iframe.setAttribute('sandbox', 'allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-top-navigation-by-user-activation allow-pointer-lock allow-presentation');
 
   document.body.appendChild(iframe);
 

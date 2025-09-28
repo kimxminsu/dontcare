@@ -175,6 +175,7 @@ export function HTMLPreview({ content, className = '', messageId = 'default' }: 
           src="about:blank"
           title="HTML Preview"
           style={{ minHeight: '400px' }}
+          sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals allow-downloads allow-top-navigation-by-user-activation allow-pointer-lock allow-presentation"
         />
       </div>
 
