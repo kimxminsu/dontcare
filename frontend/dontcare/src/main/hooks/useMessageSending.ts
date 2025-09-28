@@ -111,9 +111,17 @@ export function useMessageSending() {
           sessionToUse = await vertexAIService.createSession();
 
           // 2. displayName 추출 및 설정
-          const firstSentence = cleanMessageText.split(/[.!?]/)[0];
+          let displayNameText = cleanMessageText;
+
+          // "다음 기사에 대해 자세히 알려줘:" 문구가 포함된 경우 제거
+          const newsPrefixPattern = /^다음 기사에 대해 자세히 알려줘:\s*/;
+          if (newsPrefixPattern.test(displayNameText)) {
+            displayNameText = displayNameText.replace(newsPrefixPattern, '').trim();
+          }
+
+          const firstSentence = displayNameText.split(/[.!?]/)[0];
           const extracted =
-            firstSentence && firstSentence.length > 0 ? firstSentence : cleanMessageText;
+            firstSentence && firstSentence.length > 0 ? firstSentence : displayNameText;
           const displayName =
             extracted && extracted.length > 64 ? extracted.substring(0, 64) : extracted;
 
