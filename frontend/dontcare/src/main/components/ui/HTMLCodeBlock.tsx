@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, memo } from 'react';
 import type { HTMLCodeBlockProps, ViewMode } from '@/main/types/htmlCodeBlock.types';
 import { sanitizeHTML } from '@/main/utils/htmlUtils';
 import {
@@ -14,7 +14,7 @@ import { CodeView } from './CodeView';
  * HTML 코드 블록을 위한 스마트 렌더링 컴포넌트
  * 코드 보기, 미리보기, PDF 내보내기 기능을 제공합니다.
  */
-export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
+const HTMLCodeBlockComponent = function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
   // React 19 패턴: 단순 상태 관리
   const [viewMode, setViewMode] = useState<ViewMode>('code');
   const [isExporting, setIsExporting] = useState(false);
@@ -187,4 +187,8 @@ export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
       )}
     </div>
   );
-}
+};
+
+// React.memo로 감싸서 불필요한 리렌더링 방지
+// 스크롤 시 부모 컴포넌트 리렌더링으로 인한 상태 리셋 방지
+export const HTMLCodeBlock = memo(HTMLCodeBlockComponent);
