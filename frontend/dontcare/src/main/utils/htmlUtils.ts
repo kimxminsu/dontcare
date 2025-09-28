@@ -186,11 +186,11 @@ export function validateHTMLContent(htmlContent: string): boolean {
 }
 
 /**
- * HTML 콘텐츠에서 Tailwind 클래스들을 추출합니다.
+ * HTML 콘텐츠에서 CSS 클래스들을 추출합니다.
  * 디버깅이나 분석용으로 사용됩니다.
  */
-export function extractTailwindClasses(htmlContent: string): string[] {
-  const tailwindClasses: Set<string> = new Set();
+export function extractCSSClasses(htmlContent: string): string[] {
+  const cssClasses: Set<string> = new Set();
 
   try {
     // class 속성들을 정규식으로 찾기
@@ -204,14 +204,14 @@ export function extractTailwindClasses(htmlContent: string): string[] {
           const classes = classContent[1].split(/\s+/);
           classes.forEach((cls) => {
             if (cls.trim()) {
-              tailwindClasses.add(cls.trim());
+              cssClasses.add(cls.trim());
             }
           });
         }
       });
     }
 
-    return Array.from(tailwindClasses);
+    return Array.from(cssClasses);
   } catch {
     return [];
   }
@@ -249,7 +249,7 @@ export function estimateHTMLDimensions(htmlContent: string): { width: number; he
 
 /**
  * HTML 콘텐츠를 iframe에서 렌더링하기 위한 완전한 HTML 문서로 변환합니다.
- * Tailwind CSS를 인라인으로 포함하여 보안 샌드박스 제약을 준수합니다.
+ * 순수 CSS 스타일링으로 전문적인 보고서 레이아웃을 제공합니다.
  */
 export function createFullHTMLDocument(htmlContent: string): string {
   const sanitizedContent = sanitizeHTML(htmlContent);
@@ -263,169 +263,128 @@ export function createFullHTMLDocument(htmlContent: string): string {
     <!-- 보안: script-src 'none'으로 모든 스크립트 실행 차단하여 XSS 방지 -->
     <title>HTML Preview</title>
     <style>
-        /* Tailwind CSS 기본 유틸리티 (필수 클래스만 포함) */
-        .bg-red-500 { background-color: #ef4444; }
-        .bg-blue-500 { background-color: #3b82f6; }
-        .bg-green-500 { background-color: #10b981; }
-        .bg-yellow-500 { background-color: #f59e0b; }
-        .bg-purple-500 { background-color: #8b5cf6; }
-        .bg-pink-500 { background-color: #ec4899; }
-        .bg-gray-100 { background-color: #f3f4f6; }
-        .bg-gray-200 { background-color: #e5e7eb; }
-        .bg-gray-300 { background-color: #d1d5db; }
-        .bg-gray-800 { background-color: #1f2937; }
-        .bg-gray-900 { background-color: #111827; }
-        .bg-white { background-color: #ffffff; }
-        .bg-black { background-color: #000000; }
+        /* AI가 생성하는 HTML 보고서를 위한 깔끔한 기본 스타일 */
 
-        .text-red-500 { color: #ef4444; }
-        .text-blue-500 { color: #3b82f6; }
-        .text-green-500 { color: #10b981; }
-        .text-yellow-500 { color: #f59e0b; }
-        .text-purple-500 { color: #8b5cf6; }
-        .text-pink-500 { color: #ec4899; }
-        .text-gray-100 { color: #f3f4f6; }
-        .text-gray-200 { color: #e5e7eb; }
-        .text-gray-300 { color: #d1d5db; }
-        .text-gray-400 { color: #9ca3af; }
-        .text-gray-500 { color: #6b7280; }
-        .text-gray-600 { color: #4b5563; }
-        .text-gray-700 { color: #374151; }
-        .text-gray-800 { color: #1f2937; }
-        .text-gray-900 { color: #111827; }
-        .text-white { color: #ffffff; }
-        .text-black { color: #000000; }
-
-        .p-1 { padding: 0.25rem; }
-        .p-2 { padding: 0.5rem; }
-        .p-3 { padding: 0.75rem; }
-        .p-4 { padding: 1rem; }
-        .p-5 { padding: 1.25rem; }
-        .p-6 { padding: 1.5rem; }
-        .p-8 { padding: 2rem; }
-
-        .px-1 { padding-left: 0.25rem; padding-right: 0.25rem; }
-        .px-2 { padding-left: 0.5rem; padding-right: 0.5rem; }
-        .px-3 { padding-left: 0.75rem; padding-right: 0.75rem; }
-        .px-4 { padding-left: 1rem; padding-right: 1rem; }
-        .px-6 { padding-left: 1.5rem; padding-right: 1.5rem; }
-
-        .py-1 { padding-top: 0.25rem; padding-bottom: 0.25rem; }
-        .py-2 { padding-top: 0.5rem; padding-bottom: 0.5rem; }
-        .py-3 { padding-top: 0.75rem; padding-bottom: 0.75rem; }
-        .py-4 { padding-top: 1rem; padding-bottom: 1rem; }
-        .py-6 { padding-top: 1.5rem; padding-bottom: 1.5rem; }
-
-        .m-1 { margin: 0.25rem; }
-        .m-2 { margin: 0.5rem; }
-        .m-3 { margin: 0.75rem; }
-        .m-4 { margin: 1rem; }
-        .m-6 { margin: 1.5rem; }
-        .m-8 { margin: 2rem; }
-
-        .mx-auto { margin-left: auto; margin-right: auto; }
-        .my-2 { margin-top: 0.5rem; margin-bottom: 0.5rem; }
-        .my-4 { margin-top: 1rem; margin-bottom: 1rem; }
-        .mb-2 { margin-bottom: 0.5rem; }
-        .mb-4 { margin-bottom: 1rem; }
-        .mt-2 { margin-top: 0.5rem; }
-        .mt-4 { margin-top: 1rem; }
-
-        .w-full { width: 100%; }
-        .w-1\\/2 { width: 50%; }
-        .w-1\\/3 { width: 33.333333%; }
-        .w-2\\/3 { width: 66.666667%; }
-        .w-1\\/4 { width: 25%; }
-        .w-3\\/4 { width: 75%; }
-        .w-auto { width: auto; }
-        .w-fit { width: fit-content; }
-        .w-screen { width: 100vw; }
-
-        .h-full { height: 100%; }
-        .h-auto { height: auto; }
-        .h-screen { height: 100vh; }
-        .min-h-screen { min-height: 100vh; }
-
-        .flex { display: flex; }
-        .inline-flex { display: inline-flex; }
-        .grid { display: grid; }
-        .block { display: block; }
-        .inline-block { display: inline-block; }
-        .inline { display: inline; }
-        .hidden { display: none; }
-
-        .flex-col { flex-direction: column; }
-        .flex-row { flex-direction: row; }
-        .items-center { align-items: center; }
-        .items-start { align-items: flex-start; }
-        .items-end { align-items: flex-end; }
-        .justify-center { justify-content: center; }
-        .justify-between { justify-content: space-between; }
-        .justify-around { justify-content: space-around; }
-        .justify-start { justify-content: flex-start; }
-        .justify-end { justify-content: flex-end; }
-
-        .rounded { border-radius: 0.25rem; }
-        .rounded-md { border-radius: 0.375rem; }
-        .rounded-lg { border-radius: 0.5rem; }
-        .rounded-xl { border-radius: 0.75rem; }
-        .rounded-full { border-radius: 9999px; }
-
-        .border { border-width: 1px; }
-        .border-2 { border-width: 2px; }
-        .border-gray-200 { border-color: #e5e7eb; }
-        .border-gray-300 { border-color: #d1d5db; }
-
-        .shadow { box-shadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1); }
-        .shadow-md { box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1); }
-        .shadow-lg { box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1); }
-
-        .font-bold { font-weight: 700; }
-        .font-semibold { font-weight: 600; }
-        .font-medium { font-weight: 500; }
-        .font-normal { font-weight: 400; }
-
-        .text-xs { font-size: 0.75rem; line-height: 1rem; }
-        .text-sm { font-size: 0.875rem; line-height: 1.25rem; }
-        .text-base { font-size: 1rem; line-height: 1.5rem; }
-        .text-lg { font-size: 1.125rem; line-height: 1.75rem; }
-        .text-xl { font-size: 1.25rem; line-height: 1.75rem; }
-        .text-2xl { font-size: 1.5rem; line-height: 2rem; }
-        .text-3xl { font-size: 1.875rem; line-height: 2.25rem; }
-
-        .text-center { text-align: center; }
-        .text-left { text-align: left; }
-        .text-right { text-align: right; }
-
-        /* 기본 스타일 */
-        body {
-            margin: 16px;
-            font-family: system-ui, -apple-system, sans-serif;
-            line-height: 1.6;
-            color: #1f2937;
-        }
+        /* 기본 설정 */
         * {
+            margin: 0;
+            padding: 0;
             box-sizing: border-box;
         }
+
+        body {
+            font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans KR', sans-serif;
+            background-color: #f9fafb;
+            color: #1f2937;
+            line-height: 1.6;
+            margin: 16px;
+        }
+
+        /* 이미지 및 미디어 */
         img {
             max-width: 100%;
             height: auto;
+            border-radius: 4px;
         }
+
+        /* 테이블 기본 스타일 */
         table {
             border-collapse: collapse;
             width: 100%;
+            margin: 16px 0;
         }
+
+        th, td {
+            padding: 8px 12px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        th {
+            background-color: #f9fafb;
+            font-weight: 600;
+            color: #374151;
+        }
+
+        /* 코드 블록 */
         pre {
             background: #f3f4f6;
             padding: 12px;
             border-radius: 8px;
             overflow-x: auto;
+            margin: 16px 0;
+            border-left: 4px solid #2563eb;
         }
+
         code {
             background: #f3f4f6;
-            padding: 2px 4px;
+            padding: 2px 6px;
             border-radius: 4px;
-            font-family: 'Monaco', 'Menlo', monospace;
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        /* 링크 */
+        a {
+            color: #2563eb;
+            text-decoration: underline;
+        }
+
+        a:hover {
+            color: #1d4ed8;
+        }
+
+        /* 목록 */
+        ul, ol {
+            margin: 16px 0;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 4px;
+        }
+
+        /* 인쇄 최적화 */
+        @page {
+            size: A4;
+            margin: 2cm;
+        }
+
+        @media print {
+            body {
+                margin: 0;
+                font-size: 12px;
+                background-color: white;
+            }
+
+            .container {
+                box-shadow: none !important;
+                border-radius: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+
+            .section, .card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            h1, h2, h3, h4, h5, h6 {
+                break-after: avoid;
+                page-break-after: avoid;
+            }
+
+            a {
+                color: #000 !important;
+                text-decoration: none !important;
+            }
+
+            /* 링크 URL을 인쇄시 표시 */
+            a[href^="http"]:after {
+                content: " (" attr(href) ")";
+                font-size: 10px;
+                color: #666;
+            }
         }
     </style>
 </head>
