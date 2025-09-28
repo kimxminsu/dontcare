@@ -4,18 +4,42 @@
 
 /**
  * 메시지에 불완전한 HTML 코드블럭이 있는지 확인
+ * ```html 또는 ```로 감싸진 HTML 콘텐츠 모두 감지
  * @param content 전체 메시지 콘텐츠
  * @returns 불완전한 HTML 블럭이 있으면 true
  */
 export function hasIncompleteHtmlBlock(content: string): boolean {
-  // ```html 시작 태그 개수
-  const htmlStartMatches = content.match(/```html\b/g) || [];
+  // 1. ```html로 명시적으로 표시된 HTML 블록들
+  const explicitHtmlBlocks = content.match(/```html\b[\s\S]*?```(?!\w)/g) || [];
+  const explicitHtmlStarts = content.match(/```html\b/g) || [];
 
-  // ``` 종료 태그 개수 (단어와 연결되지 않은 것만)
-  const endMatches = content.match(/```(?!\w)/g) || [];
+  // 2. 일반 ```로 감싸진 HTML 콘텐츠 블록들 (<!DOCTYPE, <html, <HTML로 시작)
+  const implicitHtmlPattern = /```\s*\n\s*(?:<!DOCTYPE html>|<html|<HTML)[\s\S]*?```(?!\w)/g;
+  const implicitHtmlBlocks = content.match(implicitHtmlPattern) || [];
 
-  // HTML 시작 태그가 종료 태그보다 많으면 불완전한 블럭 존재
-  return htmlStartMatches.length > endMatches.length;
+  // 3. 일반 ```로 시작하지만 HTML 콘텐츠인 블록들의 시작점 찾기
+  const generalCodeBlocks = content.match(/```\s*\n\s*(?:<!DOCTYPE html>|<html|<HTML)/g) || [];
+
+  // 전체 HTML 블록 개수 계산
+  const totalHtmlStarts = explicitHtmlStarts.length + generalCodeBlocks.length;
+  const totalCompletedHtmlBlocks = explicitHtmlBlocks.length + implicitHtmlBlocks.length;
+
+  const result = totalHtmlStarts > totalCompletedHtmlBlocks;
+
+  // 🔍 디버깅: HTML 블록 완성도 분석
+  console.log('🔍 hasIncompleteHtmlBlock Debug:', {
+    contentLength: content.length,
+    contentPreview: content.substring(0, 300),
+    explicitHtmlStarts: explicitHtmlStarts.length,
+    explicitHtmlBlocks: explicitHtmlBlocks.length,
+    generalCodeBlocks: generalCodeBlocks.length,
+    implicitHtmlBlocks: implicitHtmlBlocks.length,
+    totalHtmlStarts,
+    totalCompletedHtmlBlocks,
+    isIncomplete: result
+  });
+
+  return result;
 }
 
 /**

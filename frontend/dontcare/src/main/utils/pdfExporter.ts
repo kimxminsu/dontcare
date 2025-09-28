@@ -45,7 +45,35 @@ export async function exportToPDF(
       enableLinks,
     };
 
-    // 임시 컨테이너 생성 (iframe 없이 직접 DOM 렌더링)
+    // 완전한 HTML 문서인지 확인
+    const isCompleteDocument = htmlContent.includes('<!DOCTYPE') ||
+                              htmlContent.includes('<html') ||
+                              htmlContent.includes('<HTML');
+
+    let processedHTML = htmlContent;
+
+    if (isCompleteDocument) {
+      // 완전한 HTML 문서의 경우 그대로 html2pdf에 전달
+      // html2pdf는 완전한 HTML 문서를 직접 처리할 수 있음
+      try {
+        await html2pdf()
+          .set(finalOptions)
+          .from(htmlContent)
+          .save();
+
+        return {
+          success: true,
+          filename: filename,
+        };
+      } catch (error) {
+        return {
+          success: false,
+          error: error instanceof Error ? error.message : 'PDF 생성에 실패했습니다.',
+        };
+      }
+    }
+
+    // HTML 프래그먼트인 경우 임시 컨테이너 사용
     const container = document.createElement('div');
     container.style.position = 'absolute';
     container.style.left = '-9999px';
@@ -53,8 +81,8 @@ export async function exportToPDF(
     container.style.width = '800px';
     container.style.background = '#ffffff';
 
-    // AI 생성 HTML을 스타일 보존하여 직접 삽입
-    container.innerHTML = createPreviewHTML(htmlContent);
+    // HTML 프래그먼트를 직접 삽입
+    container.innerHTML = htmlContent;
 
     document.body.appendChild(container);
 

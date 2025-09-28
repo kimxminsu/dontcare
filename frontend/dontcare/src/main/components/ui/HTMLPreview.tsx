@@ -1,6 +1,6 @@
 import { useRef, useState, useCallback } from 'react';
 import type { HTMLPreviewProps } from '@/main/types/htmlCodeBlock.types';
-import { exportElementToPDF } from '@/main/utils/pdfExporter';
+import { exportToPDF } from '@/main/utils/pdfExporter';
 
 /**
  * HTML 미리보기 컴포넌트 - iframe srcDoc으로 AI 생성 HTML 그대로 렌더링
@@ -16,16 +16,16 @@ export function HTMLPreview({
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  // PDF 생성 핸들러
+  // PDF 생성 핸들러 - iframe 우회하여 원본 HTML 직접 사용
   const handleExportPDF = useCallback(async () => {
-    if (!containerRef.current || !content) {
+    if (!content) {
       return;
     }
 
     setIsGeneratingPDF(true);
 
     try {
-      const result = await exportElementToPDF(containerRef.current, {
+      const result = await exportToPDF(content, {
         filename: `ai-content-${Date.now()}.pdf`,
         margin: 1,
         image: { type: 'jpeg', quality: 0.98 },
