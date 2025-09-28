@@ -38,7 +38,8 @@ export function CodeView({ content, className = '' }: CodeViewProps) {
 
   return (
     <div
-      className={`code-view relative flex h-full min-w-0 max-w-full flex-col bg-gray-50 dark:bg-gray-900 ${className}`}
+      className={`code-view relative flex min-w-0 max-w-full flex-col bg-gray-50 dark:bg-gray-900 ${className}`}
+      style={{ height: '400px' }}
     >
       {/* 코드 헤더 */}
       <div className="flex items-center justify-between border-b border-gray-200 bg-gray-100 p-3 dark:border-gray-700 dark:bg-gray-800">
@@ -87,29 +88,31 @@ export function CodeView({ content, className = '' }: CodeViewProps) {
       </div>
 
       {/* 코드 콘텐츠 영역 */}
-      <div className="flex-1 overflow-auto">
-        <div className="flex font-mono text-sm">
-          {/* 줄 번호 */}
-          <div className="flex-shrink-0 border-r border-gray-300 bg-gray-200 px-3 py-3 dark:border-gray-600 dark:bg-gray-800">
-            <div className="text-right leading-6 text-gray-500 dark:text-gray-400">
-              {codeLines.map((_, index) => (
-                <div key={index} className="select-none">
-                  {(index + 1).toString().padStart(lineNumberWidth, ' ')}
-                </div>
-              ))}
+      <div className="flex-1 overflow-hidden">
+        <div className="h-full overflow-auto">
+          <div className="flex font-mono text-sm">
+            {/* 줄 번호 */}
+            <div className="flex-shrink-0 border-r border-gray-300 bg-gray-200 px-3 py-3 dark:border-gray-600 dark:bg-gray-800">
+              <div className="text-right leading-6 text-gray-500 dark:text-gray-400">
+                {codeLines.map((_, index) => (
+                  <div key={index} className="select-none">
+                    {(index + 1).toString().padStart(lineNumberWidth, ' ')}
+                  </div>
+                ))}
+              </div>
             </div>
-          </div>
 
-          {/* 코드 내용 */}
-          <div className="flex-1 overflow-x-auto px-4 py-3">
-            <pre className="whitespace-pre leading-6 text-gray-800 dark:text-gray-200">
-              <code
-                className="language-html"
-                dangerouslySetInnerHTML={{
-                  __html: highlightHTML(content),
-                }}
-              />
-            </pre>
+            {/* 코드 내용 */}
+            <div className="flex-1 overflow-x-auto px-4 py-3">
+              <pre className="whitespace-pre leading-6 text-gray-800 dark:text-gray-200">
+                <code
+                  className="language-html"
+                  dangerouslySetInnerHTML={{
+                    __html: highlightHTML(content),
+                  }}
+                />
+              </pre>
+            </div>
           </div>
         </div>
       </div>
