@@ -15,6 +15,7 @@ export interface HTMLCodeBlockProps {
 export interface HTMLPreviewProps {
   content: string; // 정리된 HTML 내용
   className?: string; // 추가 CSS 클래스
+  messageId?: string; // 메시지 ID (전역 상태 관리용)
 }
 
 // 코드 뷰 컴포넌트 Props

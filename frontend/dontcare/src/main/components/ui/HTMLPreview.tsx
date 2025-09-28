@@ -1,29 +1,81 @@
-import { useRef } from 'react';
 import type { HTMLPreviewProps } from '@/main/types/htmlCodeBlock.types';
-import { useStableIframeContent } from '@/main/hooks/useStableIframeContent';
+import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
+import { useHTMLCodeBlockStore } from '@/main/stores/htmlCodeBlockStore';
 
 /**
  * HTML 미리보기 컴포넌트
- * HTML, CSS, JavaScript를 포함한 모든 콘텐츠를 실시간으로 렌더링합니다.
+ * 전역 상태 관리를 활용하여 스크롤 시 리렌더링을 방지합니다.
  */
-export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
+export function HTMLPreview({ content, className = '', messageId = 'default' }: HTMLPreviewProps) {
+  // 전역 상태 사용 - React hooks 없이
+  const {
+    getPreviewState,
+    setPreviewLoading,
+    setPreviewError,
+    setPreviewContent,
+    shouldReloadPreview,
+  } = useHTMLCodeBlockStore();
 
-  // 최적화된 iframe 콘텐츠 로딩 훅 사용
-  const { isLoading, hasError, loadIframeContent } = useStableIframeContent({
-    content,
-    iframeRef,
-  });
+  const previewState = getPreviewState(messageId);
+  const { isLoading, hasError } = previewState;
+
+  // 순수 DOM 조작 함수 - React hooks 없이
+  const loadIframeContent = (iframe: HTMLIFrameElement) => {
+    if (!iframe || !content) return;
+
+    // 컨텐츠가 변경되지 않았다면 리로드하지 않음
+    if (!shouldReloadPreview(messageId, content)) {
+      return;
+    }
+
+    try {
+      setPreviewLoading(messageId, true);
+      setPreviewError(messageId, false);
+
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!iframeDoc) {
+        throw new Error('iframe 문서에 접근할 수 없습니다.');
+      }
+
+      const fullHTMLDocument = createFullHTMLDocument(content);
+
+      // MDN 권장: document.write 대신 data URL 사용
+      // 더 안전하고 표준적인 방법
+      const dataUrl = `data:text/html;charset=utf-8,${encodeURIComponent(fullHTMLDocument)}`;
+      iframe.src = dataUrl;
+
+      // 전역 상태에 성공 상태 저장
+      setPreviewContent(messageId, content);
+    } catch (error) {
+      console.warn('HTMLPreview iframe loading failed:', error);
+      setPreviewLoading(messageId, false);
+      setPreviewError(messageId, true);
+    }
+  };
+
+  // iframe ref 콜백 - React hooks 대신 순수 DOM 조작
+  const handleIframeRef = (iframe: HTMLIFrameElement | null) => {
+    if (iframe && content) {
+      // 즉시 로드 시도
+      loadIframeContent(iframe);
+    }
+  };
 
   // 새로고침 핸들러
   const handleRefresh = () => {
-    if (iframeRef.current && content) {
-      loadIframeContent();
+    const iframe = document.querySelector(`[data-message-id="${messageId}"] iframe`) as HTMLIFrameElement;
+    if (iframe && content) {
+      // 강제 리로드를 위해 전역 상태 초기화
+      setPreviewContent(messageId, '');
+      loadIframeContent(iframe);
     }
   };
 
   return (
-    <div className={`html-preview relative flex h-full min-w-0 max-w-full flex-col ${className}`}>
+    <div
+      className={`html-preview relative flex h-full min-w-0 max-w-full flex-col ${className}`}
+      data-message-id={messageId}
+    >
       {/* 로딩 상태 */}
       {isLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
@@ -100,7 +152,7 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
             <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
               <path
                 fillRule="evenodd"
-                d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 011 1v5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
+                d="M4 2a1 1 0 011 1v2.101a7.002 7.002 0 0111.601 2.566 1 1 0 11-1.885.666A5.002 5.002 0 005.999 7H9a1 1 0 010 2H4a1 1 0 01-1-1V3a1 1 0 011-1zm.008 9.057a1 1 0 011.276.61A5.002 5.002 0 0014.001 13H11a1 1 0 110-2h5a1 1 0 11-2 0v-2.101a7.002 7.002 0 01-11.601-2.566 1 1 0 01.61-1.276z"
                 clipRule="evenodd"
               />
             </svg>
@@ -111,7 +163,7 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
       {/* iframe 콘텐츠 영역 */}
       <div className="flex-1 bg-white">
         <iframe
-          ref={iframeRef}
+          ref={handleIframeRef}
           className="h-full w-full border-0"
           src="about:blank"
           title="HTML Preview"
