@@ -95,7 +95,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
   const hasError = !!error || !sanitizedHTML;
 
   return (
-    <div className="html-code-block min-w-0 max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+    <div className="html-code-block w-full max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
       {/* 헤더 - 제어 버튼들 */}
       <HTMLCodeBlockHeader
         viewMode={viewMode}

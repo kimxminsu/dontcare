@@ -96,7 +96,7 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   };
 
   return (
-    <div className={`html-preview relative flex h-full min-w-0 max-w-full flex-col ${className}`}>
+    <div className={`html-preview relative flex h-full w-full max-w-full flex-col ${className}`}>
       {/* 로딩 상태 */}
       {isLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
@@ -188,7 +188,7 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
           className="h-full w-full border-0"
           src="about:blank"
           title="HTML Preview"
-          style={{ minHeight: '400px' }}
+          style={{ minHeight: '500px' }}
         />
       </div>
 
