@@ -125,8 +125,8 @@ export default {
           to: { opacity: '1', transform: 'translateY(0)' },
         },
         pulse: {
-          '0%, 100%': { transform: 'scale(1)' },
-          '50%': { transform: 'scale(1.05)' },
+          '0%, 100%': { opacity: '1' },
+          '50%': { opacity: '0.5' },
         },
         blink: {
           '0%, 100%': { opacity: '1' },
@@ -145,11 +145,11 @@ export default {
         'gentle-emerge': {
           '0%': {
             opacity: '0',
-            transform: 'translateY(8px) scale(0.98)'
+            transform: 'translateY(8px) scale(0.98)',
           },
           '100%': {
             opacity: '1',
-            transform: 'translateY(0) scale(1)'
+            transform: 'translateY(0) scale(1)',
           },
         },
         'soft-pulse': {
