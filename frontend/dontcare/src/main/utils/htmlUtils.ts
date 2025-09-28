@@ -2,6 +2,7 @@ import DOMPurify from 'dompurify';
 import type { HTMLSanitizerOptions } from '@/main/types/htmlCodeBlock.types';
 
 // DOMPurify 기본 설정 - AI가 생성하는 HTML을 위한 보안 설정
+// 보안 강화: script 태그 및 이벤트 핸들러 제거로 XSS 공격 방지
 const DEFAULT_PURIFY_CONFIG = {
   ALLOWED_TAGS: [
     // 기본 텍스트 요소
@@ -52,8 +53,7 @@ const DEFAULT_PURIFY_CONFIG = {
     'footer',
     'main',
     'aside',
-    // 스크립트 요소
-    'script',
+    // 스크립트 요소 (보안상 제거)
     'noscript',
     // 폼 요소 (읽기 전용으로만 허용)
     'form',
@@ -86,10 +86,8 @@ const DEFAULT_PURIFY_CONFIG = {
     // 이미지 속성
     'width',
     'height',
-    // 스크립트 속성
+    // 기타 속성
     'type',
-    'defer',
-    'async',
     // 인라인 스타일 (Tailwind 인라인 스타일 지원)
     'style',
   ],
@@ -261,7 +259,8 @@ export function createFullHTMLDocument(htmlContent: string): string {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <!-- 보안: script-src 'none'으로 모든 스크립트 실행 차단하여 XSS 방지 -->
     <title>HTML Preview</title>
     <style>
         /* Tailwind CSS 기본 유틸리티 (필수 클래스만 포함) */
@@ -435,4 +434,3 @@ export function createFullHTMLDocument(htmlContent: string): string {
 </body>
 </html>`;
 }
-

@@ -38,7 +38,7 @@ export function CodeView({ content, className = '' }: CodeViewProps) {
 
   return (
     <div
-      className={`code-view relative flex h-full flex-col bg-gray-50 dark:bg-gray-900 max-w-full min-w-0 ${className}`}
+      className={`code-view relative flex h-full min-w-0 max-w-full flex-col bg-gray-50 dark:bg-gray-900 ${className}`}
     >
       {/* 코드 헤더 */}
       <div className="flex items-center justify-between border-b border-gray-200 bg-gray-100 p-3 dark:border-gray-700 dark:bg-gray-800">

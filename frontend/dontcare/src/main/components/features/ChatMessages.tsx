@@ -129,7 +129,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
               </div>
             ) : (
               <div className="flex gap-3 py-4">
-                <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm animate-soft-pulse">
+                <div className="flex h-7 w-7 flex-shrink-0 animate-soft-pulse items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
                   AI
                 </div>
                 <div className="flex-1 text-sm leading-[1.6] text-text-primary md:text-base md:leading-[1.7] lg:text-lg">
@@ -153,7 +153,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                               // 스트리밍 중이고 불완전한 HTML 블록이 있으면 일반 코드로 렌더링
                               if (message.isStreaming && hasIncompleteHtmlBlock(message.content)) {
                                 return (
-                                  <code className="block rounded bg-gray-100 px-3 py-2 font-mono text-sm dark:bg-gray-800 whitespace-pre-wrap break-words">
+                                  <code className="block whitespace-pre-wrap break-words rounded bg-gray-100 px-3 py-2 font-mono text-sm dark:bg-gray-800">
                                     {children}
                                   </code>
                                 );
@@ -169,13 +169,13 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
 
                             // 일반 인라인 코드 처리
                             return (
-                              <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800 break-words">
+                              <code className="break-words rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800">
                                 {children}
                               </code>
                             );
                           },
                           pre: ({ children }) => (
-                            <pre className="mb-2 rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800 whitespace-pre-wrap break-words overflow-hidden">
+                            <pre className="mb-2 overflow-hidden whitespace-pre-wrap break-words rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800">
                               {children}
                             </pre>
                           ),
@@ -219,9 +219,9 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
 
         {/* 1단계: 세션 준비 로딩 UI - 자연스러운 등장 애니메이션 */}
         {isPreparingResponse && !isTyping && (
-          <div className="flex flex-col gap-3 animate-gentle-emerge transition-all duration-300 ease-out">
+          <div className="flex animate-gentle-emerge flex-col gap-3 transition-all duration-300 ease-out">
             <div className="flex gap-3 py-4">
-              <div className="flex h-7 w-7 flex-shrink-0 items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm animate-soft-pulse">
+              <div className="flex h-7 w-7 flex-shrink-0 animate-soft-pulse items-center justify-center rounded-full bg-accent-gradient text-xs font-semibold md:h-8 md:w-8 md:text-sm">
                 AI
               </div>
               <div className="flex-1">

@@ -5,6 +5,11 @@ import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
 /**
  * 안전한 iframe을 사용한 HTML 미리보기 컴포넌트
  * Tailwind 인라인 스타일이 포함된 HTML을 실시간으로 렌더링합니다.
+ *
+ * 보안 정책:
+ * - iframe sandbox에서 allow-scripts 제거로 XSS 방지
+ * - allow-same-origin만 허용하여 안전한 DOM 조작 유지
+ * - 스크립트 실행 없이 HTML/CSS 미리보기만 제공
  */
 export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -117,7 +122,7 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   };
 
   return (
-    <div className={`html-preview relative flex h-full flex-col max-w-full min-w-0 ${className}`}>
+    <div className={`html-preview relative flex h-full min-w-0 max-w-full flex-col ${className}`}>
       {/* 로딩 상태 */}
       {isLoading && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
@@ -208,8 +213,10 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
           ref={iframeRef}
           className="h-full w-full border-0"
           src="about:blank"
-          sandbox="allow-same-origin allow-scripts"
+          sandbox="allow-same-origin"
           title="HTML Preview"
+          // 보안: allow-scripts 제거로 iframe 콘텐츠가 부모 윈도우에 접근하는 것을 방지
+          // allow-same-origin만 유지하여 안전한 DOM 조작(스타일 체크, 링크 처리) 가능
           style={{ minHeight: '400px' }}
         />
       </div>

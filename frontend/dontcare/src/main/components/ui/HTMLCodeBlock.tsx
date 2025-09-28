@@ -31,7 +31,6 @@ export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
     }
   })();
 
-
   // PDF 내보내기 지원 여부
   const pdfSupported = isPDFExportSupported();
 
@@ -79,7 +78,7 @@ export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
   const hasError = !!error || !sanitizedHTML;
 
   return (
-    <div className="html-code-block max-w-full min-w-0 overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
+    <div className="html-code-block min-w-0 max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
       {/* 헤더 - 제어 버튼들 */}
       <HTMLCodeBlockHeader
         viewMode={viewMode}
@@ -88,7 +87,6 @@ export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
         isExporting={isExporting}
         hasError={hasError}
       />
-
 
       {/* 에러 표시 */}
       {error && (
