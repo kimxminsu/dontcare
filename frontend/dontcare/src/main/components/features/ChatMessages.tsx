@@ -151,10 +151,13 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                             // 🚀 자동 HTML 감지: className이 없어도 HTML 콘텐츠이면 HTML로 처리
                             if (!language) {
                               const content = String(children).trim();
-                              const isHTML = content.startsWith('<!DOCTYPE html>') ||
-                                            content.startsWith('<html') ||
-                                            content.startsWith('<HTML') ||
-                                            (content.startsWith('<') && content.includes('</') && content.length > 50);
+                              const isHTML =
+                                content.startsWith('<!DOCTYPE html>') ||
+                                content.startsWith('<html') ||
+                                content.startsWith('<HTML') ||
+                                (content.startsWith('<') &&
+                                  content.includes('</') &&
+                                  content.length > 50);
 
                               if (isHTML) {
                                 language = 'html';

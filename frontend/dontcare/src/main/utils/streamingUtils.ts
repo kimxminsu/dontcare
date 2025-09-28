@@ -15,7 +15,8 @@ export function hasIncompleteHtmlBlock(content: string): boolean {
 
   // 2. 일반 ```로 감싸진 HTML 콘텐츠 블록들 - 완성된 블록들
   // ChatMessages.tsx의 자동 감지 로직과 동일한 패턴 사용
-  const implicitHtmlPattern = /```\s*\n\s*(?:<!DOCTYPE html>|<html|<HTML|<[^>]+>[\s\S]*?<\/[^>]+>)[\s\S]*?```(?!\w)/g;
+  const implicitHtmlPattern =
+    /```\s*\n\s*(?:<!DOCTYPE html>|<html|<HTML|<[^>]+>[\s\S]*?<\/[^>]+>)[\s\S]*?```(?!\w)/g;
   const implicitHtmlBlocks = content.match(implicitHtmlPattern) || [];
 
   // 3. 일반 ```로 시작하지만 HTML 콘텐츠인 블록들의 시작점 찾기
@@ -32,10 +33,11 @@ export function hasIncompleteHtmlBlock(content: string): boolean {
     if (!blockContent) continue;
 
     // ChatMessages.tsx의 자동 HTML 감지 로직과 동일
-    const isHTML = blockContent.startsWith('<!DOCTYPE html>') ||
-                  blockContent.startsWith('<html') ||
-                  blockContent.startsWith('<HTML') ||
-                  (blockContent.startsWith('<') && blockContent.includes('</') && blockContent.length > 50);
+    const isHTML =
+      blockContent.startsWith('<!DOCTYPE html>') ||
+      blockContent.startsWith('<html') ||
+      blockContent.startsWith('<HTML') ||
+      (blockContent.startsWith('<') && blockContent.includes('</') && blockContent.length > 50);
 
     if (isHTML) {
       generalHtmlStarts.push(match[0]);
@@ -47,7 +49,6 @@ export function hasIncompleteHtmlBlock(content: string): boolean {
   const totalCompletedHtmlBlocks = explicitHtmlBlocks.length + implicitHtmlBlocks.length;
 
   const result = totalHtmlStarts > totalCompletedHtmlBlocks;
-
 
   return result;
 }

@@ -16,7 +16,7 @@ export function useChatInput() {
 
   // ComposerStore와 동기화
   useEffect(() => {
-    if (draft && draft !== inputValue) {
+    if (draft !== inputValue) {
       setInputValue(draft);
       // 텍스트에어리어 자동 크기 조정
       if (textareaRef.current) {

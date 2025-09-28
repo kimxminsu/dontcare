@@ -48,7 +48,7 @@ export function HTMLPreview({
       if (!result.success) {
         // PDF 생성 실패 처리
       }
-    } catch (error) {
+    } catch {
       onPDFGenerated?.({
         success: false,
         error: 'PDF 생성 중 오류가 발생했습니다.',

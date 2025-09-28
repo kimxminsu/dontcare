@@ -277,7 +277,7 @@ export function createPreviewHTML(htmlContent: string): string {
 
       // style 태그와 body 내용을 합쳐서 반환
       return headStyles ? `${headStyles}\n${bodyContent}` : bodyContent;
-    } catch (error) {
+    } catch {
       // 파싱 실패 시 원본 반환
       return htmlContent;
     }
