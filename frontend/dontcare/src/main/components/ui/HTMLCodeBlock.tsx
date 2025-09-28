@@ -168,11 +168,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
                 </div>
               </div>
             ) : (
-              <HTMLPreview
-                content={sanitizedHTML}
-                className="h-full"
-                messageId={messageId || 'default'}
-              />
+              <HTMLPreview content={sanitizedHTML} className="h-full" />
             )}
           </div>
         )}
