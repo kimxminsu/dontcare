@@ -7,6 +7,7 @@ interface AgentCardProps {
   compact?: boolean; // 컴팩트 모드 지원
   showTools?: boolean; // 도구 정보 표시 여부
   isActive?: boolean; // 레거시 지원을 위한 prop
+  isStreaming?: boolean; // 스트리밍 중인지 여부
 }
 
 // 타입 가드 함수들
@@ -19,7 +20,7 @@ function isLegacyAgent(agent: RealTimeAgent | Agent): agent is Agent {
 }
 
 // AgentStatus별 스타일링 설정 - 더 명확한 시각적 피드백
-const getStatusStyles = (status: AgentStatus) => {
+const getStatusStyles = (status: AgentStatus, isStreaming: boolean = false) => {
   const baseStyles = 'relative rounded-xl border-2 transition-all duration-300';
 
   switch (status) {
@@ -45,12 +46,12 @@ const getStatusStyles = (status: AgentStatus) => {
 
     case 'completed':
       return {
-        container: `${baseStyles} border-green-400 bg-green-50/50 dark:bg-green-900/20 shadow-green-400/20 shadow-sm`,
-        icon: 'bg-green-500 text-white',
-        indicator: 'bg-green-500',
-        statusText: '작업 완료',
+        container: `${baseStyles} border-green-400 bg-green-50/50 dark:bg-green-900/20 shadow-green-400/20 ${isStreaming ? 'shadow-md' : 'shadow-sm'}`,
+        icon: `bg-green-500 text-white ${isStreaming ? 'animate-pulse' : ''}`,
+        indicator: `bg-green-500 ${isStreaming ? 'animate-pulse' : ''}`,
+        statusText: isStreaming ? '스트리밍 완료' : '작업 완료',
         statusColor: 'text-green-600 dark:text-green-400',
-        pulseRing: '',
+        pulseRing: isStreaming ? 'ring-2 ring-green-400/50 ring-offset-2' : '',
       };
 
     case 'error':
@@ -81,6 +82,7 @@ export function AgentCard({
   compact = false,
   showTools = false,
   isActive = false,
+  isStreaming = false,
 }: AgentCardProps) {
   // 에이전트 타입에 따라 상태 결정
   let status: AgentStatus;
@@ -93,25 +95,12 @@ export function AgentCard({
     status = 'idle';
   }
 
-  const styles = getStatusStyles(status);
+  const styles = getStatusStyles(status, isStreaming);
 
   const handleClick = () => {
     if (onSelect) {
       onSelect(agent.id);
     }
-  };
-
-  // 활동 시간 포맷팅
-  const formatLastActivity = (date: Date) => {
-    const now = new Date();
-    const diff = now.getTime() - date.getTime();
-
-    if (diff < 60000) return '방금 전';
-    if (diff < 3600000) return `${Math.floor(diff / 60000)}분 전`;
-    return date.toLocaleTimeString('ko-KR', {
-      hour: '2-digit',
-      minute: '2-digit',
-    });
   };
 
   if (compact) {
@@ -121,7 +110,7 @@ export function AgentCard({
         onClick={handleClick}
         role="button"
         tabIndex={0}
-        aria-label={`${agent.name} - ${styles.statusText}`}
+        aria-label={agent.name}
       >
         <div className="flex items-center gap-2">
           <div
@@ -131,10 +120,6 @@ export function AgentCard({
           </div>
           <div className="min-w-0 flex-1">
             <div className="truncate text-xs font-medium">{agent.name}</div>
-            <div className={`text-xs ${styles.statusColor} flex items-center gap-1`}>
-              <span className={`h-1 w-1 rounded-full ${styles.indicator}`}></span>
-              <span className="truncate">{styles.statusText}</span>
-            </div>
           </div>
         </div>
       </div>
@@ -147,7 +132,7 @@ export function AgentCard({
       onClick={handleClick}
       role="button"
       tabIndex={0}
-      aria-label={`${agent.name} - ${styles.statusText}`}
+      aria-label={agent.name}
     >
       {/* 헤더: 아이콘과 이름 */}
       <div className="mb-3 flex items-center gap-3">
@@ -171,25 +156,6 @@ export function AgentCard({
       {/* 설명 */}
       <div className="mb-3 line-clamp-2 text-xs leading-relaxed text-text-muted">
         {agent.description}
-      </div>
-
-      {/* 상태 정보 */}
-      <div className="flex items-center justify-between">
-        <div className={`flex items-center gap-1.5 text-xs ${styles.statusColor}`}>
-          <span
-            className={`h-2 w-2 rounded-full transition-all duration-300 ${styles.indicator}`}
-          ></span>
-          <span className="font-medium">{styles.statusText}</span>
-        </div>
-
-        {/* 활동 시간 또는 작업 ID */}
-        <div className="text-xs text-text-muted">
-          {isRealTimeAgent(agent) && agent.lastActivity ? (
-            <span>{formatLastActivity(agent.lastActivity)}</span>
-          ) : (
-            <span>미활동</span>
-          )}
-        </div>
       </div>
 
       {/* 현재 작업 ID 표시 (RealTimeAgent만) */}

@@ -11,6 +11,7 @@ interface AgentWorkflowState {
   // 기본 상태
   agents: Record<string, RealTimeAgent>;
   activityHistory: AgentActivityEvent[];
+  isStreaming: boolean; // 스트리밍 상태
 
   // 계산된 상태 (무한 루프 방지)
   agentsArray: RealTimeAgent[];
@@ -28,6 +29,7 @@ interface AgentWorkflowState {
   activateAgent: (agentId: string, taskId?: string) => void;
   deactivateAgent: (agentId: string, finalStatus?: AgentStatus) => void;
   resetAllAgents: () => void;
+  setStreaming: (streaming: boolean) => void; // 스트리밍 상태 설정
 
   // 스트리밍 연동 헬퍼
   parseAuthorActivity: (author: string, isPartial?: boolean) => void;
@@ -93,6 +95,7 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
     // 초기 상태
     agents: initialAgents,
     activityHistory: [],
+    isStreaming: false,
     agentsArray: initialComputed.agentsArray,
     displayAgents: initialComputed.displayAgents,
     activeAgents: initialComputed.activeAgents,
@@ -183,6 +186,7 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
       set({
         agents: resetAgents,
         activityHistory: [],
+        isStreaming: false,
         agentsArray: computed.agentsArray,
         displayAgents: computed.displayAgents,
         activeAgents: computed.activeAgents,
@@ -190,9 +194,14 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
       });
     },
 
+    // 스트리밍 상태 설정
+    setStreaming: (streaming: boolean) => {
+      set({ isStreaming: streaming });
+    },
+
     // 스트리밍 author 필드 파싱을 위한 헬퍼 함수 (A2A 구조 반영)
     parseAuthorActivity: (author: string, isPartial: boolean = false) => {
-      const { activateAgent, deactivateAgent, resetAllAgents } = get();
+      const { activateAgent, deactivateAgent, resetAllAgents, setStreaming } = get();
 
       // A2A 워크플로우: Root Agent가 필요한 Sub Agent들을 동적으로 선택
       if (AGENT_CONFIG[author]) {
@@ -200,20 +209,25 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
           // Root Agent는 항상 처리 중으로 표시 (총괄 역할)
           if (isPartial) {
             activateAgent(author);
+            setStreaming(true); // 스트리밍 시작
           } else {
             deactivateAgent(author, 'completed');
+            setStreaming(false); // 스트리밍 종료
           }
         } else {
           // Sub Agent들: Root Agent가 선택적으로 호출
           if (isPartial) {
             activateAgent(author);
+            setStreaming(true); // 스트리밍 시작
           } else {
             deactivateAgent(author, 'completed');
+            // Sub Agent 완료 시에는 스트리밍 상태 유지 (Root Agent가 완료될 때까지)
           }
         }
       } else if (author === 'user') {
         // 새로운 사용자 메시지 시작 - 모든 에이전트 리셋
         resetAllAgents();
+        setStreaming(false); // 스트리밍 상태도 리셋
       }
     },
 
