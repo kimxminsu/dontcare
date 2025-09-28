@@ -3,13 +3,8 @@ import type { HTMLPreviewProps } from '@/main/types/htmlCodeBlock.types';
 import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
 
 /**
- * 안전한 iframe을 사용한 HTML 미리보기 컴포넌트
- * 인라인 스타일이 포함된 HTML을 실시간으로 렌더링합니다.
- *
- * 보안 정책:
- * - iframe sandbox에서 allow-same-origin만 허용하여 DOM 접근 허용
- * - 스크립트 실행 차단으로 XSS 공격 방지
- * - 안전한 DOM 조작으로 스타일링된 HTML/CSS 미리보기 제공
+ * HTML 미리보기 컴포넌트
+ * HTML, CSS, JavaScript를 포함한 모든 콘텐츠를 실시간으로 렌더링합니다.
  */
 export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -76,32 +71,6 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
 
       // 스타일 로딩 완료 대기
       await waitForStylesLoad(iframeDoc);
-
-      // 링크를 안전하게 처리 (target="_blank" 추가)
-      const links = iframeDoc.querySelectorAll('a[href]');
-      links.forEach((link) => {
-        const href = link.getAttribute('href');
-        if (href && (href.startsWith('http') || href.startsWith('https'))) {
-          link.setAttribute('target', '_blank');
-          link.setAttribute('rel', 'noopener noreferrer');
-        } else if (href && !href.startsWith('#')) {
-          // 상대 링크나 기타 링크는 무효화
-          link.removeAttribute('href');
-          const linkElement = link as HTMLElement;
-          linkElement.style.color = '#6b7280';
-          linkElement.style.textDecoration = 'none';
-          linkElement.style.cursor = 'default';
-        }
-      });
-
-      // 폼 요소를 비활성화
-      const forms = iframeDoc.querySelectorAll('form');
-      forms.forEach((form) => {
-        const inputs = form.querySelectorAll('input, textarea, select, button');
-        inputs.forEach((input) => {
-          (input as HTMLInputElement).disabled = true;
-        });
-      });
 
       // 로딩 완료
       setIsLoading(false);
@@ -218,10 +187,7 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
           ref={iframeRef}
           className="h-full w-full border-0"
           src="about:blank"
-          sandbox="allow-same-origin"
           title="HTML Preview"
-          // 보안: allow-same-origin만 허용하여 DOM 접근은 가능하되 스크립트 실행은 차단
-          // 안전한 DOM 조작(스타일 체크, 링크 처리)은 가능하지만 인라인 스크립트는 실행되지 않음
           style={{ minHeight: '400px' }}
         />
       </div>

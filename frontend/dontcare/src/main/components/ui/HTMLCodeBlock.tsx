@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import type { HTMLCodeBlockProps, ViewMode } from '@/main/types/htmlCodeBlock.types';
 import { sanitizeHTML } from '@/main/utils/htmlUtils';
 import {
@@ -23,13 +23,22 @@ export function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
 
   // HTML 콘텐츠 정리 (React 19 컴파일러가 자동 최적화)
   let sanitizedHTML = '';
+  let hasContentError = false;
   try {
     sanitizedHTML = sanitizeHTML(children);
   } catch {
-    if (!error) {
-      setError('HTML 콘텐츠를 처리할 수 없습니다.');
-    }
+    hasContentError = true;
+    sanitizedHTML = '';
   }
+
+  // 콘텐츠 에러 처리 (렌더링 외부에서)
+  useEffect(() => {
+    if (hasContentError && !error) {
+      setError('HTML 콘텐츠를 처리할 수 없습니다.');
+    } else if (!hasContentError && error === 'HTML 콘텐츠를 처리할 수 없습니다.') {
+      setError(null);
+    }
+  }, [hasContentError, error]);
 
   // PDF 내보내기 지원 여부
   const pdfSupported = isPDFExportSupported();
