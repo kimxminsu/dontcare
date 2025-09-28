@@ -31,7 +31,7 @@ export function AgentMonitor({
   const TitleSection = () => (
     <div className="mb-6 px-1">
       <div className="flex items-center justify-between">
-        <h3 className="bg-accent-gradient bg-clip-text text-lg font-bold text-transparent">
+        <h3 className="bg-accent-gradient bg-clip-text text-base font-bold text-transparent">
           실시간 에이전트 워크플로우
         </h3>
         {!trackingEnabled && (
