@@ -136,10 +136,12 @@ docker-compose up -d --build
 
 ### 서비스 화면 <a id="view"></a>
 - 랜딩 페이지: 서비스 소개 및 투자 보조 기능 안내
-
+![온보딩 페이지](./exec/videos/onboarding.gif)
 - 에이전트 시연: 뉴스/재무/기술/리스크 분석 대화 흐름
-
+![메인 페이지](./exec/videos/mainpage.gif)
 - 투자 리포트 결과 화면: 데이터·지표 시각화, 출처 포함
+![에이전트 호출](./exec/videos/agentcall.gif)
+![답변 결과](./exec/videos/result.gif)
 
 ---
 
