@@ -136,13 +136,16 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                   {message.content ? (
                     <div className="prose prose-sm dark:prose-invert md:prose-base lg:prose-lg max-w-none">
                       {/* 🔍 메시지 전체 렌더링 디버깅 */}
-                      {console.log('📄 ReactMarkdown Rendering:', {
-                        messageId: message.id,
-                        contentLength: message.content.length,
-                        isStreaming: message.isStreaming,
-                        hasHtmlCodeBlock: message.content.includes('```html'),
-                        contentPreview: message.content.substring(0, 500)
-                      })}
+                      {(() => {
+                        console.log('📄 ReactMarkdown Rendering:', {
+                          messageId: message.id,
+                          contentLength: message.content.length,
+                          isStreaming: message.isStreaming,
+                          hasHtmlCodeBlock: message.content.includes('```html'),
+                          contentPreview: message.content.substring(0, 500)
+                        });
+                        return null;
+                      })()}
                       <ReactMarkdown
                         components={{
                           p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,

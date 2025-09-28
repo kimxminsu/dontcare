@@ -1,6 +1,5 @@
 import html2pdf from 'html2pdf.js';
 import type { PDFExportOptions, PDFExportResult } from '@/main/types/htmlCodeBlock.types';
-import { createPreviewHTML } from '@/main/utils/htmlUtils';
 
 /**
  * html2pdf.js 기반 간소화된 PDF 생성
@@ -49,8 +48,6 @@ export async function exportToPDF(
     const isCompleteDocument = htmlContent.includes('<!DOCTYPE') ||
                               htmlContent.includes('<html') ||
                               htmlContent.includes('<HTML');
-
-    let processedHTML = htmlContent;
 
     if (isCompleteDocument) {
       // 완전한 HTML 문서의 경우 그대로 html2pdf에 전달
