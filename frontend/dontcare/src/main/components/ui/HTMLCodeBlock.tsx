@@ -6,6 +6,7 @@ import {
   PDFExportTracker,
   isPDFExportSupported,
 } from '@/main/utils/pdfExporter';
+import { useHTMLCodeBlockStore } from '@/main/stores/htmlCodeBlockStore';
 import { HTMLCodeBlockHeader } from '@/main/components/ui/HTMLCodeBlockHeader';
 import { HTMLPreview } from '@/main/components/ui/HTMLPreview';
 import { CodeView } from '@/main/components/ui/CodeView';
@@ -14,9 +15,16 @@ import { CodeView } from '@/main/components/ui/CodeView';
  * HTML 코드 블록을 위한 스마트 렌더링 컴포넌트
  * 코드 보기, 미리보기, PDF 내보내기 기능을 제공합니다.
  */
-const HTMLCodeBlockComponent = function HTMLCodeBlock({ children }: HTMLCodeBlockProps) {
-  // React 19 패턴: 단순 상태 관리
-  const [viewMode, setViewMode] = useState<ViewMode>('code');
+const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: HTMLCodeBlockProps) {
+  // 전역 상태 관리 또는 로컬 상태 fallback
+  const { getViewMode, setViewMode: setGlobalViewMode } = useHTMLCodeBlockStore();
+  const [localViewMode, setLocalViewMode] = useState<ViewMode>('code');
+
+  // messageId가 있으면 전역 상태, 없으면 로컬 상태 사용
+  const viewMode = messageId ? getViewMode(messageId) : localViewMode;
+  const setViewMode = messageId
+    ? (mode: ViewMode) => setGlobalViewMode(messageId, mode)
+    : setLocalViewMode;
   const [isExporting, setIsExporting] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [exportProgress, setExportProgress] = useState(0);

@@ -8,6 +8,7 @@ export interface HTMLCodeBlockProps {
   children: string; // HTML 코드 내용
   className?: string | undefined; // 'language-html' 등
   node?: unknown; // react-markdown 노드 정보
+  messageId?: string; // 메시지 ID (전역 상태 관리용)
 }
 
 // HTML 미리보기 컴포넌트 Props
