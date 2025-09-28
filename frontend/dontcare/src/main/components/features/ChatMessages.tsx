@@ -5,6 +5,8 @@ import { decodeHtmlEntities } from '@/shared/lib/utils';
 import { useMainStore } from '@/main/stores/mainStore';
 import { AgentPreparationLoader } from '@/main/components/ui/AgentPreparationLoader';
 import { SessionPreparationLoader } from '@/main/components/ui/SessionPreparationLoader';
+import { HTMLCodeBlock } from '@/main/components/ui/HTMLCodeBlock';
+import { hasIncompleteHtmlBlock } from '@/main/utils/streamingUtils';
 
 interface ChatMessagesProps {
   messages: ChatMessage[];
@@ -141,13 +143,39 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                             <ol className="mb-2 ml-4 list-decimal">{children}</ol>
                           ),
                           li: ({ children }) => <li className="mb-1">{children}</li>,
-                          code: ({ children }) => (
-                            <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800">
-                              {children}
-                            </code>
-                          ),
+                          code: (props) => {
+                            const { children, className, ...rest } = props;
+                            const match = /language-(\w+)/.exec(className || '');
+                            const language = match?.[1];
+
+                            // HTML 코드 블록 감지 - 스트리밍 인식 로직
+                            if (language === 'html') {
+                              // 스트리밍 중이고 불완전한 HTML 블록이 있으면 일반 코드로 렌더링
+                              if (message.isStreaming && hasIncompleteHtmlBlock(message.content)) {
+                                return (
+                                  <code className="block rounded bg-gray-100 px-3 py-2 font-mono text-sm dark:bg-gray-800 whitespace-pre-wrap break-words">
+                                    {children}
+                                  </code>
+                                );
+                              }
+
+                              // 완전한 HTML 블록이면 HTMLCodeBlock 컴포넌트 사용
+                              return (
+                                <HTMLCodeBlock {...rest} className={className}>
+                                  {String(children).replace(/\n$/, '')}
+                                </HTMLCodeBlock>
+                              );
+                            }
+
+                            // 일반 인라인 코드 처리
+                            return (
+                              <code className="rounded bg-gray-100 px-1 py-0.5 font-mono text-sm dark:bg-gray-800 break-words">
+                                {children}
+                              </code>
+                            );
+                          },
                           pre: ({ children }) => (
-                            <pre className="mb-2 overflow-x-auto rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800">
+                            <pre className="mb-2 rounded-lg bg-gray-100 p-3 text-sm dark:bg-gray-800 whitespace-pre-wrap break-words overflow-hidden">
                               {children}
                             </pre>
                           ),

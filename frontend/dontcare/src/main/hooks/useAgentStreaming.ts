@@ -90,7 +90,6 @@ export function useAgentStreaming(options: UseAgentStreamingOptions = {}) {
             }
           }
         } catch (error) {
-          console.error('Stream processing error:', error);
           setState((prev) => ({
             ...prev,
             isConnected: false,
@@ -263,8 +262,8 @@ export function useAgentStreaming(options: UseAgentStreamingOptions = {}) {
 
         return prevState;
       });
-    } catch (error) {
-      console.error('SSE message parse error:', error);
+    } catch {
+      // SSE 메시지 파싱 에러 시 무시
     }
   };
 

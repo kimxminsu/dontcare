@@ -103,7 +103,6 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
       set((state) => {
         const agent = state.agents[update.agentId];
         if (!agent) {
-          console.warn(`Unknown agent ID: ${update.agentId}`);
           return state;
         }
 
@@ -147,7 +146,6 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
       const { agents, updateAgentStatus } = get();
       const agent = agents[agentId];
       if (!agent) {
-        console.warn(`Cannot activate unknown agent: ${agentId}`);
         return;
       }
 
@@ -165,7 +163,6 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
       const { agents, updateAgentStatus } = get();
       const agent = agents[agentId];
       if (!agent) {
-        console.warn(`Cannot deactivate unknown agent: ${agentId}`);
         return;
       }
 

@@ -14,16 +14,11 @@ interface AgentPreparationLoaderProps {
 export function AgentPreparationLoader({ isVisible }: AgentPreparationLoaderProps) {
   const { currentMessage, isTextVisible } = useAgentPreparation(isVisible);
 
-  // 디버깅을 위한 콘솔 로그 (개발 환경에서만)
-  if (import.meta.env.DEV) {
-    console.log('[AgentPreparationLoader] isVisible:', isVisible, 'currentMessage:', currentMessage, 'isTextVisible:', isTextVisible);
-  }
-
   if (!isVisible) return null;
 
   return (
     <div
-      className="flex items-center space-x-3 px-4 py-3 animate-gentle-emerge transition-all duration-300 ease-out"
+      className="flex animate-gentle-emerge items-center space-x-3 px-4 py-3 transition-all duration-300 ease-out"
       role="status"
       aria-live="polite"
       aria-label="AI 에이전트가 응답을 준비하고 있습니다"

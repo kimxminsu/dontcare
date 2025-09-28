@@ -99,34 +99,22 @@ const MESSAGE_DURATION = 3500; // 3.5초
 export function useAgentPreparation(isActive: boolean) {
   // AgentMonitor 패턴 재사용
   const activeAgents = useAgentWorkflowStore((state) => state.activeAgents);
-  const stats = useAgentWorkflowStore((state) => state.stats);
 
   const [currentMessageIndex, setCurrentMessageIndex] = useState(0);
   const [isTextVisible, setIsTextVisible] = useState(true);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
 
-  // 디버깅을 위한 콘솔 로그 (개발 환경에서만)
-  if (import.meta.env.DEV) {
-    console.log('[useAgentPreparation] isActive:', isActive, 'activeAgents:', activeAgents, 'stats:', stats, 'currentMessageIndex:', currentMessageIndex);
-  }
-
   // 현재 메시지 가져오기 - 단순화
   const getCurrentMessage = (): string => {
     // 항상 initial 카테고리 메시지를 사용 (단순화)
     const messages = AGENT_MESSAGES.initial;
-    const message = messages[currentMessageIndex % messages.length] || '분석을 준비하고 있습니다...';
-    if (import.meta.env.DEV) {
-      console.log('[getCurrentMessage] messageIndex:', currentMessageIndex, 'message:', message);
-    }
+    const message =
+      messages[currentMessageIndex % messages.length] || '분석을 준비하고 있습니다...';
     return message;
   };
 
   // 단일 useEffect로 모든 상태 관리
   useEffect(() => {
-    if (import.meta.env.DEV) {
-      console.log('[useEffect] isActive:', isActive);
-    }
-
     // 정리 함수 먼저 실행
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
@@ -134,16 +122,9 @@ export function useAgentPreparation(isActive: boolean) {
     }
 
     if (!isActive) {
-      if (import.meta.env.DEV) {
-        console.log('[useEffect] inactive - resetting states');
-      }
       setCurrentMessageIndex(0);
       setIsTextVisible(true);
       return;
-    }
-
-    if (import.meta.env.DEV) {
-      console.log('[useEffect] active - starting message rotation');
     }
 
     // 초기 상태 설정
@@ -152,17 +133,11 @@ export function useAgentPreparation(isActive: boolean) {
 
     // 메시지 순환 시작
     intervalRef.current = setInterval(() => {
-      if (import.meta.env.DEV) {
-        console.log('[useEffect] rotating message');
-      }
       setCurrentMessageIndex((prev) => (prev + 1) % AGENT_MESSAGES.initial.length);
     }, MESSAGE_DURATION);
 
     // cleanup
     return () => {
-      if (import.meta.env.DEV) {
-        console.log('[useEffect] cleanup');
-      }
       if (intervalRef.current) {
         clearInterval(intervalRef.current);
         intervalRef.current = null;
