@@ -1,112 +1,71 @@
-import { useRef, useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useCallback } from 'react';
 import type { HTMLPreviewProps } from '@/main/types/htmlCodeBlock.types';
-import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
+import { exportElementToPDF } from '@/main/utils/pdfExporter';
 
 /**
- * HTML 미리보기 컴포넌트
- * HTML, CSS, JavaScript를 포함한 모든 콘텐츠를 실시간으로 렌더링합니다.
+ * HTML 미리보기 컴포넌트 - iframe srcDoc으로 AI 생성 HTML 그대로 렌더링
+ * AI가 생성한 완전한 HTML 문서를 수정 없이 표시
  */
-export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
-  const iframeRef = useRef<HTMLIFrameElement>(null);
-  const [isLoading, setIsLoading] = useState(true);
+export function HTMLPreview({
+  content,
+  className = '',
+  enablePDFExport = false,
+  onPDFGenerated
+}: HTMLPreviewProps) {
+  const containerRef = useRef<HTMLIFrameElement>(null);
+  const [isGeneratingPDF, setIsGeneratingPDF] = useState(false);
   const [hasError, setHasError] = useState(false);
 
-  // 스타일 로딩 완료 대기 함수 (인라인 CSS 사용)
-  const waitForStylesLoad = (doc: Document): Promise<void> => {
-    return new Promise((resolve) => {
-      // 인라인 스타일이 적용되었는지 확인
-      const checkStylesLoaded = () => {
-        const testEl = doc.createElement('div');
-        testEl.className = 'text-red-500 hidden';
-        doc.body.appendChild(testEl);
+  // PDF 생성 핸들러
+  const handleExportPDF = useCallback(async () => {
+    if (!containerRef.current || !content) {
+      return;
+    }
 
-        const styles = doc.defaultView?.getComputedStyle(testEl);
-        const isLoaded = styles?.color === 'rgb(239, 68, 68)' && styles?.display === 'none';
-
-        doc.body.removeChild(testEl);
-        return isLoaded;
-      };
-
-      // 스타일이 적용되었는지 체크 (인라인 CSS는 즉시 적용됨)
-      if (checkStylesLoaded()) {
-        resolve();
-        return;
-      }
-
-      // 최대 1초 동안 50ms마다 체크 (인라인 CSS이므로 빠름)
-      let attempts = 0;
-      const maxAttempts = 20;
-
-      const interval = setInterval(() => {
-        attempts++;
-
-        if (checkStylesLoaded() || attempts >= maxAttempts) {
-          clearInterval(interval);
-          resolve();
-        }
-      }, 50);
-    });
-  };
-
-  // iframe 콘텐츠 로딩 처리
-  const loadIframeContent = useCallback(async () => {
-    const iframe = iframeRef.current;
-    if (!iframe) return;
+    setIsGeneratingPDF(true);
 
     try {
-      setIsLoading(true);
-      setHasError(false);
+      const result = await exportElementToPDF(containerRef.current, {
+        filename: `ai-content-${Date.now()}.pdf`,
+        margin: 1,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: {
+          scale: 2,
+          useCORS: true,
+          backgroundColor: '#ffffff',
+          allowTaint: false,
+        },
+        jsPDF: {
+          unit: 'in',
+          format: 'letter',
+          orientation: 'portrait'
+        },
+        enableLinks: true,
+      });
 
-      // iframe 문서 접근
-      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-      if (!iframeDoc) {
-        throw new Error('iframe 문서에 접근할 수 없습니다.');
+      onPDFGenerated?.(result);
+
+      if (!result.success) {
+        console.error('PDF 생성 실패:', result.error);
       }
-
-      // 완전한 HTML 문서 생성 및 작성
-      const fullHTMLDocument = createFullHTMLDocument(content);
-      iframeDoc.open();
-      iframeDoc.write(fullHTMLDocument);
-      iframeDoc.close();
-
-      // 스타일 로딩 완료 대기
-      await waitForStylesLoad(iframeDoc);
-
-      // 로딩 완료
-      setIsLoading(false);
-      setHasError(false);
-    } catch {
-      setIsLoading(false);
-      setHasError(true);
+    } catch (error) {
+      console.error('PDF 생성 중 오류:', error);
+      onPDFGenerated?.({
+        success: false,
+        error: 'PDF 생성 중 오류가 발생했습니다.',
+      });
+    } finally {
+      setIsGeneratingPDF(false);
     }
-  }, [content]);
+  }, [content, onPDFGenerated]);
 
-  // 콘텐츠 변경 시 iframe 로딩
-  useEffect(() => {
-    if (content && iframeRef.current) {
-      loadIframeContent();
-    }
-  }, [content, loadIframeContent]);
-
-  // 새로고침 핸들러
-  const handleRefresh = () => {
-    if (iframeRef.current && content) {
-      loadIframeContent();
-    }
-  };
+  // 새로고침 핸들러 (에러 복구용)
+  const handleRefresh = useCallback(() => {
+    setHasError(false);
+  }, []);
 
   return (
     <div className={`html-preview relative flex h-full w-full max-w-full flex-col ${className}`}>
-      {/* 로딩 상태 */}
-      {isLoading && (
-        <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
-          <div className="flex flex-col items-center gap-3">
-            <div className="h-8 w-8 animate-spin rounded-full border-2 border-blue-600 border-t-transparent"></div>
-            <p className="text-sm text-gray-600 dark:text-gray-300">미리보기 로딩 중...</p>
-          </div>
-        </div>
-      )}
-
       {/* 에러 상태 */}
       {hasError && (
         <div className="absolute inset-0 z-10 flex items-center justify-center bg-gray-50 dark:bg-gray-800">
@@ -165,6 +124,29 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
         </div>
 
         <div className="flex items-center gap-1">
+          {/* PDF 내보내기 버튼 */}
+          {enablePDFExport && (
+            <button
+              onClick={handleExportPDF}
+              disabled={isGeneratingPDF || hasError || !content}
+              className="rounded p-1.5 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 disabled:opacity-50 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200"
+              title={isGeneratingPDF ? 'PDF 생성 중...' : 'PDF 다운로드'}
+            >
+              {isGeneratingPDF ? (
+                <div className="h-4 w-4 animate-spin rounded-full border-2 border-gray-600 border-t-transparent"></div>
+              ) : (
+                <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
+                  <path
+                    fillRule="evenodd"
+                    d="M3 17a1 1 0 011-1h12a1 1 0 110 2H4a1 1 0 01-1-1zm3.293-7.707a1 1 0 011.414 0L9 10.586V3a1 1 0 112 0v7.586l1.293-1.293a1 1 0 111.414 1.414l-3 3a1 1 0 01-1.414 0l-3-3a1 1 0 010-1.414z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              )}
+            </button>
+          )}
+
+          {/* 새로고침 버튼 */}
           <button
             onClick={handleRefresh}
             className="rounded p-1.5 text-gray-500 transition-colors hover:bg-gray-200 hover:text-gray-700 dark:text-gray-400 dark:hover:bg-gray-700 dark:hover:text-gray-200"
@@ -181,23 +163,44 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
         </div>
       </div>
 
-      {/* iframe 콘텐츠 영역 */}
-      <div className="flex-1 bg-white">
-        <iframe
-          ref={iframeRef}
-          className="h-full w-full border-0"
-          src="about:blank"
-          title="HTML Preview"
-          style={{ minHeight: '500px' }}
-        />
+      {/* 콘텐츠 영역 - iframe으로 AI 생성 HTML 그대로 렌더링 */}
+      <div className="flex-1 bg-white overflow-hidden">
+        {content ? (
+          <iframe
+            ref={containerRef}
+            srcDoc={content}
+            className="w-full h-full border-none"
+            style={{ minHeight: '500px' }}
+            sandbox="allow-same-origin allow-scripts"
+            title="HTML Preview"
+          />
+        ) : (
+          <div className="flex h-full items-center justify-center p-8 text-gray-500 dark:text-gray-400">
+            <div className="text-center">
+              <svg
+                className="mx-auto mb-4 h-12 w-12 text-gray-300 dark:text-gray-600"
+                fill="currentColor"
+                viewBox="0 0 20 20"
+              >
+                <path
+                  fillRule="evenodd"
+                  d="M4 4a2 2 0 012-2h4.586A2 2 0 0112 2.586L15.414 6A2 2 0 0116 7.414V16a2 2 0 01-2 2H6a2 2 0 01-2-2V4zm2 6a1 1 0 011-1h6a1 1 0 110 2H7a1 1 0 01-1-1zm1 3a1 1 0 100 2h6a1 1 0 100-2H7z"
+                  clipRule="evenodd"
+                />
+              </svg>
+              <p className="font-medium">HTML 콘텐츠가 없습니다</p>
+              <p className="mt-1 text-sm">AI가 생성한 HTML 콘텐츠가 여기에 표시됩니다.</p>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 콘텐츠 정보 */}
-      {!isLoading && !hasError && content && (
+      {!hasError && content && (
         <div className="border-t border-gray-200 bg-gray-50 px-3 py-2 dark:border-gray-700 dark:bg-gray-800">
           <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
             <span>콘텐츠 크기: {(content.length / 1024).toFixed(1)}KB</span>
-            <span>스타일링 지원 ✓</span>
+            <span>✨ AI 스타일 완벽 지원</span>
           </div>
         </div>
       )}

@@ -248,8 +248,77 @@ export function estimateHTMLDimensions(htmlContent: string): { width: number; he
 }
 
 /**
+ * 미리보기 전용 HTML 처리 - AI 생성 스타일 태그 보존
+ * 클라이언트 사이드 렌더링이므로 보안 제한 완화
+ * 완전한 HTML 문서의 경우 body 내용만 추출
+ */
+export function createPreviewHTML(htmlContent: string): string {
+  if (!htmlContent?.trim()) return '';
+
+  // 완전한 HTML 문서인지 확인 (DOCTYPE 또는 <html> 태그 포함)
+  const isCompleteDocument = htmlContent.includes('<!DOCTYPE') ||
+                            htmlContent.includes('<html') ||
+                            htmlContent.includes('<HTML');
+
+  if (isCompleteDocument) {
+    try {
+      // 임시 DOM 파서를 사용하여 body 내용 추출
+      const parser = new DOMParser();
+      const doc = parser.parseFromString(htmlContent, 'text/html');
+
+      // head의 style 태그들도 함께 추출
+      const headStyles = Array.from(doc.head.querySelectorAll('style'))
+        .map(style => style.outerHTML)
+        .join('\n');
+
+      // body 내용 추출
+      const bodyContent = doc.body?.innerHTML || '';
+
+      // style 태그와 body 내용을 합쳐서 반환
+      return headStyles ? `${headStyles}\n${bodyContent}` : bodyContent;
+    } catch (error) {
+      console.error('HTML 파싱 오류:', error);
+      // 파싱 실패 시 원본 반환
+      return htmlContent;
+    }
+  }
+
+  // HTML 프래그먼트인 경우 그대로 반환 (AI 생성 <style> 태그 포함)
+  return htmlContent;
+}
+
+/**
+ * 미리보기용 DOMPurify 설정 - style 태그 허용
+ * 더 안전한 대안으로 필요시 사용
+ */
+const PREVIEW_PURIFY_CONFIG = {
+  ...DEFAULT_PURIFY_CONFIG,
+  ALLOWED_TAGS: [
+    ...DEFAULT_PURIFY_CONFIG.ALLOWED_TAGS,
+    'style', // AI 생성 스타일 태그 허용
+  ],
+};
+
+/**
+ * 미리보기용 안전한 HTML 처리 (선택적 사용)
+ */
+export function sanitizeHTMLForPreview(htmlContent: string): string {
+  try {
+    if (!htmlContent || htmlContent.trim() === '') {
+      return '';
+    }
+
+    const cleanHTML = DOMPurify.sanitize(htmlContent, PREVIEW_PURIFY_CONFIG);
+    return String(cleanHTML);
+  } catch {
+    throw new Error('HTML 콘텐츠를 안전하게 처리할 수 없습니다.');
+  }
+}
+
+/**
  * HTML 콘텐츠를 iframe에서 렌더링하기 위한 완전한 HTML 문서로 변환합니다.
  * 순수 CSS 스타일링으로 전문적인 보고서 레이아웃을 제공합니다.
+ * @deprecated iframe 방식은 html2pdf.js로 대체 예정
  */
 export function createFullHTMLDocument(htmlContent: string): string {
   const sanitizedContent = sanitizeHTML(htmlContent);

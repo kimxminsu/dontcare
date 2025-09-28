@@ -1,11 +1,10 @@
-import html2canvas from 'html2canvas';
-import jsPDF from 'jspdf';
+import html2pdf from 'html2pdf.js';
 import type { PDFExportOptions, PDFExportResult } from '@/main/types/htmlCodeBlock.types';
-import { createFullHTMLDocument, estimateHTMLDimensions } from '@/main/utils/htmlUtils';
+import { createPreviewHTML } from '@/main/utils/htmlUtils';
 
 /**
- * HTML 콘텐츠를 PDF로 내보내는 메인 함수
- * Tailwind 인라인 스타일이 포함된 HTML을 지원합니다.
+ * html2pdf.js 기반 간소화된 PDF 생성
+ * iframe 제거, 직접 DOM 렌더링으로 스타일 완벽 보존
  */
 export async function exportToPDF(
   htmlContent: string,
@@ -15,42 +14,56 @@ export async function exportToPDF(
     // 기본 옵션 설정
     const {
       filename = `ai-report-${Date.now()}.pdf`,
-      quality = 2,
-      width = 800,
-      scale = 2,
+      margin = 1,
+      image = { type: 'jpeg', quality: 0.98 },
+      html2canvas = { scale: 2, useCORS: true, backgroundColor: '#ffffff' },
+      jsPDF = { unit: 'in', format: 'letter', orientation: 'portrait' },
+      enableLinks = true,
+      pagebreak = { mode: ['css', 'legacy'] },
+
+      // 레거시 옵션 호환성
+      scale,
+      quality,
     } = options;
 
-    // PDF 생성을 위한 임시 컨테이너 생성
-    const container = await createTemporaryContainer(htmlContent, width);
+    // 레거시 옵션 변환 및 타입 안전성 보장
+    const finalOptions = {
+      margin,
+      filename,
+      image: {
+        type: image.type || 'jpeg',
+        quality: quality !== undefined ? quality : (image.quality || 0.98),
+      },
+      html2canvas: {
+        scale: scale !== undefined ? scale : (html2canvas.scale || 2),
+        useCORS: html2canvas.useCORS !== undefined ? html2canvas.useCORS : true,
+        backgroundColor: html2canvas.backgroundColor || '#ffffff',
+        allowTaint: html2canvas.allowTaint || false,
+      },
+      jsPDF,
+      pagebreak,
+      enableLinks,
+    };
+
+    // 임시 컨테이너 생성 (iframe 없이 직접 DOM 렌더링)
+    const container = document.createElement('div');
+    container.style.position = 'absolute';
+    container.style.left = '-9999px';
+    container.style.top = '0';
+    container.style.width = '800px';
+    container.style.background = '#ffffff';
+
+    // AI 생성 HTML을 스타일 보존하여 직접 삽입
+    container.innerHTML = createPreviewHTML(htmlContent);
+
+    document.body.appendChild(container);
 
     try {
-      // HTML을 Canvas로 변환
-      const canvas = await html2canvas(container, {
-        width: width,
-        windowWidth: width,
-        scale: scale,
-        useCORS: true,
-        allowTaint: false,
-        backgroundColor: '#ffffff',
-        logging: false,
-        removeContainer: false,
-        imageTimeout: 10000,
-        // Tailwind CSS 로딩을 위한 지연
-        onclone: () => {
-          return new Promise<void>((resolve) => {
-            // Tailwind CSS 로딩 대기
-            setTimeout(() => {
-              resolve();
-            }, 1000);
-          });
-        },
-      });
-
-      // PDF 생성
-      const pdf = await createPDFFromCanvas(canvas, quality);
-
-      // PDF 다운로드
-      pdf.save(filename);
+      // html2pdf.js를 사용한 PDF 생성
+      await html2pdf()
+        .set(finalOptions)
+        .from(container)
+        .save();
 
       return {
         success: true,
@@ -58,7 +71,7 @@ export async function exportToPDF(
       };
     } finally {
       // 임시 컨테이너 정리
-      cleanupTemporaryContainer(container);
+      document.body.removeChild(container);
     }
   } catch (error) {
     return {
@@ -69,136 +82,68 @@ export async function exportToPDF(
 }
 
 /**
- * PDF 생성을 위한 임시 DOM 컨테이너를 생성합니다.
+ * PDF 내보내기 진행 상황을 추적하는 유틸리티
  */
-async function createTemporaryContainer(htmlContent: string, width: number): Promise<HTMLElement> {
-  // 완전한 HTML 문서 생성
-  const fullHTMLDocument = createFullHTMLDocument(htmlContent);
+export class PDFExportTracker {
+  private listeners: Set<(progress: number, stage?: string) => void> = new Set();
 
-  // 임시 iframe 생성
-  const iframe = document.createElement('iframe');
-  iframe.style.position = 'absolute';
-  iframe.style.left = '-9999px';
-  iframe.style.top = '-9999px';
-  iframe.style.width = `${width}px`;
-  iframe.style.height = '2000px'; // 충분한 높이
-  iframe.style.border = 'none';
-
-  document.body.appendChild(iframe);
-
-  // iframe에 HTML 콘텐츠 로드
-  const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
-  if (!iframeDoc) {
-    throw new Error('iframe 문서에 접근할 수 없습니다.');
+  addListener(callback: (progress: number, stage?: string) => void): () => void {
+    this.listeners.add(callback);
+    return () => this.listeners.delete(callback);
   }
 
-  iframeDoc.open();
-  iframeDoc.write(fullHTMLDocument);
-  iframeDoc.close();
-
-  // Tailwind CSS 로딩 대기
-  await waitForStylesLoaded(iframeDoc);
-
-  // iframe의 body 반환
-  const body = iframeDoc.body;
-  if (!body) {
-    throw new Error('iframe 본문을 찾을 수 없습니다.');
-  }
-
-  // 컨테이너에 iframe 참조 저장 (정리용)
-  (body as HTMLElement & { __cleanup_iframe?: HTMLIFrameElement }).__cleanup_iframe = iframe;
-
-  return body;
-}
-
-/**
- * Tailwind CSS 및 기타 스타일이 로드될 때까지 대기합니다.
- */
-async function waitForStylesLoaded(doc: Document): Promise<void> {
-  return new Promise((resolve) => {
-    // 이미지 로딩 완료 대기
-    const images = doc.getElementsByTagName('img');
-    let loadedImages = 0;
-    const totalImages = images.length;
-
-    if (totalImages === 0) {
-      // 이미지가 없으면 스타일 로딩만 대기
-      setTimeout(resolve, 1500); // Tailwind CDN 로딩 시간
-      return;
-    }
-
-    const checkComplete = () => {
-      loadedImages++;
-      if (loadedImages >= totalImages) {
-        // 모든 이미지 로딩 완료 후 추가 대기
-        setTimeout(resolve, 500);
-      }
-    };
-
-    // 각 이미지에 로딩 이벤트 리스너 추가
-    Array.from(images).forEach((img) => {
-      if (img.complete) {
-        checkComplete();
-      } else {
-        img.onload = checkComplete;
-        img.onerror = checkComplete; // 에러도 완료로 처리
+  updateProgress(progress: number, stage?: string): void {
+    this.listeners.forEach((callback) => {
+      try {
+        callback(progress, stage);
+      } catch {
+        // 콜백 에러 시 무시
       }
     });
-
-    // 타임아웃 설정 (최대 5초 대기)
-    setTimeout(() => {
-      resolve();
-    }, 5000);
-  });
-}
-
-/**
- * Canvas를 PDF로 변환합니다.
- */
-async function createPDFFromCanvas(canvas: HTMLCanvasElement, quality: number): Promise<jsPDF> {
-  // 이미지 데이터 생성
-  const imgData = canvas.toDataURL('image/png', quality / 3);
-
-  // PDF 설정
-  const imgWidth = 210; // A4 너비 (mm)
-  const pageHeight = 295; // A4 높이 (mm)
-  const imgHeight = (canvas.height * imgWidth) / canvas.width;
-
-  // PDF 생성
-  const pdf = new jsPDF('p', 'mm', 'a4');
-
-  let heightLeft = imgHeight;
-  let pageCount = 0;
-
-  // 첫 페이지 추가
-  pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
-  heightLeft -= pageHeight;
-  pageCount++;
-
-  // 여러 페이지가 필요한 경우 추가 페이지 생성
-  while (heightLeft > 0) {
-    const position = -(pageCount * pageHeight); // 올바른 오프셋 계산
-    pdf.addPage();
-    pdf.addImage(imgData, 'PNG', 0, position, imgWidth, imgHeight);
-    heightLeft -= pageHeight;
-    pageCount++;
   }
-
-  return pdf;
 }
 
 /**
- * 임시 컨테이너를 정리합니다.
+ * 진행 상황 추적 기능이 포함된 PDF 내보내기
  */
-function cleanupTemporaryContainer(container: HTMLElement): void {
+export async function exportToPDFAdvanced(
+  htmlContent: string,
+  options: PDFExportOptions = {},
+  tracker?: PDFExportTracker,
+): Promise<PDFExportResult> {
+  const updateProgress = (progress: number, stage?: string) => {
+    tracker?.updateProgress(progress, stage);
+  };
+
   try {
-    const iframe = (container as HTMLElement & { __cleanup_iframe?: HTMLIFrameElement })
-      .__cleanup_iframe;
-    if (iframe && iframe.parentNode) {
-      iframe.parentNode.removeChild(iframe);
+    updateProgress(10, '콘텐츠 준비 중...');
+
+    // 기본 옵션 설정
+    const finalOptions = {
+      margin: 1,
+      image: { type: 'jpeg' as const, quality: 0.98 },
+      html2canvas: { scale: 2, useCORS: true },
+      jsPDF: { unit: 'in' as const, format: 'letter' as const, orientation: 'portrait' as const },
+      ...options,
+    };
+
+    updateProgress(25, '렌더링 준비 중...');
+
+    const result = await exportToPDF(htmlContent, finalOptions);
+
+    if (result.success) {
+      updateProgress(100, '완료!');
+    } else {
+      updateProgress(0, '실패');
     }
-  } catch {
-    // 정리 실패 시 무시
+
+    return result;
+  } catch (error) {
+    updateProgress(0, '오류 발생');
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'PDF 생성 중 오류가 발생했습니다.',
+    };
   }
 }
 
@@ -217,70 +162,62 @@ export function isPDFExportSupported(): boolean {
     // 파일 다운로드 지원 확인
     const downloadSupported = 'download' in document.createElement('a');
 
-    return canvasSupported && blobSupported && downloadSupported;
+    // html2pdf.js 모듈 확인
+    const html2pdfSupported = typeof html2pdf !== 'undefined';
+
+    return canvasSupported && blobSupported && downloadSupported && html2pdfSupported;
   } catch {
     return false;
   }
 }
 
 /**
- * PDF 내보내기 진행 상황을 추적하는 훅용 유틸리티
+ * HTML 요소에서 직접 PDF 생성 (컴포넌트 내부 사용)
  */
-export class PDFExportTracker {
-  private listeners: Set<(progress: number, stage: string) => void> = new Set();
-
-  addListener(callback: (progress: number, stage: string) => void): () => void {
-    this.listeners.add(callback);
-    return () => this.listeners.delete(callback);
-  }
-
-  updateProgress(progress: number, stage: string): void {
-    this.listeners.forEach((callback) => {
-      try {
-        callback(progress, stage);
-      } catch {
-        // 콜백 에러 시 무시
-      }
-    });
-  }
-}
-
-/**
- * 고급 PDF 내보내기 옵션을 제공하는 함수
- * 진행 상황 추적 및 커스텀 스타일링 지원
- */
-export async function exportToPDFAdvanced(
-  htmlContent: string,
-  options: PDFExportOptions = {},
-  tracker?: PDFExportTracker,
+export async function exportElementToPDF(
+  element: HTMLElement,
+  options: PDFExportOptions = {}
 ): Promise<PDFExportResult> {
-  const updateProgress = (progress: number, stage: string) => {
-    tracker?.updateProgress(progress, stage);
-  };
-
   try {
-    updateProgress(10, '콘텐츠 준비 중...');
+    const {
+      filename = `ai-content-${Date.now()}.pdf`,
+      margin = 1,
+      image = { type: 'jpeg', quality: 0.98 },
+      html2canvas = { scale: 2, useCORS: true },
+      jsPDF = { unit: 'in', format: 'letter', orientation: 'portrait' },
+      enableLinks = true,
+    } = options;
 
-    // HTML 콘텐츠 크기 추정
-    const dimensions = estimateHTMLDimensions(htmlContent);
     const finalOptions = {
-      width: dimensions.width,
-      ...options,
+      margin,
+      filename,
+      image: {
+        type: image.type || 'jpeg',
+        quality: image.quality || 0.98,
+      },
+      html2canvas: {
+        scale: html2canvas.scale || 2,
+        useCORS: html2canvas.useCORS !== undefined ? html2canvas.useCORS : true,
+        allowTaint: html2canvas.allowTaint || false,
+        backgroundColor: html2canvas.backgroundColor || '#ffffff',
+      },
+      jsPDF,
+      enableLinks,
     };
 
-    updateProgress(25, '렌더링 준비 중...');
+    await html2pdf()
+      .set(finalOptions)
+      .from(element)
+      .save();
 
-    const result = await exportToPDF(htmlContent, finalOptions);
-
-    if (result.success) {
-      updateProgress(100, '완료!');
-    } else {
-      updateProgress(0, '실패');
-    }
-
-    return result;
+    return {
+      success: true,
+      filename: filename,
+    };
   } catch (error) {
-    updateProgress(0, '오류 발생');
-    throw error;
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : 'PDF 생성에 실패했습니다.',
+    };
   }
 }
