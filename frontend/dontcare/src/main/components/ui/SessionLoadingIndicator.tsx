@@ -51,44 +51,41 @@ export function SessionLoadingIndicator({
 
   if (!isVisible) return null;
 
-  const displayMessage =
-    loadingMessage || (sessionName ? `"${sessionName}" 세션을 불러오는 중` : '세션을 불러오는 중');
+  const displayMessage = loadingMessage || '세션을 불러오는 중';
 
   return (
-    <div className="flex items-center justify-center rounded-lg border border-blue-200 bg-blue-50 p-6 shadow-sm dark:border-blue-800 dark:bg-blue-900/10">
+    <div className="flex items-center justify-center rounded-lg border border-accent-primary/20 bg-bg-tertiary/50 p-6 shadow-sm backdrop-blur-sm">
       <div className="flex flex-col items-center space-y-4">
         {/* ✅ 로딩 스피너 */}
         <div className="relative">
-          <div className="border-3 h-8 w-8 animate-spin rounded-full border-blue-500 border-t-transparent"></div>
-          <div className="absolute inset-0 h-8 w-8 animate-ping rounded-full border border-blue-300 opacity-20"></div>
+          <div className="border-3 h-8 w-8 animate-spin rounded-full border-accent-primary border-t-transparent"></div>
+          <div className="absolute inset-0 h-8 w-8 animate-ping rounded-full border border-accent-secondary/30 opacity-20"></div>
         </div>
 
         {/* ✅ 로딩 메시지 */}
         <div className="text-center">
-          <p className="font-medium text-blue-700 dark:text-blue-300">
+          <p className="font-medium text-text-primary">
             {displayMessage}
             {dots}
           </p>
 
           {sessionName && (
-            <p className="mt-1 text-sm text-blue-600 dark:text-blue-400">
-              이전 대화를 복원하고 있습니다
-            </p>
+            <p className="mt-1 text-sm text-text-secondary">이전 대화를 복원하고 있습니다</p>
           )}
         </div>
 
         {/* ✅ 진행률 바 (선택적) */}
         {showProgress && (
-          <div className="h-2 w-64 rounded-full bg-blue-200 dark:bg-blue-800">
+          <div className="h-2 w-64 rounded-full bg-bg-secondary">
             <div
-              className="h-2 rounded-full bg-blue-500 transition-all duration-300 ease-out dark:bg-blue-400"
+              className="h-2 rounded-full bg-gradient-to-r from-accent-primary to-accent-secondary transition-all duration-300 ease-out"
               style={{ width: `${Math.min(progress, 100)}%` }}
             />
           </div>
         )}
 
         {/* ✅ 로딩 힌트 */}
-        <div className="max-w-xs text-center text-xs text-blue-500 dark:text-blue-400">
+        <div className="max-w-xs text-center text-xs text-text-muted">
           <p>💡 세션이 로딩되는 동안 잠시만 기다려 주세요</p>
         </div>
       </div>
@@ -98,11 +95,10 @@ export function SessionLoadingIndicator({
 
 // ✅ 미니 버전 (인라인 사용)
 interface MiniSessionLoadingProps {
-  sessionId?: string;
   size?: 'sm' | 'md';
 }
 
-export function MiniSessionLoading({ sessionId, size = 'sm' }: MiniSessionLoadingProps) {
+export function MiniSessionLoading({ size = 'sm' }: MiniSessionLoadingProps) {
   const [dots, setDots] = useState('');
 
   useEffect(() => {
@@ -117,16 +113,11 @@ export function MiniSessionLoading({ sessionId, size = 'sm' }: MiniSessionLoadin
   const textSize = size === 'sm' ? 'text-sm' : 'text-base';
 
   return (
-    <div className="flex items-center gap-3 rounded-md bg-blue-50 px-3 py-2 dark:bg-blue-900/20">
+    <div className="flex items-center gap-3 rounded-md bg-bg-tertiary/50 px-3 py-2 backdrop-blur-sm">
       <div
-        className={`animate-spin ${spinnerSize} rounded-full border-2 border-blue-500 border-t-transparent`}
+        className={`animate-spin ${spinnerSize} rounded-full border-2 border-accent-primary border-t-transparent`}
       />
-      <span className={`${textSize} text-blue-700 dark:text-blue-300`}>세션 로딩 중{dots}</span>
-      {sessionId && (
-        <span className="font-mono text-xs text-blue-500 dark:text-blue-400">
-          {sessionId.slice(0, 8)}...
-        </span>
-      )}
+      <span className={`${textSize} text-text-primary`}>세션 로딩 중{dots}</span>
     </div>
   );
 }

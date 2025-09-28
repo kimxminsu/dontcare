@@ -10,7 +10,6 @@ import { useSessionManager } from '@/main/hooks/useSessionManager';
 export function SessionIndicators() {
   const {
     isSessionLoading,
-    sessionId,
     sessionName,
     showNotification,
     isRecovering,
@@ -39,7 +38,6 @@ export function SessionIndicators() {
       {showNotification && (
         <div className="mx-0 w-full max-w-2xl px-4 md:px-6 lg:max-w-4xl lg:px-8 xl:max-w-5xl">
           <SessionRecoveryNotification
-            sessionId={sessionId || ''}
             sessionName={sessionName}
             isRecovering={isRecovering}
             recoveryAttempt={recoveryAttempt}
