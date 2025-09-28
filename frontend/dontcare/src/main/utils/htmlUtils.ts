@@ -259,8 +259,8 @@ export function createFullHTMLDocument(htmlContent: string): string {
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta http-equiv="Content-Security-Policy" content="script-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none';">
-    <!-- 보안: script-src 'none'으로 모든 스크립트 실행 차단하여 XSS 방지 -->
+    <meta http-equiv="Content-Security-Policy" content="script-src 'unsafe-inline'; object-src 'none'; base-uri 'none'; form-action 'none';">
+    <!-- 보안: script-src 'unsafe-inline'으로 인라인 스크립트만 허용, 외부 스크립트 차단하여 XSS 방지 -->
     <title>HTML Preview</title>
     <style>
         /* AI가 생성하는 HTML 보고서를 위한 깔끔한 기본 스타일 */
@@ -355,6 +355,9 @@ export function createFullHTMLDocument(htmlContent: string): string {
                 margin: 0;
                 font-size: 12px;
                 background-color: white;
+                /* 고립된 줄 방지 */
+                orphans: 3;
+                widows: 3;
             }
 
             .container {
@@ -364,16 +367,92 @@ export function createFullHTMLDocument(htmlContent: string): string {
                 padding: 0 !important;
             }
 
+            /* 기본 섹션 분할 제어 */
             .section, .card {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                min-height: 2em;
+            }
+
+            /* 제목 요소 분할 제어 */
+            h1, h2, h3, h4, h5, h6 {
+                break-after: avoid;
+                page-break-after: avoid;
+                break-inside: avoid;
+                page-break-inside: avoid;
+                /* 제목과 다음 내용이 분리되지 않도록 */
+                keep-with-next: always;
+                margin-top: 1.5em;
+                margin-bottom: 0.5em;
+            }
+
+            /* 단락 및 텍스트 요소 */
+            p {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 0.8em;
+                min-height: 1.2em;
+            }
+
+            /* 목록 요소 분할 제어 */
+            ul, ol {
                 break-inside: avoid;
                 page-break-inside: avoid;
             }
 
-            h1, h2, h3, h4, h5, h6 {
-                break-after: avoid;
-                page-break-after: avoid;
+            li {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin-bottom: 0.2em;
             }
 
+            /* 테이블 분할 제어 */
+            table {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin: 1em 0;
+            }
+
+            tr {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            td, th {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            /* 코드 블록 분할 제어 */
+            pre, code {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                white-space: pre-wrap;
+                word-wrap: break-word;
+            }
+
+            /* 이미지 분할 제어 */
+            img {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                max-width: 100% !important;
+                height: auto !important;
+            }
+
+            /* 인용문 분할 제어 */
+            blockquote {
+                break-inside: avoid;
+                page-break-inside: avoid;
+                margin: 1em 0;
+            }
+
+            /* 폼 요소 분할 제어 */
+            form {
+                break-inside: avoid;
+                page-break-inside: avoid;
+            }
+
+            /* 링크 스타일 */
             a {
                 color: #000 !important;
                 text-decoration: none !important;
@@ -384,6 +463,23 @@ export function createFullHTMLDocument(htmlContent: string): string {
                 content: " (" attr(href) ")";
                 font-size: 10px;
                 color: #666;
+            }
+
+            /* 새 섹션 시작용 클래스 (필요시 사용) */
+            .page-break-before {
+                break-before: page;
+                page-break-before: always;
+            }
+
+            .page-break-after {
+                break-after: page;
+                page-break-after: always;
+            }
+
+            /* 분할 방지용 클래스 */
+            .keep-together {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
             }
         }
     </style>

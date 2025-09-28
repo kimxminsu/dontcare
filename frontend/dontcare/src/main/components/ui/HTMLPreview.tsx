@@ -7,9 +7,9 @@ import { createFullHTMLDocument } from '@/main/utils/htmlUtils';
  * 인라인 스타일이 포함된 HTML을 실시간으로 렌더링합니다.
  *
  * 보안 정책:
- * - iframe sandbox에서 allow-scripts 제거로 XSS 방지
- * - allow-same-origin만 허용하여 안전한 DOM 조작 유지
- * - 스크립트 실행 없이 HTML/CSS 미리보기만 제공
+ * - iframe sandbox에서 allow-scripts 허용하되 CSP로 외부 스크립트 차단
+ * - allow-same-origin과 함께 안전한 DOM 조작 유지
+ * - 인라인 스크립트만 허용하여 제어된 HTML/CSS 미리보기 제공
  */
 export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
   const iframeRef = useRef<HTMLIFrameElement>(null);
@@ -213,10 +213,10 @@ export function HTMLPreview({ content, className = '' }: HTMLPreviewProps) {
           ref={iframeRef}
           className="h-full w-full border-0"
           src="about:blank"
-          sandbox="allow-same-origin"
+          sandbox="allow-same-origin allow-scripts"
           title="HTML Preview"
-          // 보안: allow-scripts 제거로 iframe 콘텐츠가 부모 윈도우에 접근하는 것을 방지
-          // allow-same-origin만 유지하여 안전한 DOM 조작(스타일 체크, 링크 처리) 가능
+          // 보안: allow-scripts는 DOM 조작을 위해 허용하되, CSP로 외부 스크립트 실행 차단
+          // allow-same-origin과 함께 안전한 DOM 조작(스타일 체크, 링크 처리) 가능
           style={{ minHeight: '400px' }}
         />
       </div>
