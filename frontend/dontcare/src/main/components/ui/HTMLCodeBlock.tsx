@@ -6,9 +6,9 @@ import {
   PDFExportTracker,
   isPDFExportSupported,
 } from '@/main/utils/pdfExporter';
-import { HTMLCodeBlockHeader } from './HTMLCodeBlockHeader';
-import { HTMLPreview } from './HTMLPreview';
-import { CodeView } from './CodeView';
+import { HTMLCodeBlockHeader } from '@/main/components/ui/HTMLCodeBlockHeader';
+import { HTMLPreview } from '@/main/components/ui/HTMLPreview';
+import { CodeView } from '@/main/components/ui/CodeView';
 
 /**
  * HTML 코드 블록을 위한 스마트 렌더링 컴포넌트

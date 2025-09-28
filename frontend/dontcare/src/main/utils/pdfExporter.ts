@@ -1,7 +1,7 @@
 import html2canvas from 'html2canvas';
 import jsPDF from 'jspdf';
 import type { PDFExportOptions, PDFExportResult } from '@/main/types/htmlCodeBlock.types';
-import { createFullHTMLDocument, estimateHTMLDimensions } from './htmlUtils';
+import { createFullHTMLDocument, estimateHTMLDimensions } from '@/main/utils/htmlUtils';
 
 /**
  * HTML 콘텐츠를 PDF로 내보내는 메인 함수
