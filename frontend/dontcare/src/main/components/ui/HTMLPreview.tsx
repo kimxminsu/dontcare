@@ -32,27 +32,20 @@ export function HTMLPreview({ content, className = '', messageId = 'default' }: 
       setPreviewLoading(messageId, true);
       setPreviewError(messageId, false);
 
+      const iframeDoc = iframe.contentDocument || iframe.contentWindow?.document;
+      if (!iframeDoc) {
+        throw new Error('iframe 문서에 접근할 수 없습니다.');
+      }
+
       const fullHTMLDocument = createFullHTMLDocument(content);
 
-      // iframe onload 이벤트 리스너 추가
-      const handleLoad = () => {
-        setPreviewContent(messageId, content);
-        iframe.removeEventListener('load', handleLoad);
-      };
+      // MDN 권장: document.write 대신 data URL 사용
+      // 더 안전하고 표준적인 방법
+      const dataUrl = `data:text/html;charset=utf-8,${encodeURIComponent(fullHTMLDocument)}`;
+      iframe.src = dataUrl;
 
-      const handleError = () => {
-        console.warn('HTMLPreview iframe loading failed');
-        setPreviewLoading(messageId, false);
-        setPreviewError(messageId, true);
-        iframe.removeEventListener('error', handleError);
-        iframe.removeEventListener('load', handleLoad);
-      };
-
-      iframe.addEventListener('load', handleLoad);
-      iframe.addEventListener('error', handleError);
-
-      // MDN 권장: srcdoc 속성 사용 (data URL보다 더 안정적)
-      iframe.srcdoc = fullHTMLDocument;
+      // 전역 상태에 성공 상태 저장
+      setPreviewContent(messageId, content);
     } catch (error) {
       console.warn('HTMLPreview iframe loading failed:', error);
       setPreviewLoading(messageId, false);

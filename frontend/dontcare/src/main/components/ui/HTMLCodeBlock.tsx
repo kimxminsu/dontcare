@@ -1,4 +1,4 @@
-import { useState, memo } from 'react';
+import { useState, useEffect, memo } from 'react';
 import type { HTMLCodeBlockProps, ViewMode } from '@/main/types/htmlCodeBlock.types';
 import { sanitizeHTML } from '@/main/utils/htmlUtils';
 import {
@@ -39,8 +39,14 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
     sanitizedHTML = '';
   }
 
-  // 콘텐츠 에러 처리 - useEffect 없이 직접 처리
-  const currentError = hasContentError ? 'HTML 콘텐츠를 처리할 수 없습니다.' : error;
+  // 콘텐츠 에러 처리 (렌더링 외부에서)
+  useEffect(() => {
+    if (hasContentError && !error) {
+      setError('HTML 콘텐츠를 처리할 수 없습니다.');
+    } else if (!hasContentError && error === 'HTML 콘텐츠를 처리할 수 없습니다.') {
+      setError(null);
+    }
+  }, [hasContentError, error]);
 
   // PDF 내보내기 지원 여부
   const pdfSupported = isPDFExportSupported();
@@ -86,7 +92,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
   };
 
   // 에러 상태 체크
-  const hasError = !!currentError || !sanitizedHTML;
+  const hasError = !!error || !sanitizedHTML;
 
   return (
     <div className="html-code-block min-w-0 max-w-full overflow-hidden rounded-lg border border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-900">
@@ -100,7 +106,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
       />
 
       {/* 에러 표시 */}
-      {currentError && (
+      {error && (
         <div className="border-b border-red-200 bg-red-50 px-4 py-2 text-sm text-red-800 dark:border-red-700 dark:bg-red-900/20 dark:text-red-200">
           <div className="flex items-center gap-2">
             <svg className="h-4 w-4" fill="currentColor" viewBox="0 0 20 20">
@@ -110,7 +116,7 @@ const HTMLCodeBlockComponent = function HTMLCodeBlock({ children, messageId }: H
                 clipRule="evenodd"
               />
             </svg>
-            <span>{currentError}</span>
+            <span>{error}</span>
           </div>
         </div>
       )}
