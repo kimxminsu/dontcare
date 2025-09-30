@@ -55,6 +55,7 @@ export function ChatHistory() {
     hasNextPage,
     fetchNextPage,
     handleSessionDeleted,
+    setActiveSession,
   } = useSessionsInfiniteQuery({ pageSize: 20 });
 
   // 세션 액션 훅 사용
@@ -92,7 +93,13 @@ export function ChatHistory() {
   const wrappedHandleDeleteSession = async (sessionId: string) => {
     try {
       await handleDeleteSession(sessionId);
-      // 캐시 업데이트 (세션 목록 새로고침)
+
+      // 삭제한 세션이 현재 활성 세션인 경우 초기화
+      if (activeSession?.name === sessionId) {
+        setActiveSession(null); // 필요에 따라 다른 세션으로 전환 가능
+      }
+
+      // 세션 목록 새로고침
       handleSessionDeleted();
     } catch (error) {
       throw error; // 모달이 에러 상태를 처리하도록 재전파
