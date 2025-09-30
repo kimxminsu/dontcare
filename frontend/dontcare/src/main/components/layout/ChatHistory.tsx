@@ -55,6 +55,7 @@ export function ChatHistory() {
     hasNextPage,
     fetchNextPage,
     handleSessionDeleted,
+    setActiveSession,
   } = useSessionsInfiniteQuery({ pageSize: 20 });
 
   // 세션 액션 훅 사용
