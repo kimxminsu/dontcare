@@ -46,6 +46,8 @@ services:
       - "9000:9000"
     environment:
       - PYTHONUNBUFFERED=1
+    networks:
+      - backend-net
 
   adk:
     build: 
