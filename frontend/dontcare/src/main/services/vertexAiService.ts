@@ -4,6 +4,7 @@ import {
   sanitizeSession,
   validateSession,
 } from '@/main/utils/sessionValidation';
+import { gcpConfig } from '@/env';
 
 interface UserInfo {
   email: string;
@@ -94,7 +95,7 @@ class VertexAIService {
     // 백엔드가 id를 반환하는 경우 Google Cloud 리소스 이름 구성
     const sessionId = data.output.id;
     const sessionName = sessionId
-      ? `projects/234660980134/locations/us-central1/reasoningEngines/5973061733521031168/sessions/${sessionId}`
+      ? gcpConfig.getSessionResourcePath(sessionId)
       : data.output.name;
 
     return {
@@ -201,7 +202,7 @@ class VertexAIService {
           userId,
         });
 
-        sessionName = `projects/234660980134/locations/us-central1/reasoningEngines/5973061733521031168/sessions/${sessionId}`;
+        sessionName = gcpConfig.getSessionResourcePath(sessionId);
         SessionLogger.info('VertexAIService', '세션 이름 재구성됨', {
           sessionId,
           reconstructedName: sessionName,
