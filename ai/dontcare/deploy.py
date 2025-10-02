@@ -1,15 +1,48 @@
 import vertexai
+import os
+from pathlib import Path
+from dotenv import load_dotenv
 from agents.agent import root_agent
 from vertexai import agent_engines
 from google.adk.memory import VertexAiMemoryBankService
 
+# 환경변수 로딩
+PROJECT_ROOT = Path(__file__).resolve().parent
+load_dotenv(PROJECT_ROOT / ".env", override=False)
 
-PROJECT_ID = "gen-lang-client-0695899591"
-LOCATION = "us-central1"  # For other options, see https://cloud.google.com/vertex-ai/generative-ai/docs/agent-engine/overview#supported-regions
-STAGING_BUCKET = "gs://dontcare_0921_v2"
-# SERVICE_ACCOUNT="dontcare@gen-lang-client-0695899591.iam.gserviceaccount.com"
-# RESOURCE_NAME="projects/234660980134/locations/us-central1/reasoningEngines/6912484468292845568"
-RESOURCE_NAME="projects/234660980134/locations/us-central1/reasoningEngines/8924186126843904000"
+
+# 환경변수에서 중요한 설정값들 가져오기
+PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT", "gen-lang-client-0695899591")
+LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION", "us-central1")
+STAGING_BUCKET = os.getenv("GOOGLE_CLOUD_STAGING_BUCKET", "gs://dontcare_0921_v2")
+RESOURCE_NAME = os.getenv("AGENT_ENGINE_NAME", "projects/234660980134/locations/us-central1/reasoningEngines/8924186126843904000")
+SERVICE_ACCOUNT = os.getenv("SERVICE_ACCOUNT", "dontcare@gen-lang-client-0695899591.iam.gserviceaccount.com")
+
+# 🛡️ 보안: 환경변수 검증 (security_utils 모듈 사용)
+try:
+    from security_utils import load_and_validate_env_vars, secure_env_setup
+
+    # 보안 설정 검증
+    secure_env_setup(PROJECT_ROOT)
+
+    # 필수 환경변수 검증
+    required_env_vars = ["GOOGLE_API_KEY", "DART_API_KEY", "GMS_API_KEY"]
+    validated_vars = load_and_validate_env_vars(required_env_vars)
+
+    print(f"✅ 환경변수 로딩 및 검증 완료 - 프로젝트: {PROJECT_ID}, 위치: {LOCATION}")
+    print(f"🔐 검증된 API 키: {len(validated_vars)}개")
+
+except ImportError:
+    # security_utils가 없는 경우 기본 검증
+    print("⚠️ security_utils 모듈을 찾을 수 없어 기본 검증을 사용합니다")
+    missing_vars = [var for var in ["GOOGLE_API_KEY", "DART_API_KEY", "GMS_API_KEY"] if not os.getenv(var)]
+    if missing_vars:
+        raise RuntimeError(f"필수 환경변수가 설정되지 않았습니다: {', '.join(missing_vars)}")
+    print(f"환경변수 로딩 완료 - 프로젝트: {PROJECT_ID}, 위치: {LOCATION}")
+
+except ValueError as e:
+    print(f"🚨 환경변수 검증 실패: {e}")
+    raise
 
 # memory_bank_config = {
 #   "customization_configs": [
@@ -123,8 +156,8 @@ app = agent_engines.AdkApp(agent=root_agent, enable_tracing=True)
 print("App loaded.")
 
 cfg = {
-    "staging_bucket": STAGING_BUCKET,          # ★ 필수
-    "service_account": "dontcare@gen-lang-client-0695899591.iam.gserviceaccount.com",
+    "staging_bucket": STAGING_BUCKET,
+    "service_account": SERVICE_ACCOUNT,
     "requirements": [
         "google-cloud-aiplatform[agent_engines,adk]==1.113.0",
         "cloudpickle",
@@ -140,21 +173,18 @@ cfg = {
         "litellm",
         "vectorbt",
     ],
-    # "requirements": "requirements.txt",
     "extra_packages": ["agents"],
     "display_name": "dontcare_0921_v2",
     "env_vars": {
-        "GOOGLE_API_KEY": "AIzaSyBSRBWCBZyz0aoEXi0uT6bUR7TqPXDMeg8",
-        "DART_API_KEY": "989e51a5022c49ae814e4ee2e85844e70492d119", 
-        "GMS_API_KEY": "S13P22E107-a749a48a-ff00-4134-a4dc-4cc85b0722ca",
-        "GEMINI_MODEL": "gemini-2.0-flash",
-        "GPT_MODEL": "gpt-4o-mini",
-        "PYTHONUNBUFFERED": "1",  # 버퍼링 끄고 바로바로 로그
-        "ADK_LOG_LEVEL": "debug", # ADK 쪽 디버그 로그
+        # 🛡️ 보안: 환경변수에서 API 키 로딩 (하드코딩 제거)
+        "GOOGLE_API_KEY": os.getenv("GOOGLE_API_KEY"),
+        "DART_API_KEY": os.getenv("DART_API_KEY"),
+        "GMS_API_KEY": os.getenv("GMS_API_KEY"),
+        "GEMINI_MODEL": os.getenv("GEMINI_MODEL", "gemini-2.0-flash"),
+        "GPT_MODEL": os.getenv("GPT_MODEL", "gpt-4o-mini"),
+        "PYTHONUNBUFFERED": "1",
+        "ADK_LOG_LEVEL": "debug",
     },
-    # "context_spec": {
-    #     "memory_bank_config": memory_bank_config
-    # }
 }
 
 # if RESOURCE_NAME:
