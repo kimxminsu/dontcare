@@ -6,6 +6,7 @@
 import { extractSessionId } from '@/main/services/vertexAiService';
 import type { Session } from '@/main/types/main.types';
 import { SessionLogger } from '@/main/utils/sessionLogger';
+import { gcpConfig } from '@/env';
 
 // ✅ 세션 검증 오류 타입 정의
 export class SessionValidationError extends Error {
@@ -251,7 +252,7 @@ export function sanitizeSession(session: Partial<Session>, sessionId?: string): 
     const sanitized: Session = {
       name:
         session.name ||
-        `projects/234660980134/locations/us-central1/reasoningEngines/5973061733521031168/sessions/${finalSessionId}`,
+        gcpConfig.getSessionResourcePath(finalSessionId),
       displayName: session.displayName || `Session ${finalSessionId.slice(0, 8)}`,
       state: session.state && typeof session.state === 'object' ? session.state : {},
       events: Array.isArray(session.events) ? session.events : [],
