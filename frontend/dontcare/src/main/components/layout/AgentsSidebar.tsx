@@ -27,7 +27,7 @@ export function AgentsSidebar() {
     const agent = agents.find((a) => a.id === agentId);
 
     if (agent) {
-      // ✅ 에이전트 이름에 따른 고정 텍스트 사용
+      // 에이전트 이름에 따른 고정 텍스트 사용
       const agentText = getAgentText(agent.name);
 
       if (agentText) {

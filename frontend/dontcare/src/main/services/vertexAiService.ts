@@ -193,7 +193,7 @@ class VertexAIService {
         eventsCount: sessionData.events?.length || 0,
       });
 
-      // ✅ 향상된 로깅과 함께 세션 이름 복구 로직
+      // 향상된 로깅과 함께 세션 이름 복구 로직
       let sessionName = sessionData.name;
       if (!sessionName || typeof sessionName !== 'string' || sessionName.trim() === '') {
         SessionLogger.warn('VertexAIService', '세션 이름이 누락되거나 유효하지 않음, 재구성 중', {
@@ -209,7 +209,7 @@ class VertexAIService {
         });
       }
 
-      // ✅ 로깅과 함께 표시 이름 생성 로직 개선
+      // 로깅과 함께 표시 이름 생성 로직 개선
       let displayName = sessionData.displayName;
       if (!displayName || typeof displayName !== 'string' || displayName.trim() === '') {
         // 더 나은 표시 이름을 위해 이름에서 세션 ID 추출 시도
@@ -226,7 +226,7 @@ class VertexAIService {
         });
       }
 
-      // ✅ 로깅과 함께 중요한 세션 데이터 검증
+      // 로깅과 함께 중요한 세션 데이터 검증
       if (!sessionId || sessionId.trim() === '') {
         const error = new Error('세션 ID가 필요하지만 비어있거나 정의되지 않았습니다');
         SessionLogger.logSessionError(sessionId || 'empty', error, 'getSession-validation', userId);
@@ -234,7 +234,7 @@ class VertexAIService {
         throw error;
       }
 
-      // ✅ 세션 객체 생성
+      // 세션 객체 생성
       const session: Session = {
         name: sessionName,
         displayName: displayName,
@@ -248,7 +248,7 @@ class VertexAIService {
         isActive: sessionData.isActive || true,
       };
 
-      // ✅ SessionLogger를 통한 향상된 검증
+      // SessionLogger를 통한 향상된 검증
       const validation = validateSession(session, 'getSession-final-validation');
       if (!validation.isValid) {
         SessionLogger.logSessionError(
@@ -280,7 +280,7 @@ class VertexAIService {
         throw new Error(`Session validation failed: ${validation.errors.join(', ')}`);
       }
 
-      // ✅ 최종 무결성 검사
+      // 최종 무결성 검사
       const finalSessionId = this.extractSessionId(session.name);
       if (!finalSessionId || finalSessionId !== sessionId) {
         const error = new Error(`세션 데이터 불일치: 예상 ${sessionId}, 실제 ${finalSessionId}`);
@@ -289,7 +289,7 @@ class VertexAIService {
         throw error;
       }
 
-      // ✅ 성공 로깅
+      // 성공 로깅
       SessionLogger.endOperation(operationId, true);
       SessionLogger.info('VertexAIService', '세션이 성공적으로 로드되고 검증됨', {
         sessionId,
@@ -308,7 +308,7 @@ class VertexAIService {
     }
   }
 
-  // ✅ 내부 검증을 위한 세션 ID 추출 인스턴스 메서드 추가
+  // 내부 검증을 위한 세션 ID 추출 인스턴스 메서드 추가
   private extractSessionId(sessionName: string | undefined): string {
     return extractSessionId(sessionName);
   }
@@ -379,13 +379,13 @@ class VertexAIService {
           try {
             const eventObj = JSON.parse(dataStr);
 
-            // 🔥 Author 정보 처리 - 에이전트 활동 추적용
+            // Author 정보 처리 - 에이전트 활동 추적용
             if (onAuthor && eventObj.author && typeof eventObj.author === 'string') {
               const isPartial = eventObj.partial === true;
               onAuthor(eventObj.author, isPartial);
             }
 
-            // 🆕 partial이 false면 중복 메시지이므로 무시 (onComplete은 호출하지 않음)
+            // partial이 false면 중복 메시지이므로 무시 (onComplete은 호출하지 않음)
             if (eventObj.partial === false) {
               continue; // 중복 메시지이므로 건너뛰고 다음 이벤트 처리 계속
             }
@@ -423,7 +423,7 @@ class VertexAIService {
 
                 // 텍스트 콘텐츠 처리
                 if (typeof part.text === 'string') {
-                  // 🆕 partial이 true일 때만 스트리밍 업데이트 (중복 방지)
+                  // partial이 true일 때만 스트리밍 업데이트 (중복 방지)
                   if (eventObj.partial === true) {
                     onToken(part.text);
                   }
@@ -439,7 +439,7 @@ class VertexAIService {
         }
       }
 
-      onComplete(); // 🆕 스트림 완료 시 onComplete() 호출 (타이핑 표시기 정상 동작)
+      onComplete(); // 스트림 완료 시 onComplete() 호출 (타이핑 표시기 정상 동작)
     } catch (error) {
       onError(error instanceof Error ? error : new Error('스트리밍 실패'));
     }

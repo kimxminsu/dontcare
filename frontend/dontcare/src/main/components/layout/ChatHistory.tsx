@@ -172,7 +172,7 @@ export function ChatHistory() {
         </div>
       ))}
 
-      {/* ✅ 개선된 무한 스크롤 로더 */}
+      {/* 개선된 무한 스크롤 로더 */}
       <div ref={loadMoreRef} className="py-4">
         {isFetchingNextPage && (
           <div className="flex justify-center">

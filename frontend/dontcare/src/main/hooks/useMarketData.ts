@@ -14,7 +14,7 @@ const normalize = (item: ApiStockItem): MarketData => {
   };
 };
 
-// 🔸 모듈 전역 캐시: 리마운트해도 마지막 정상 데이터 유지
+// 모듈 전역 캐시: 리마운트해도 마지막 정상 데이터 유지
 let latestCache: { data: MarketData[]; at: number } | null = null;
 const CACHE_TTL_MS = 60_000;
 
@@ -34,12 +34,12 @@ export function useMarketData(refreshMs = 60_000) {
       setError(null);
       const rows = await fetchStocks();
       const normalized = rows.map(normalize);
-      latestCache = { data: normalized, at: Date.now() }; // ✅ 성공 시 캐시 갱신
-      setData(normalized); // ✅ 화면 갱신
+      latestCache = { data: normalized, at: Date.now() }; // 성공 시 캐시 갱신
+      setData(normalized); // 화면 갱신
       setUpdatedAt(new Date().toLocaleTimeString());
       setLoading(false);
     } catch (e: unknown) {
-      // ✅ 실패 시 setData를 건드리지 않아 이전 값 유지
+      // 실패 시 setData를 건드리지 않아 이전 값 유지
       setError(e instanceof Error ? e.message : '로드 실패');
       setLoading(false);
     }

@@ -25,7 +25,7 @@ export function useChatInput() {
       }
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [draft]); // ✅ inputValue 의존성 제거로 무한 루프 방지
+  }, [draft]); // inputValue 의존성 제거로 무한 루프 방지
 
   // 포커스 요청 처리
   useEffect(() => {

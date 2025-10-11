@@ -21,7 +21,7 @@ export function SessionLoadingIndicator({
   const [dots, setDots] = useState('');
   const [progress, setProgress] = useState(0);
 
-  // ✅ 점 애니메이션 효과
+  // 점 애니메이션 효과
   useEffect(() => {
     if (!isVisible) return;
 
@@ -35,7 +35,7 @@ export function SessionLoadingIndicator({
     return () => clearInterval(interval);
   }, [isVisible]);
 
-  // ✅ 진행률 시뮬레이션 (실제 로딩 진행률이 있다면 props로 받을 수 있음)
+  // 진행률 시뮬레이션 (실제 로딩 진행률이 있다면 props로 받을 수 있음)
   useEffect(() => {
     if (!isVisible || !showProgress) return;
 
@@ -56,13 +56,13 @@ export function SessionLoadingIndicator({
   return (
     <div className="flex items-center justify-center rounded-lg border border-accent-primary/20 bg-bg-tertiary/50 p-6 shadow-sm backdrop-blur-sm">
       <div className="flex flex-col items-center space-y-4">
-        {/* ✅ 로딩 스피너 */}
+        {/* 로딩 스피너 */}
         <div className="relative">
           <div className="border-3 h-8 w-8 animate-spin rounded-full border-accent-primary border-t-transparent"></div>
           <div className="absolute inset-0 h-8 w-8 animate-ping rounded-full border border-accent-secondary/30 opacity-20"></div>
         </div>
 
-        {/* ✅ 로딩 메시지 */}
+        {/* 로딩 메시지 */}
         <div className="text-center">
           <p className="font-medium text-text-primary">
             {displayMessage}
@@ -74,7 +74,7 @@ export function SessionLoadingIndicator({
           )}
         </div>
 
-        {/* ✅ 진행률 바 (선택적) */}
+        {/* 진행률 바 (선택적) */}
         {showProgress && (
           <div className="h-2 w-64 rounded-full bg-bg-secondary">
             <div
@@ -84,7 +84,7 @@ export function SessionLoadingIndicator({
           </div>
         )}
 
-        {/* ✅ 로딩 힌트 */}
+        {/* 로딩 힌트 */}
         <div className="max-w-xs text-center text-xs text-text-muted">
           <p>💡 세션이 로딩되는 동안 잠시만 기다려 주세요</p>
         </div>
@@ -93,7 +93,7 @@ export function SessionLoadingIndicator({
   );
 }
 
-// ✅ 미니 버전 (인라인 사용)
+// 미니 버전 (인라인 사용)
 interface MiniSessionLoadingProps {
   size?: 'sm' | 'md';
 }
@@ -122,7 +122,7 @@ export function MiniSessionLoading({ size = 'sm' }: MiniSessionLoadingProps) {
   );
 }
 
-// ✅ 커스텀 훅 - 세션 로딩 상태 관리
+// 커스텀 훅 - 세션 로딩 상태 관리
 export function useSessionLoading() {
   const [isLoading, setIsLoading] = useState(false);
   const [loadingMessage, setLoadingMessage] = useState<string>();
