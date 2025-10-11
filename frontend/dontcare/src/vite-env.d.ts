@@ -8,6 +8,15 @@ interface ImportMetaEnv {
   readonly VITE_GCP_PROJECT_ID: string;
   readonly VITE_GCP_LOCATION: string;
   readonly VITE_GCP_ENGINE_ID: string;
+  // API 클라이언트 설정
+  readonly VITE_API_TIMEOUT: string;
+  readonly VITE_API_RETRY_ATTEMPTS: string;
+  readonly VITE_API_RETRY_DELAY: string;
+  // Query 캐시 설정
+  readonly VITE_QUERY_STALE_TIME: string;
+  readonly VITE_QUERY_GC_TIME: string;
+  // UX 설정
+  readonly VITE_FORM_ERROR_DELAY: string;
 }
 
 interface ImportMeta {

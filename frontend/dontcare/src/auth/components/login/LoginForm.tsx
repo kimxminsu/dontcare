@@ -14,6 +14,7 @@ import {
 } from '@/shared/components/ui/card';
 import { EmailInput } from '@/auth/components/inputs/EmailInput';
 import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
+import { env } from '@/env';
 
 const UI_TEXTS = {
   TITLE: '로그인',
@@ -37,7 +38,7 @@ export function LoginForm() {
     reValidateMode: 'onBlur',
     criteriaMode: 'firstError',
     shouldFocusError: true,
-    delayError: 500,
+    delayError: env.VITE_FORM_ERROR_DELAY,
     defaultValues: {
       email: '',
       password: '',

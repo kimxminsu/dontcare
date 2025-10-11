@@ -25,6 +25,7 @@ import { NameInput } from '@/auth/components/inputs/NameInput';
 import { PasswordInput } from '@/auth/components/inputs/PasswordInput';
 import { ConfirmPasswordInput } from '@/auth/components/inputs/ConfirmPasswordInput';
 import { useFormField } from '@/shared/hooks/useFormField';
+import { env } from '@/env';
 import {
   requestSignupEmailOtpApi,
   verifySignupOtpApi,
@@ -72,7 +73,7 @@ export const SignupForm = () => {
     reValidateMode: 'onChange',
     criteriaMode: 'firstError',
     shouldFocusError: true,
-    delayError: 500,
+    delayError: env.VITE_FORM_ERROR_DELAY,
     defaultValues: {
       email: '',
       emailVerification: '',

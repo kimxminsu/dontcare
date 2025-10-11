@@ -6,6 +6,7 @@ import axios, {
   type AxiosRequestConfig,
 } from 'axios';
 import { getAccessToken, clearTokens } from '@/auth/utils/tokenManager';
+import { env } from '@/env';
 
 /**
  * 커스텀 요청 설정 타입 확장
@@ -43,14 +44,10 @@ interface ApiConfig {
 }
 
 const API_CONFIG: ApiConfig = {
-  baseURL:
-    import.meta.env.VITE_API_BASE_URL ||
-    (() => {
-      throw new Error('VITE_API_BASE_URL environment variable is required');
-    })(),
-  timeout: 10000,
-  retryAttempts: 1, // 재시도 횟수를 1회로 줄임 (과도한 재시도 방지)
-  retryDelay: 1000,
+  baseURL: env.VITE_API_BASE_URL,
+  timeout: env.VITE_API_TIMEOUT,
+  retryAttempts: env.VITE_API_RETRY_ATTEMPTS,
+  retryDelay: env.VITE_API_RETRY_DELAY,
 } as const;
 
 /**
