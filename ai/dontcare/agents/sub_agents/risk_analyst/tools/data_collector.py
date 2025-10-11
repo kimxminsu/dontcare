@@ -43,11 +43,10 @@ class StockDataCollector:
         cache_key = f"{ticker}_{start}_{end}_{period}_{interval}_{auto_adjust}"
         
         if cache_key in self.cache:
-            print(f"📦 캐시에서 {ticker} 데이터 로드")
             return self.cache[cache_key].copy()
-        
+
         try:
-            print(f"🌐 {ticker} 데이터 다운로드 중...")
+            pass
             
             # yfinance 티커 객체 생성
             stock = yf.Ticker(ticker)
@@ -75,8 +74,7 @@ class StockDataCollector:
             
             # 캐시 저장
             self.cache[cache_key] = processed_data.copy()
-            
-            print(f"✅ {ticker} 데이터 수집 완료: {len(processed_data)} rows")
+
             return processed_data
             
         except Exception as e:
@@ -137,17 +135,17 @@ class StockDataCollector:
         missing_columns = [col for col in required_columns if col not in data.columns]
         
         if missing_columns:
-            print(f"⚠️  Missing columns for {ticker}: {missing_columns}")
-        
+            pass
+
         # 가격 데이터 이상치 확인
         price_cols = ['open', 'high', 'low', 'close']
         if 'adj_close' in data.columns:
             price_cols.append('adj_close')
-            
+
         for col in price_cols:
             if col in data.columns:
                 if (data[col] <= 0).any():
-                    print(f"⚠️  Found non-positive prices in {ticker}.{col}")
+                    pass
                 
                 # 급격한 가격 변화 감지 (하루 50% 이상 변동)
                 if len(data) > 1:
@@ -155,7 +153,7 @@ class StockDataCollector:
                     extreme_changes = price_change > 0.5
                     if extreme_changes.any():
                         extreme_dates = data[extreme_changes].index.tolist()
-                        print(f"⚠️  Extreme price changes detected in {ticker}.{col}: {extreme_dates[:5]}")
+                        pass
     
     def get_stock_info(self, ticker: str) -> Dict[str, Any]:
         """종목 기본 정보 조회"""
@@ -178,5 +176,4 @@ class StockDataCollector:
             return key_info
             
         except Exception as e:
-            print(f"⚠️  Failed to get info for {ticker}: {e}")
             return {'symbol': ticker, 'error': str(e)}

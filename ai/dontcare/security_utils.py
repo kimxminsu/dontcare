@@ -64,7 +64,7 @@ class APIKeyValidator:
                             'full_line': line.strip()
                         })
         except Exception as e:
-            print(f"파일 스캔 중 오류: {file_path} - {e}")
+            pass
 
         return secrets_found
 
@@ -134,20 +134,14 @@ def secure_env_setup(project_root: Path) -> bool:
         issues.append(".gitignore 파일이 없습니다")
 
     if issues:
-        print("보안 설정 문제:")
-        for issue in issues:
-            print(f"  - {issue}")
         return False
 
-    print("환경변수 보안 설정이 올바릅니다")
     return True
 
 
 if __name__ == "__main__":
     # 현재 프로젝트 보안 검사 실행
     project_root = Path(__file__).parent
-
-    print("보안 검사 시작...")
 
     # 환경변수 보안 설정 검증
     secure_env_setup(project_root)
@@ -159,10 +153,3 @@ if __name__ == "__main__":
     for py_file in python_files:
         secrets = APIKeyValidator.detect_hardcoded_secrets(py_file)
         all_secrets.extend(secrets)
-
-    if all_secrets:
-        print("\n발견된 하드코딩된 비밀키:")
-        for secret in all_secrets:
-            print(f"  {secret['file']}:{secret['line']} - {secret['type']}: {secret['value']}")
-    else:
-        print("\n하드코딩된 비밀키가 발견되지 않았습니다")
