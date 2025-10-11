@@ -27,11 +27,15 @@ PROJECT_ID = os.getenv("GOOGLE_CLOUD_PROJECT")
 LOCATION = os.getenv("GOOGLE_CLOUD_LOCATION")
 AGENT_ENGINE_ID = os.getenv("AGENT_ENGINE_ID")
 
-# Redis 설정
+# Redis 설정 (기본값 제거)
 REDIS_URL = os.getenv("REDIS_URL")
-REDIS_CONNECT_TIMEOUT = int(os.getenv("REDIS_CONNECT_TIMEOUT", "10"))
-REDIS_SOCKET_TIMEOUT = int(os.getenv("REDIS_SOCKET_TIMEOUT", "10"))
-REDIS_MAX_CONNECTIONS = int(os.getenv("REDIS_MAX_CONNECTIONS", "200"))
+REDIS_CONNECT_TIMEOUT = int(os.getenv("REDIS_CONNECT_TIMEOUT") or "0")
+REDIS_SOCKET_TIMEOUT = int(os.getenv("REDIS_SOCKET_TIMEOUT") or "0")
+REDIS_MAX_CONNECTIONS = int(os.getenv("REDIS_MAX_CONNECTIONS") or "0")
+
+# Redis 필수 설정값 검증
+if not all([REDIS_CONNECT_TIMEOUT, REDIS_SOCKET_TIMEOUT, REDIS_MAX_CONNECTIONS]):
+    raise RuntimeError("Redis 설정 환경변수가 누락되었습니다: REDIS_CONNECT_TIMEOUT, REDIS_SOCKET_TIMEOUT, REDIS_MAX_CONNECTIONS")
 
 BASE_V1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
 BASE_V1BETA1 = f"https://{LOCATION}-aiplatform.googleapis.com/v1beta1/projects/{PROJECT_ID}/locations/{LOCATION}/reasoningEngines/{AGENT_ENGINE_ID}"
@@ -493,44 +497,3 @@ async def delete_session(user_id: str, session_id: str) -> JSONResponse:
 
 
 # 5) 스트리밍
-# @router.post("/stream")
-# async def ai_stream(request: Request):
-#     body = await request.json()
-#     token = _access_token()
-#     headers = {
-#         "Authorization": f"Bearer {token}",
-#         "Content-Type": "application/json",
-#         "x-goog-user-project": PROJECT_ID,
-#     }
-
-#     input_payload = {
-#         "message": body.get("message", ""),
-#         "user_id": body.get("user_id"),
-#     }
-
-#     if "session_id" in body and body["session_id"]:
-#         input_payload["session_id"] = body["session_id"]
-
-#     payload = {"classMethod": "async_stream_query", "input": input_payload}
-
-#     async def sse_gen():
-#         async with ClientSession(headers=headers) as session:
-#             async with session.post(STREAM_QUERY_URL, json=payload) as resp:
-#                 if resp.status >= 400:
-#                     err = await resp.read()
-#                     yield f"event: error\ndata: {err.decode()}\n\n".encode()
-#                     return
-#                 async for chunk in resp.content.iter_chunked(1024):
-#                     if chunk:
-#                         yield b"data: " + chunk + b"\n\n"
-#                         await asyncio.sleep(0)
-
-#     return StreamingResponse(
-#         sse_gen(),
-#         media_type="text/event-stream",
-#         headers={
-#             "Cache-Control": "no-cache",
-#             "Connection": "keep-alive",
-#             "X-Accel-Buffering": "no",
-#         },
-#     )

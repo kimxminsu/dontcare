@@ -11,7 +11,6 @@ async def save_memory_callback(callback_context: CallbackContext):
     if session and memory:
         try:
             await memory.add_session_to_memory(session)
-            print("==========메모리 저장 완료===========")
             logger.info(f"[MEM] 메모리 저장 완료")
 
         except Exception as e:

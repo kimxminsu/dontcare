@@ -1,20 +1,25 @@
+import os
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.api import endpoints
 
 app = FastAPI()
 
+# CORS 설정을 환경변수에서 로딩
+ALLOWED_ORIGINS_ENV = os.getenv("ALLOWED_ORIGINS")
+if not ALLOWED_ORIGINS_ENV:
+    raise RuntimeError("ALLOWED_ORIGINS 환경변수가 설정되지 않았습니다")
+
 origins = [
-    "https://j13e107.p.ssafy.io",
-    "http://localhost:5173",  # Vite dev port
+    origin.strip() for origin in ALLOWED_ORIGINS_ENV.split(",")
 ]
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=origins,  # 허용할 출처 리스트
+    allow_origins=origins,
     allow_credentials=True,
-    allow_methods=["*"],  # 모든 HTTP 메서드 허용
-    allow_headers=["*"],  # 모든 헤더 허용
+    allow_methods=["*"],
+    allow_headers=["*"],
 )
 
 app.include_router(endpoints.router)

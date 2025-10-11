@@ -23,7 +23,9 @@ __all__ = [
 load_dotenv(Path(__file__).resolve().parent / ".env", override=False)
 load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
-_BASE = "https://opendart.fss.or.kr/api"
+_BASE = os.getenv("DART_API_BASE_URL")
+if not _BASE:
+    raise RuntimeError("DART_API_BASE_URL 환경변수가 설정되지 않았습니다")
 _DART_KEY = os.getenv("DART_API_KEY")
 
 def set_dart_api_key(key: str) -> None:

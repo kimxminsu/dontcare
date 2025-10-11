@@ -9,20 +9,22 @@ from dotenv import load_dotenv
 CURRENT_DIR = Path(__file__).resolve().parent
 load_dotenv(CURRENT_DIR / ".env", override=False)
 
-# Get the directory where main.py is located
+# main.py가 위치한 디렉토리 경로 가져오기
 AGENT_DIR = os.path.dirname(os.path.abspath(__file__))
-# Example session service URI (e.g., SQLite)
+# 세션 서비스 URI 설정
 SESSION_SERVICE_URI = f"agentengine://{os.environ['AGENT_ENGINE_ID']}"
-# Example allowed origins for CORS
+# CORS 허용 출처 설정
+ALLOWED_ORIGINS_ENV = os.getenv("ALLOWED_ORIGINS")
+if not ALLOWED_ORIGINS_ENV:
+    raise RuntimeError("ALLOWED_ORIGINS 환경변수가 설정되지 않았습니다")
+
 ALLOWED_ORIGINS = [
-    "https://j13e107.p.ssafy.io",
-    "*", # for - test
+    origin.strip() for origin in ALLOWED_ORIGINS_ENV.split(",")
 ]
-# Set web=True if you intend to serve a web interface, False otherwise
+# 웹 인터페이스 제공 여부 설정
 SERVE_WEB_INTERFACE = True
 
-# Call the function to get the FastAPI app instance
-# Ensure the agent directory name ('capital_agent') matches your agent folder
+# FastAPI 앱 인스턴스 생성
 adk_app: FastAPI = get_fast_api_app(
     agents_dir=AGENT_DIR,
     session_service_uri=SESSION_SERVICE_URI,
@@ -38,5 +40,5 @@ async def read_root():
     return {"Hello": "World"}
 
 if __name__ == "__main__":
-    # Use the PORT environment variable provided by Cloud Run, defaulting to 8080
+    # Cloud Run에서 제공하는 PORT 환경변수 사용, 기본값 8000
     uvicorn.run(app, host="0.0.0.0", port=int(os.environ.get("PORT", 8000)))
