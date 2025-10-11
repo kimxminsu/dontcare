@@ -97,14 +97,14 @@ export function useMessageSending() {
 
       let sessionToUse = activeSession;
 
-      // ✅ 세션 유효성 재검증 (중요: 무효한 세션 감지 시 null로 설정)
+      // 세션 유효성 재검증 (중요: 무효한 세션 감지 시 null로 설정)
       // useSessionSync가 이미 세션 검증을 담당하므로 간단한 null 체크만 수행
       if (sessionToUse && !sessionToUse.name) {
         // 메시지 전송 중 무효한 세션 감지, 새 세션 생성 예정
         sessionToUse = null;
       }
 
-      // ✅ 세션이 없는 경우에만 새 세션 생성 (isFirstMessage 조건 제거로 버그 수정)
+      // 세션이 없는 경우에만 새 세션 생성 (isFirstMessage 조건 제거로 버그 수정)
       if (!sessionToUse) {
         try {
           // 1. 세션 생성 (displayName 없이)
@@ -185,7 +185,7 @@ export function useMessageSending() {
         setIsTyping(true);
       });
 
-      // ✅ 스트리밍 전 최종 안전장치
+      // 스트리밍 전 최종 안전장치
       if (!sessionToUse) {
         // 스트리밍을 위한 세션을 사용할 수 없음, 중단
         setIsPreparingResponse(false);
@@ -194,7 +194,7 @@ export function useMessageSending() {
         return;
       }
 
-      // ✅ 세션 ID 추출 및 검증
+      // 세션 ID 추출 및 검증
       const finalSessionId = extractSessionId(sessionToUse.name);
       if (!finalSessionId) {
         // 세션 이름에서 세션 ID를 추출할 수 없음, 중단
@@ -242,7 +242,7 @@ export function useMessageSending() {
           // 모든 에이전트 작업 완료 처리
           resetAllAgents();
         },
-        // onError: ✅ 개선된 에러 처리 + 에이전트 오류 상태
+        // onError: 개선된 에러 처리 + 에이전트 오류 상태
         (error: Error) => {
           // 스트리밍 오류
           completeStreamingMessage(aiMessageId);
@@ -252,7 +252,7 @@ export function useMessageSending() {
           // 모든 에이전트를 오류 상태로 설정
           resetAllAgents();
 
-          // ✅ 에러 타입별 메시지 분기
+          // 에러 타입별 메시지 분기
           let errorContent =
             'Sorry, I encountered an error while processing your request. Please try again.';
 
@@ -276,7 +276,7 @@ export function useMessageSending() {
           };
           addMessage(errorMessage);
         },
-        // onAuthor: 🔥 에이전트 활동 추적 - 가장 중요한 콜백!
+        // onAuthor: 에이전트 활동 추적 - 가장 중요한 콜백!
         (author: string, isPartial: boolean) => {
           parseAuthorActivity(author, isPartial);
         },

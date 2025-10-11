@@ -256,7 +256,7 @@ export const useAgentWorkflowStore = create<AgentWorkflowState>((set, get) => {
     handleFunctionResponse: (functionName: string, hasError: boolean = false) => {
       const { updateAgentStatus } = get();
 
-      // 🔥 직접 에이전트 이름으로 매핑 (Tool Result에서 에이전트 감지)
+      // 직접 에이전트 이름으로 매핑 (Tool Result에서 에이전트 감지)
       if (AGENT_CONFIG[functionName]) {
         updateAgentStatus({
           agentId: functionName,

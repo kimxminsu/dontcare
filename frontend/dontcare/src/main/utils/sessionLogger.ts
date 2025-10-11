@@ -44,7 +44,7 @@ export class SessionLogger {
   private static readonly LOG_PREFIX = '[SessionManager]';
   private static readonly isDebugMode = process.env.NODE_ENV === 'development';
 
-  // ✅ 세션 전환 로깅
+  // 세션 전환 로깅
   static logSessionTransition(from: string, to: string, reason: string, userId?: string) {
     const transition: SessionTransition = {
       from,
@@ -60,7 +60,7 @@ export class SessionLogger {
     this.trackEvent('session_transition', transition);
   }
 
-  // ✅ 세션 에러 로깅
+  // 세션 에러 로깅
   static logSessionError(sessionId: string, error: unknown, context: string, userId?: string) {
     const errorInfo: SessionError = {
       sessionId,
@@ -76,7 +76,7 @@ export class SessionLogger {
     this.trackEvent('session_error', errorInfo);
   }
 
-  // ✅ 세션 복구 로깅
+  // 세션 복구 로깅
   static logSessionRecovery(
     sessionId: string,
     attempt: number,
@@ -98,7 +98,7 @@ export class SessionLogger {
     this.trackEvent('session_recovery', recovery);
   }
 
-  // ✅ 세션 성능 메트릭 로깅
+  // 세션 성능 메트릭 로깅
   static startOperation(sessionId: string, operation: SessionMetric['operation']): string {
     const operationId = `${sessionId}_${operation}_${Date.now()}`;
     const startTime = performance.now();
@@ -133,7 +133,7 @@ export class SessionLogger {
     }
   }
 
-  // ✅ 일반 디버그 로깅
+  // 일반 디버그 로깅
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static debug(_context: string, _message: string, _data?: unknown) {
     // 프로덕션에서는 디버그 로그 출력하지 않음
@@ -149,13 +149,13 @@ export class SessionLogger {
     // 프로덕션에서는 경고 로그 출력하지 않음
   }
 
-  // ✅ 세션 상태 스냅샷 (보안 강화 버전)
+  // 세션 상태 스냅샷 (보안 강화 버전)
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   static logSessionSnapshot(_sessionId: string, _state: Record<string, unknown>) {
     // 프로덕션에서는 세션 스냅샷 로그 출력하지 않음
   }
 
-  // ✅ 내부 헬퍼 메서드들
+  // 내부 헬퍼 메서드들
   private static metrics = new Map<string, SessionMetric>();
 
   private static storeMetric(operationId: string, metric: SessionMetric) {
@@ -194,7 +194,7 @@ export class SessionLogger {
     }
   }
 
-  // ✅ 디버깅을 위한 유틸리티 메서드
+  // 디버깅을 위한 유틸리티 메서드
   static getDebugEvents(): unknown[] {
     if (!this.isDebugMode) return [];
     return JSON.parse(localStorage.getItem('session_debug_events') || '[]');

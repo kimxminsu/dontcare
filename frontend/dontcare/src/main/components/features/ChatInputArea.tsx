@@ -43,7 +43,7 @@ export function ChatInputArea() {
     const message = inputValue.trim();
     if (message) {
       sendMessage(message);
-      clearInput(); // 🆕 메시지 전송 후 입력창 초기화
+      clearInput(); // 메시지 전송 후 입력창 초기화
     }
   };
 

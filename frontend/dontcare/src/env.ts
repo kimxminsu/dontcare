@@ -45,8 +45,8 @@ function validateEnv(): ValidatedEnv {
 
   if (missing.length > 0) {
     throw new Error(
-      `❌ 필수 환경변수가 누락되었습니다: ${missing.join(', ')}\n` +
-      `🔧 .env 파일에 다음 변수들을 추가해주세요:\n` +
+      `필수 환경변수가 누락되었습니다: ${missing.join(', ')}\n` +
+      `.env 파일에 다음 변수들을 추가해주세요:\n` +
       missing.map(varName => `${varName}=YOUR_VALUE`).join('\n')
     );
   }

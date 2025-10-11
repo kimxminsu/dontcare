@@ -32,7 +32,7 @@ export function SessionRecoveryNotification({
   const [isVisible, setIsVisible] = useState(isRecovering);
   const [timeLeft, setTimeLeft] = useState(autoHideDelay / 1000);
 
-  // ✅ 자동 숨김 타이머
+  // 자동 숨김 타이머
   useEffect(() => {
     if (!autoHide || !isVisible) return;
 
@@ -50,7 +50,7 @@ export function SessionRecoveryNotification({
     return () => clearInterval(interval);
   }, [autoHide, isVisible, onDismiss]);
 
-  // ✅ 복구 상태에 따른 가시성 업데이트
+  // 복구 상태에 따른 가시성 업데이트
   useEffect(() => {
     setIsVisible(isRecovering);
     if (isRecovering && autoHide) {
@@ -66,7 +66,7 @@ export function SessionRecoveryNotification({
   return (
     <div className="mx-4 mb-4 rounded-lg border border-accent-primary/20 bg-bg-tertiary/50 p-4 shadow-sm backdrop-blur-sm">
       <div className="flex items-start space-x-3">
-        {/* ✅ 상태 아이콘 */}
+        {/* 상태 아이콘 */}
         <div className="flex-shrink-0">
           {isRecovering ? (
             <div className="h-5 w-5 animate-spin rounded-full border-2 border-accent-primary border-t-transparent" />
@@ -81,14 +81,14 @@ export function SessionRecoveryNotification({
           )}
         </div>
 
-        {/* ✅ 메시지 컨텐츠 */}
+        {/* 메시지 컨텐츠 */}
         <div className="flex-grow">
           <div className="flex items-center justify-between">
             <h3 className="text-sm font-semibold text-text-primary">
               {isRecovering ? '세션 복구 중...' : '세션 복구 필요'}
             </h3>
 
-            {/* ✅ 자동 숨김 카운터 */}
+            {/* 자동 숨김 카운터 */}
             {autoHide && timeLeft > 0 && (
               <span className="rounded bg-bg-secondary px-2 py-1 text-xs text-text-muted">
                 {timeLeft}초 후 자동 숨김
@@ -97,7 +97,7 @@ export function SessionRecoveryNotification({
           </div>
 
           <div className="mt-2 space-y-2">
-            {/* ✅ 상태별 메시지 */}
+            {/* 상태별 메시지 */}
             {isRecovering ? (
               <div>
                 <p className="text-sm text-text-secondary">
@@ -129,7 +129,7 @@ export function SessionRecoveryNotification({
               </div>
             )}
 
-            {/* ✅ 진행률 바 (복구 중일 때) */}
+            {/* 진행률 바 (복구 중일 때) */}
             {isRecovering && (
               <div className="h-2 w-full rounded-full bg-bg-secondary">
                 <div
@@ -140,7 +140,7 @@ export function SessionRecoveryNotification({
             )}
           </div>
 
-          {/* ✅ 액션 버튼들 */}
+          {/* 액션 버튼들 */}
           {!isRecovering && (
             <div className="mt-3 flex flex-wrap gap-2">
               {!isLastAttempt && (
@@ -178,7 +178,7 @@ export function SessionRecoveryNotification({
   );
 }
 
-// ✅ 간단한 토스트 버전
+// 간단한 토스트 버전
 interface SessionRecoveryToastProps {
   message: string;
   type?: 'warning' | 'error' | 'info';
@@ -247,7 +247,7 @@ export function SessionRecoveryToast({
   );
 }
 
-// ✅ 세션 복구 상태 관리 훅
+// 세션 복구 상태 관리 훅
 export function useSessionRecovery() {
   const { activeSession, startNewChat } = useMainStore();
   const [isRecovering, setIsRecovering] = useState(false);

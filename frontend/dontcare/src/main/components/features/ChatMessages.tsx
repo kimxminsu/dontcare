@@ -148,7 +148,7 @@ export function ChatMessages({ messages }: ChatMessagesProps) {
                             const match = /language-(\w+)/.exec(className || '');
                             let language = match?.[1];
 
-                            // 🚀 자동 HTML 감지: className이 없어도 HTML 콘텐츠이면 HTML로 처리
+                            // 자동 HTML 감지: className이 없어도 HTML 콘텐츠이면 HTML로 처리
                             if (!language) {
                               const content = String(children).trim();
                               const isHTML =

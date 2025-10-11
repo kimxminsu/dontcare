@@ -8,7 +8,7 @@ import type { Session } from '@/main/types/main.types';
 import { SessionLogger } from '@/main/utils/sessionLogger';
 import { gcpConfig } from '@/env';
 
-// ✅ 세션 검증 오류 타입 정의
+// 세션 검증 오류 타입 정의
 export class SessionValidationError extends Error {
   readonly sessionId?: string;
   readonly field?: string;
@@ -23,7 +23,7 @@ export class SessionValidationError extends Error {
   }
 }
 
-// ✅ 세션 검증 결과 타입
+// 세션 검증 결과 타입
 export interface SessionValidationResult {
   isValid: boolean;
   errors: string[];
@@ -32,12 +32,12 @@ export interface SessionValidationResult {
   canRecover: boolean;
 }
 
-// ✅ 기본 세션 타입 가드
+// 기본 세션 타입 가드
 export function isSessionLike(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null;
 }
 
-// ✅ 완전한 세션 타입 가드
+// 완전한 세션 타입 가드
 export function isValidSession(session: unknown): session is Session {
   if (!isSessionLike(session)) {
     return false;
@@ -56,7 +56,7 @@ export function isValidSession(session: unknown): session is Session {
   );
 }
 
-// ✅ 복구 가능한 세션 타입 가드
+// 복구 가능한 세션 타입 가드
 export function isRecoverableSession(session: unknown): session is Partial<Session> {
   if (!isSessionLike(session)) {
     return false;
@@ -73,7 +73,7 @@ export function isRecoverableSession(session: unknown): session is Partial<Sessi
   return !!(s.userId && typeof s.userId === 'string');
 }
 
-// ✅ 포괄적인 세션 검증 함수
+// 포괄적인 세션 검증 함수
 export function validateSession(
   session: unknown,
   context: string = 'unknown',
@@ -104,7 +104,7 @@ export function validateSession(
 
   const s = session as Record<string, unknown>;
 
-  // ✅ 세션 ID 추출 및 검증
+  // 세션 ID 추출 및 검증
   let sessionId: string | undefined;
   if (typeof s.name === 'string') {
     sessionId = extractSessionId(s.name);
@@ -126,7 +126,7 @@ export function validateSession(
     });
   }
 
-  // ✅ Display name 검증
+  // Display name 검증
   if (typeof s.displayName !== 'string') {
     result.errors.push('표시 이름이 누락되었거나 문자열이 아닙니다');
   } else if (s.displayName.length === 0) {
@@ -135,20 +135,20 @@ export function validateSession(
     result.warnings.push('표시 이름이 기본값입니다');
   }
 
-  // ✅ 상태 필드 검증
+  // 상태 필드 검증
   if (s.state !== undefined && typeof s.state !== 'object') {
     result.errors.push('세션 상태는 제공되는 경우 객체여야 합니다');
   }
 
-  // ✅ 이벤트 필드 검증
+  // 이벤트 필드 검증
   if (s.events !== undefined && !Array.isArray(s.events)) {
     result.errors.push('세션 이벤트는 제공되는 경우 배열이어야 합니다');
   }
 
-  // ✅ 복구 가능성 평가
+  // 복구 가능성 평가
   result.canRecover = sessionId !== undefined || isRecoverableSession(session);
 
-  // ✅ 전체 유효성 평가
+  // 전체 유효성 평가
   result.isValid = result.errors.length === 0;
 
   // 결과 로깅
@@ -171,7 +171,7 @@ export function validateSession(
   return result;
 }
 
-// ✅ 세션 무결성 검사 (심화 검증)
+// 세션 무결성 검사 (심화 검증)
 export function checkSessionIntegrity(session: Session): boolean {
   const operationId = SessionLogger.startOperation(
     extractSessionId(session.name) || 'unknown',
@@ -186,7 +186,7 @@ export function checkSessionIntegrity(session: Session): boolean {
       return false;
     }
 
-    // ✅ 세션 ID 일관성 검사
+    // 세션 ID 일관성 검사
     const sessionId = extractSessionId(session.name);
     if (!sessionId || sessionId.length < 8) {
       SessionLogger.warn('SessionIntegrity', 'Session ID too short or invalid', { sessionId });
@@ -194,7 +194,7 @@ export function checkSessionIntegrity(session: Session): boolean {
       return false;
     }
 
-    // ✅ 날짜 필드 검증
+    // 날짜 필드 검증
     if (session.createdAt && session.updatedAt) {
       if (session.createdAt > session.updatedAt) {
         SessionLogger.warn('SessionIntegrity', 'Created date is after updated date', {
@@ -205,7 +205,7 @@ export function checkSessionIntegrity(session: Session): boolean {
       }
     }
 
-    // ✅ 이벤트 일관성 검사 (있는 경우)
+    // 이벤트 일관성 검사 (있는 경우)
     if (session.events && session.events.length > 0) {
       const hasInvalidEvents = session.events.some(
         (event) => !event.content || typeof event.content !== 'object',
@@ -234,7 +234,7 @@ export function checkSessionIntegrity(session: Session): boolean {
   }
 }
 
-// ✅ 세션 정리 함수 (손상된 필드 복구)
+// 세션 정리 함수 (손상된 필드 복구)
 export function sanitizeSession(session: Partial<Session>, sessionId?: string): Session | null {
   try {
     // 세션 ID 확보
@@ -248,7 +248,7 @@ export function sanitizeSession(session: Partial<Session>, sessionId?: string): 
       return null;
     }
 
-    // ✅ 기본 세션 구조 생성
+    // 기본 세션 구조 생성
     const sanitized: Session = {
       name:
         session.name ||
@@ -285,7 +285,7 @@ export function sanitizeSession(session: Partial<Session>, sessionId?: string): 
   }
 }
 
-// ✅ 세션 비교 유틸리티
+// 세션 비교 유틸리티
 export function compareSessions(
   session1: Session,
   session2: Session,
