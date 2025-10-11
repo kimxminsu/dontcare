@@ -11,6 +11,15 @@ type ValidatedEnv = {
   readonly VITE_GCP_PROJECT_ID: string;
   readonly VITE_GCP_LOCATION: string;
   readonly VITE_GCP_ENGINE_ID: string;
+  // API 클라이언트 설정
+  readonly VITE_API_TIMEOUT: number;
+  readonly VITE_API_RETRY_ATTEMPTS: number;
+  readonly VITE_API_RETRY_DELAY: number;
+  // Query 캐시 설정
+  readonly VITE_QUERY_STALE_TIME: number;
+  readonly VITE_QUERY_GC_TIME: number;
+  // UX 설정
+  readonly VITE_FORM_ERROR_DELAY: number;
 };
 
 // 환경변수 검증 및 기본값 설정
@@ -25,6 +34,12 @@ function validateEnv(): ValidatedEnv {
     'VITE_GCP_PROJECT_ID',
     'VITE_GCP_ENGINE_ID'
   ] as const;
+
+  // 숫자형 환경변수 파싱 헬퍼
+  const parseNumber = (value: string | undefined, defaultValue: number): number => {
+    const parsed = value ? parseInt(value, 10) : defaultValue;
+    return isNaN(parsed) ? defaultValue : parsed;
+  };
 
   const missing = requiredVars.filter(varName => !env[varName]);
 
@@ -43,6 +58,15 @@ function validateEnv(): ValidatedEnv {
     VITE_GCP_PROJECT_ID: env.VITE_GCP_PROJECT_ID,
     VITE_GCP_LOCATION: env.VITE_GCP_LOCATION || 'us-central1', // 기본값
     VITE_GCP_ENGINE_ID: env.VITE_GCP_ENGINE_ID,
+    // API 클라이언트 설정 (기본값 포함)
+    VITE_API_TIMEOUT: parseNumber(env.VITE_API_TIMEOUT, 10000),
+    VITE_API_RETRY_ATTEMPTS: parseNumber(env.VITE_API_RETRY_ATTEMPTS, 3),
+    VITE_API_RETRY_DELAY: parseNumber(env.VITE_API_RETRY_DELAY, 1000),
+    // Query 캐시 설정 (기본값 포함)
+    VITE_QUERY_STALE_TIME: parseNumber(env.VITE_QUERY_STALE_TIME, 60000), // 1분
+    VITE_QUERY_GC_TIME: parseNumber(env.VITE_QUERY_GC_TIME, 300000), // 5분
+    // UX 설정 (기본값 포함)
+    VITE_FORM_ERROR_DELAY: parseNumber(env.VITE_FORM_ERROR_DELAY, 500),
   };
 }
 
